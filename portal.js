@@ -28,7 +28,8 @@
     var here = location.href.split('#')[0].split('?')[0].replace(/index\.html$/, '');
     [['Menu'],
      ['Home', '', 'Start here'],
-     ['Presentation', 'deck/', 'The 16 November 2026 presentation'],
+     ['Presentation', 'deck/', 'ARCOM, 20 November 2026'],
+     ['Full project presentation', 'deck/?d=2026-11-16', '16 November 2026, 75 slides'],
      ['Renderings', 'navigation/#floorplan-renderings', 'Every view, placed on the plan'],
      ['360 Tour', 'scan/#skip=2', 'Walk the building, before and designed'],
      ['360 on the Plan', 'navigation/#floorplan-360', 'Tap a spot on the plan and stand there'],
@@ -168,7 +169,8 @@
     ['360 on the Plan', 'Ten spots on the floor plan', 'plan360/', 'plan spots dots', 'tool'],
     ['360 on the Elevation', 'Six spots along Worth Avenue', 'elevation360/', 'elevation street facade', 'tool'],
     ['Floorplan & Views', 'Every rendering on the plan', 'floorplan/', 'plan renderings views pin present walkthrough pdf', 'tool'],
-    ['Presentation', 'The 16 November 2026 presentation', 'deck/', 'presentation slides deck pdf pitch hearing', 'tool'],
+    ['Presentation', 'ARCOM, 20 November 2026', 'deck/', 'presentation slides deck pdf pitch hearing arcom', 'tool'],
+    ['Full project presentation', '16 November 2026, 75 slides', 'deck/?d=2026-11-16', 'presentation slides deck pdf pitch hearing full earlier', 'tool'],
     ['The Building Today', 'The site as it stands now', 'cassandra/toolkit/', 'toolkit angle finder site today existing current', 'tool'],
     ['Google Maps', '150 Worth Avenue, Palm Beach', 'https://www.google.com/maps/search/?api=1&query=150+Worth+Ave%2C+Palm+Beach%2C+FL+33480', 'map location directions', 'tool'],
     ['Google Earth', '150 Worth Avenue, Palm Beach, in 3D', 'https://earth.google.com/web/@26.70050,-80.03522,6a,350d,35y,0h,60t,0r', 'map 3d earth aerial', 'tool'],
@@ -201,7 +203,25 @@
     if(!P || !P.presentation || !P.presentation.search) return;
     slidesRequested = true;
     var sc = document.createElement('script'); sc.src = BASE + P.presentation.search;
-    sc.onload = function(){ window.dispatchEvent(new Event('portal-slides-ready')); };
+    sc.onload = function(){
+      window.dispatchEvent(new Event('portal-slides-ready'));
+      /* then the earlier presentations that have a search file; each one sets PRESO_SLIDES too,
+         so put the newest one back and keep the earlier text in PRESO_OLDER */
+      var newest = window.PRESO_SLIDES, older = window.PRESO_OLDER = [];
+      var keys = Object.keys(P.decks || {}).filter(function(k){ return P.decks[k].search; });
+      (function nextDeck(){
+        var k = keys.shift(); if(!k) return;
+        var so = document.createElement('script'); so.src = BASE + P.decks[k].search;
+        so.onload = function(){
+          older.push({ key:k, title:P.decks[k].title, slides:window.PRESO_SLIDES });
+          window.PRESO_SLIDES = newest;
+          window.dispatchEvent(new Event('portal-slides-ready'));
+          nextDeck();
+        };
+        so.onerror = nextDeck;
+        document.head.appendChild(so);
+      })();
+    };
     document.head.appendChild(sc);
   }
 
@@ -227,6 +247,11 @@
       if(!partner && window.PRESO_SLIDES && P.presentation){
         window.PRESO_SLIDES.forEach(function(sl){
           items.push({ t:sl.t, s:'Slide ' + sl.n + ' · ' + P.presentation.title, u:BASE + 'deck/#' + sl.n, k:sl.x });
+        });
+        (window.PRESO_OLDER || []).forEach(function(dk){
+          dk.slides.forEach(function(sl){
+            items.push({ t:sl.t, s:'Slide ' + sl.n + ' · ' + dk.title, u:BASE + 'deck/?d=' + dk.key + '#' + sl.n, k:sl.x });
+          });
         });
       }
     }

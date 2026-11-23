@@ -128,7 +128,7 @@
 <div class="corner count" id="count" aria-live="polite"></div>
 
 <div class="psbox" id="psbox" role="dialog" aria-label="Search this presentation">
-  <input type="search" id="psInput" placeholder="Search this presentation — try &quot;parking&quot;, &quot;bakery&quot;…" aria-label="Search this presentation">
+  <input type="search" id="psInput" placeholder="Search this presentation — try &quot;cooling tower&quot;, &quot;variance&quot;…" aria-label="Search this presentation">
   <div class="ps-list" id="psList"></div>
 </div>
 
@@ -180,7 +180,7 @@
     psList.innerHTML = "";
     var slides = window.PRESO_SLIDES || [];
     if(!q){ psList.appendChild(Object.assign(document.createElement("p"), { className:"ps-hint",
-      textContent: slides.length ? 'Try "parking", "bakery", "cooling tower"…' : "Loading the presentation text…" })); return; }
+      textContent: slides.length ? 'Try "cooling tower", "variance"…' : "Loading the presentation text…" })); return; }
     var parts = q.split(/\s+/);
     var out = slides.filter(function(s){
       var w = (s.t + " " + s.x).toLowerCase();

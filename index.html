@@ -210,6 +210,9 @@
   .od-t{ font-family:'EB Garamond',Georgia,serif; font-size:clamp(1.6rem,4.4vw,2.4rem); font-weight:500; line-height:1.1; }
   .od-t::after{ content:' \2192'; color:#C9A86A; }
   .od-s{ font-size:.9rem; color:#d8cfbd; }
+  .od-older{ margin:0 0 14px; font-size:.9rem; text-align:right; }
+  .od-older a{ display:inline-block; padding:6px 0; color:#6b5430; text-underline-offset:3px; }
+  @media (max-width:560px){ .od-older{ text-align:center; margin-bottom:8px; } }
   @media (max-width:560px){ .open-deck{ flex-direction:column; } .open-deck img{ width:100%; } .od-text{ padding:16px 18px 20px; } }
 
   /* the presentation opens right here, like tapping a spot on the 360 plan does — no new page to wait for */
@@ -266,18 +269,19 @@
   </div>
 
   <a class="open-deck" href="deck/" id="openDeck">
-    <img src="assets/deck-2026-11-16/thumbs/slide-01.jpg" alt="" width="480" height="270">
+    <img src="assets/deck-2026-11-20-arcom/thumbs/slide-01.jpg" alt="" width="480" height="270">
     <span class="od-text">
-      <span class="od-eyebrow">16 November 2026</span>
+      <span class="od-eyebrow">ARCOM &middot; 20 November 2026</span>
       <span class="od-t">Open the presentation</span>
       <span class="od-s">150 Worth Avenue, slide by slide. One tap to start.</span>
     </span>
   </a>
+  <p class="od-older"><a href="deck/?d=2026-11-16">Full presentation, 16 November 2026</a></p>
 
   <div class="pbox" id="pbox" role="dialog" aria-modal="true" aria-label="Presentation">
     <div class="pb">
       <div class="pb-top">
-        <div class="pb-title"><small>16 November 2026</small><span id="pbTitle">Slide 1 of 75</span></div>
+        <div class="pb-title"><small>ARCOM &middot; 20 November 2026</small><span id="pbTitle">Slide 1 of 11</span></div>
         <a class="pb-link" id="pbFull" href="deck/" title="Grid, search, fullscreen and the PDF"><span class="pb-link-t">Full viewer&nbsp;</span>&#8599;</a>
         <button class="pb-close" type="button" id="pbX" aria-label="Close the presentation">&times;</button>
       </div>
@@ -455,11 +459,11 @@
 
 /* The presentation opens right on this page, the same way tapping a spot on the 360 plan
    pops a box open without ever leaving the page you're on. Prev/Next and the arrow keys
-   flip through all 75 slides; "Full viewer" jumps to the same slide in deck/ for grid view,
+   flip through every slide; "Full viewer" jumps to the same slide in deck/ for grid view,
    search, fullscreen or the PDF. */
 (function(){
   var P = (window.PORTAL && window.PORTAL.presentation) || {};
-  var N = P.count || 75, DIR = P.slides || 'assets/deck-2026-11-16/';
+  var N = P.count || 11, DIR = P.slides || 'assets/deck-2026-11-20-arcom/';
   var box = document.getElementById('pbox'), stage = document.getElementById('pbImg'),
       titleEl = document.getElementById('pbTitle'), prev = document.getElementById('pbPrev'),
       next = document.getElementById('pbNext'), xBtn = document.getElementById('pbX'),
