@@ -142,12 +142,46 @@
     logo.src = BASE + 'assets/header-logo.jpg';
     logo.alt = 'Fairfax & Sammons, New York ~ Palm Beach';
     home.appendChild(logo);
+    if(document.body.classList.contains('home')){   // home page: the big street picture that rolls by
+      band.appendChild(home);
+      band.appendChild(buildStreet());
+      band.appendChild(el('p', 'sh-title', '150 Worth Avenue'));
+      return;
+    }
     var elev = el('img', 'sh-elev');
     elev.src = BASE + 'assets/header-elevation.jpg';
     elev.alt = 'The Worth Avenue street elevation of 150 Worth Avenue';
     band.appendChild(home);
     band.appendChild(elev);
     band.appendChild(el('p', 'sh-title', '150 Worth Avenue'));
+  }
+
+  /* the moving street: the same picture twice, side by side, so the loop has no visible join.
+     To change it, replace assets/header-street.webp (and -small for phones); the picture's
+     left and right ends have to match. Speed and size are in menu.css (.sh-street). */
+  function buildStreet(){
+    var box = el('div', 'sh-street'), track = el('div', 'sh-track');
+    var small = window.matchMedia('(max-width:760px)').matches;
+    for(var i = 0; i < 2; i++){
+      var im = el('img');
+      im.src = BASE + 'assets/header-street' + (small ? '-small' : '') + '.webp';
+      im.width = 7680; im.height = 776;
+      im.alt = i ? '' : 'The Worth Avenue street front at 150 Worth Avenue';
+      if(i) im.setAttribute('aria-hidden', 'true');
+      track.appendChild(im);
+    }
+    box.appendChild(track);
+    var b = el('button', 'sh-pause');
+    b.type = 'button';
+    function label(){
+      var off = box.classList.contains('off');
+      b.textContent = off ? '\u25B6' : '\u275A\u275A';
+      b.setAttribute('aria-label', off ? 'Play the moving picture' : 'Pause the moving picture');
+    }
+    b.addEventListener('click', function(){ box.classList.toggle('off'); label(); });
+    label();
+    box.appendChild(b);
+    return box;
   }
 
   /* ---------- search: one box that finds any page, view, 360 spot, presentation or client ----------

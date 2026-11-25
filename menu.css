@@ -33,6 +33,20 @@
 .site-head .sh-elev{ display:block; width:100%; max-width:1400px; height:auto; margin:18px auto 0; }
 .site-head .sh-title{ font-family:'EB Garamond',Georgia,serif; font-weight:400; color:#4A4642;
   font-size:clamp(1.5rem,4.4vw,2.6rem); letter-spacing:.06em; text-transform:uppercase; line-height:1.1; margin:16px 0 0; }
+/* the big moving street on the home page: full width, rolls slowly, loops with no join */
+.sh-street{ position:relative; overflow:hidden; height:clamp(190px, 25vw, 400px); margin:12px 0 0; background:#BFDCF2; }
+.sh-track{ display:flex; width:max-content; height:100%; will-change:transform; animation:street 100s linear -32s infinite; }
+.header-band .sh-track img{ flex:none; display:block; width:auto; max-width:none; height:100%; margin:0; }
+.sh-street.off .sh-track{ animation-play-state:paused; }
+.sh-pause{ position:absolute; right:10px; bottom:10px; width:36px; height:36px; padding:0; border:0; border-radius:50%;
+  background:rgba(22,19,16,.5); color:#fff; font-size:11px; line-height:36px; cursor:pointer; opacity:.75; }
+.sh-pause:hover,.sh-pause:focus-visible{ opacity:1; background:#161310; }
+@keyframes street{ to{ transform:translateX(-50%); } }
+@media (max-width:760px){ .sh-track{ animation-delay:-42s; } }
+/* visitors who ask their device for less motion get a still picture they can swipe */
+@media (prefers-reduced-motion:reduce){
+  .sh-street{ overflow-x:auto; } .sh-track{ animation:none; } .sh-track img + img{ display:none; } .sh-pause{ display:none; }
+}
 @media (max-width:620px){
   .header-band.site-head{ padding:14px 0 12px; }
   .site-head .sh-logo img{ width:118px; }
