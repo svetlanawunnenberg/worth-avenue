@@ -364,21 +364,8 @@
     </a>
   </div>
 
-  <div class="quick-label" id="sec-files">Project files</div>
-  <div class="links">
-    <a class="linkbtn" id="btnDrive" href="#" target="_blank" rel="noopener">
-      <span class="lb-title">Google Drive</span>
-      <span class="lb-sub">Worth Ave Esplanade folder</span>
-    </a>
-    <a class="linkbtn" id="btnDropbox" href="#" target="_blank" rel="noopener">
-      <span class="lb-title">Dropbox</span>
-      <span class="lb-sub">150 Worth Ave — published &amp; social</span>
-    </a>
-    <button class="linkbtn" id="btnPath" type="button">
-      <span class="lb-title">Drive Location</span>
-      <span class="lb-sub">Internal office server path</span>
-    </button>
-  </div>
+  <!-- Project files (Drive, Dropbox, office server path) removed 2 Dec 2026: this page is public,
+       and file locations are classified. They live in the private Fairfax wiki instead. -->
 
   <div class="more-divider"><span>More below</span></div>
 
@@ -531,19 +518,6 @@
   </div>
 </div>
 
-<div class="modal" id="pathModal">
-  <div class="modal-box">
-    <h3 class="serif">Internal drive location</h3>
-    <p class="note">A folder on the office server, not a web link — it opens only on a machine connected to the office network. Copy it and paste it into a File Explorer address bar.</p>
-    <p class="pathbox" id="pathText"></p>
-    <div class="modal-actions">
-      <button class="btn" id="btnCopyPath" type="button">Copy path</button>
-      <button class="btn ghost" id="btnCloseModal" type="button">Close</button>
-    </div>
-    <p class="copied" id="copiedNote">Copied to clipboard.</p>
-  </div>
-</div>
-
 <div class="lb" id="lb">
   <div class="lb-top">
     <span class="lbl" id="lbLabel"></span>
@@ -627,9 +601,6 @@ const GALLERY = {
   ]
 };
 
-const DRIVE_LINK    = "https://drive.google.com/drive/folders/1yZgQ2N9G5BVkX0fcC3ViBomkR256XQah";
-const DROPBOX_LINK  = "https://www.dropbox.com/home/Fairfax%20%26%20Sammons%20Project%20Resources/PROJECTS/PUBLISHED/INSTAGRAM%20POSTS/150%20Worth%20Ave%20-%20Esplanade";
-const INTERNAL_PATH = "Y:\\FAIRFAX_SAMMONS_PARTNERS_PB\\PROJECTS\\CURRENT PROJECTS\\24_ESPLANADE_SAKS";
 const EXTERIOR_EDITOR_LINK = "";
 const VIEW_COUNT = 17;
 
@@ -639,9 +610,6 @@ const VIEW_COUNT = 17;
 const byId = id => document.getElementById(id);
 
 byId('cardFloor').textContent = TEXT.floorplanCard;
-byId('btnDrive').href = DRIVE_LINK;
-byId('btnDropbox').href = DROPBOX_LINK;
-byId('pathText').textContent = INTERNAL_PATH;
 
 function fillEssay(prefix, data, bodyId, notesId){
   byId(prefix+'Title').textContent = data.title;
@@ -792,22 +760,6 @@ document.querySelectorAll('.speak[data-read]').forEach(btn => {
 window.addEventListener('beforeunload', () => { try{ speechSynthesis.cancel(); }catch(e){} });
 
 /* ---------- drive path popup ---------- */
-const modal = byId('pathModal'), copied = byId('copiedNote');
-byId('btnPath').addEventListener('click', () => { copied.classList.remove('show'); modal.classList.add('visible'); });
-byId('btnCloseModal').addEventListener('click', () => modal.classList.remove('visible'));
-modal.addEventListener('click', e => { if(e.target === modal) modal.classList.remove('visible'); });
-document.addEventListener('keydown', e => { if(e.key === 'Escape') modal.classList.remove('visible'); });
-byId('btnCopyPath').addEventListener('click', async () => {
-  try { await navigator.clipboard.writeText(INTERNAL_PATH); }
-  catch(err){
-    const ta = document.createElement('textarea');
-    ta.value = INTERNAL_PATH; ta.style.position='fixed'; ta.style.opacity='0';
-    document.body.appendChild(ta); ta.select();
-    try{ document.execCommand('copy'); }catch(e){}
-    document.body.removeChild(ta);
-  }
-  copied.classList.add('show');
-});
 /* =====================================================================
    THE VOCABULARY — click a card to turn it over.
    Add or edit entries here; the cards build themselves.
@@ -921,9 +873,6 @@ const KB = [
   { k:["editor","facade","awning","shopfront","mock","retail","signage","tenant"],
     a:"The <b>Interior Facade Editor</b> is live — awnings, colour, logos, retail category, signage and text, with an export at the end. The exterior editor is not built yet." },
 
-  { k:["file","drive","dropbox","folder","server","original"],
-    a:"Three buttons under <b>Project Files</b>: Google Drive, Dropbox, and <b>Drive Location</b>, which shows the internal Y drive path with a copy button. That last one is a folder on the office server, not a web link — it only opens on the office network." },
-
   { k:["phone","mobile","ipad","tablet","iphone","crash"],
     a:"It works on a phone. Tap a quarter of the plan to zoom into it, or just pinch. There are no floating panels on a phone by design — pinned views stack underneath instead." },
 
@@ -1021,9 +970,7 @@ const TOUR = [
   { sel:'#worthTitle', title:'Worth Avenue',
     text:'Mizner, the Everglades Club and the Vias, which are the local precedent for cutting a pedestrian street through a solid block.' },
   { sel:'#vocab', title:'The vocabulary',
-    text:'Eight terms worth having ready in a meeting. Click a card to turn it over for the definition and a sentence that uses it properly.' },
-  { sel:'.links', title:'The files',
-    text:'Drive, Dropbox, and the internal server path with a copy button. That last one only opens on the office network.' }
+    text:'Eight terms worth having ready in a meeting. Click a card to turn it over for the definition and a sentence that uses it properly.' }
 ];
 
 const tour = { i:-1, auto:false, narrate:true, timer:null, settle:null };
