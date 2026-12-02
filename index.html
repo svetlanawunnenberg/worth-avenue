@@ -162,17 +162,63 @@
   /* draft presentations shelf */
   .drafts .dlabel{ margin-top:26px; }
   .dshelf{ display:grid; grid-template-columns:repeat(4,1fr); gap:12px; }
-  .dcard{ display:flex; flex-direction:column; background:#fff; border:1px solid #C9BFA6; color:#161310; text-decoration:none; }
-  .dcard:hover, .dcard:focus-visible{ border-color:#161310; }
-  .dcard:focus-visible{ outline:2px solid #8A6D3B; outline-offset:2px; }
-  .dcard img{ display:block; width:100%; height:auto; aspect-ratio:16/9; object-fit:cover; border-bottom:1px solid #C9BFA6; background:#ECE4D2; }
-  .dcard .dc-txt{ display:flex; flex-direction:column; gap:3px; padding:10px 12px 12px; }
+  .dcard{ display:flex; flex-direction:column; background:#fff; border:1px solid #C9BFA6; color:#161310; }
+  .dcard:hover{ border-color:#161310; }
+  .dc-stage{ position:relative; border-bottom:1px solid #C9BFA6; background:#ECE4D2; touch-action:pan-y; }
+  .dc-stage a{ display:block; }
+  .dc-stage img{ display:block; width:100%; height:auto; aspect-ratio:16/9; object-fit:contain; background:#ECE4D2; }
+  .dc-stage button{ position:absolute; top:50%; transform:translateY(-50%); width:34px; height:34px; padding:0; border:0; border-radius:50%;
+    background:rgba(22,19,16,.62); color:#fff; font:400 22px/34px Georgia,serif; cursor:pointer; }
+  .dc-stage button:hover, .dc-stage button:focus-visible{ background:#161310; }
+  .dc-stage button:disabled{ opacity:.25; cursor:default; }
+  .dc-stage .dc-prev{ left:6px; } .dc-stage .dc-next{ right:6px; }
+  .dc-count{ position:absolute; right:6px; bottom:6px; padding:2px 7px; background:rgba(22,19,16,.7); color:#fff; font-size:10.5px; letter-spacing:.06em; pointer-events:none; }
+  .dcard .dc-txt{ display:flex; flex-direction:column; gap:3px; padding:10px 12px 12px; color:#161310; text-decoration:none; }
+  .dcard .dc-txt:focus-visible{ outline:2px solid #8A6D3B; outline-offset:-2px; }
   .dcard .dc-date{ font-size:10px; letter-spacing:.2em; text-transform:uppercase; color:#8A6D3B; }
   .dcard .dc-name{ font-family:'EB Garamond',Georgia,serif; font-size:1.15rem; font-weight:500; line-height:1.15; }
   .dcard .dc-about{ font-size:.78rem; line-height:1.4; color:#3A342C; }
   .dcard .dc-n{ font-size:.72rem; color:#6b5430; margin-top:2px; }
   @media (max-width:900px){ .dshelf{ grid-template-columns:1fr 1fr; } }
   @media (max-width:560px){ .dshelf{ gap:10px; } .dcard .dc-about{ display:none; } .dcard .dc-name{ font-size:1.02rem; } .dcard .dc-txt{ padding:8px 10px 10px; } }
+
+  /* Explore in 360 */
+  .x360 .dlabel{ margin-top:26px; }
+  .x360-grid{ display:grid; grid-template-columns:1.3fr 1fr; gap:12px; align-items:start; }
+  .x360-view{ background:#161310; border:1px solid #161310; }
+  .x360-view iframe{ display:block; width:100%; aspect-ratio:16/10; border:0; background:#161310; }
+  .x360-where{ display:flex; align-items:baseline; gap:10px; padding:9px 12px; color:#F4EFE4; }
+  .x360-floor{ flex:none; font-size:10px; letter-spacing:.2em; text-transform:uppercase; color:#C9A86A; }
+  .x360-name{ flex:1; min-width:0; font-family:'EB Garamond',Georgia,serif; font-size:1.1rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .x360-full{ flex:none; font-size:10.5px; letter-spacing:.12em; text-transform:uppercase; color:#F4EFE4; }
+  .x360-plan{ background:#fff; border:1px solid #C9BFA6; padding:8px; }
+  .x360-sheet{ position:relative; cursor:crosshair; }
+  .x360-sheet img{ display:block; width:100%; height:auto; }
+  .x360-sheet svg{ position:absolute; inset:0; width:100%; height:100%; }
+  .x360-sheet .pin circle{ fill:#fff; stroke:#161310; stroke-width:4; }
+  .x360-sheet .pin text{ font:700 28px Inter,sans-serif; fill:#161310; text-anchor:middle; dominant-baseline:central; pointer-events:none; }
+  .x360-sheet .pin{ cursor:pointer; }
+  .x360-sheet .pin:hover circle, .x360-sheet .pin.on circle{ fill:#8A6D3B; stroke:#8A6D3B; }
+  .x360-sheet .pin:hover text, .x360-sheet .pin.on text{ fill:#fff; }
+  .x360-sheet .you{ fill:#B3261E; stroke:#fff; stroke-width:4; }
+  .x360-sheet .cone{ fill:rgba(179,38,30,.28); stroke:rgba(179,38,30,.7); stroke-width:2; }
+  .x360-tip{ margin:8px 2px 0; font-size:.78rem; line-height:1.45; color:#3A342C; }
+  .x360-chips{ display:flex; flex-wrap:wrap; gap:6px; margin-top:10px; }
+  .x360-chips button{ display:flex; align-items:center; gap:7px; padding:7px 11px 7px 7px; background:#fff; border:1px solid #C9BFA6;
+    color:#161310; font:500 .8rem/1.2 Inter,sans-serif; cursor:pointer; }
+  .x360-chips button b{ display:inline-flex; align-items:center; justify-content:center; width:21px; height:21px; border-radius:50%;
+    border:1.5px solid #161310; font-size:11px; }
+  .x360-chips button small{ color:#8A6D3B; font-size:.68rem; letter-spacing:.08em; text-transform:uppercase; }
+  .x360-chips button:hover, .x360-chips button.on{ border-color:#161310; background:#161310; color:#fff; }
+  .x360-chips button:hover b, .x360-chips button.on b{ border-color:#C9A86A; }
+  .x360-chips button.on small, .x360-chips button:hover small{ color:#C9A86A; }
+  @media (max-width:860px){
+    .x360-grid{ grid-template-columns:1fr; }
+    .x360-view iframe{ aspect-ratio:4/3; }
+    .x360-chips{ flex-wrap:nowrap; overflow-x:auto; scrollbar-width:none; padding-bottom:2px; }
+    .x360-chips::-webkit-scrollbar{ display:none; }
+    .x360-chips button{ flex:none; }
+  }
 
   /* "More about the project": closed until tapped */
   .more{ margin-top:18px; }
@@ -333,6 +379,29 @@
     </a>
   </div>
 
+  <!-- Explore in 360: a live 360 with the floor plans beside it. Places are in X360 in the script below. -->
+  <section class="x360" id="explore360" aria-labelledby="x360Title">
+    <div class="dlabel" id="x360Title">Explore in 360</div>
+    <div class="x360-grid">
+      <div class="x360-view">
+        <iframe id="x360Frame" title="360 view of 150 Worth Avenue" loading="lazy" allow="fullscreen; accelerometer; gyroscope" allowfullscreen></iframe>
+        <div class="x360-where">
+          <span class="x360-floor" id="x360Floor">Worth Avenue</span>
+          <span class="x360-name" id="x360Name">Across Worth Avenue</span>
+          <a class="x360-full" id="x360Full" href="scan/#skip=2">Full viewer &#8599;</a>
+        </div>
+      </div>
+      <div class="x360-plan">
+        <div class="x360-sheet" id="x360Sheet">
+          <img src="assets/plan-sheet.webp" width="1543" height="1054" alt="Worth Avenue elevation, ground floor plan and second floor plan" loading="lazy">
+          <svg viewBox="0 0 1543 1054" id="x360Svg" aria-hidden="true"></svg>
+        </div>
+        <p class="x360-tip">Tap a number, or anywhere on a floor plan, to stand there. Drag the picture to look around; tap the arrows in it to walk.</p>
+      </div>
+    </div>
+    <div class="x360-chips" id="x360Chips" role="group" aria-label="Places to jump to"></div>
+  </section>
+
   <!-- draft presentations: filled from "drafts" in portal-data.js -->
   <section class="drafts" id="drafts" aria-labelledby="draftsTitle">
     <div class="dlabel" id="draftsTitle">Draft presentations</div>
@@ -478,20 +547,154 @@
   }, true);
 })();
 
-/* Draft presentations shelf: one card per deck in PORTAL.drafts, each opening the slide viewer. */
+/* Draft presentations shelf: one card per deck in PORTAL.drafts. The arrows (or a swipe) flip
+   through the slides right on the card; tapping the slide opens it big in the slide viewer. */
 (function(){
   var P = window.PORTAL || {}, shelf = document.getElementById('dshelf');
   if(!shelf || !P.drafts || !P.decks) return;
+  function pad(n){ return (n < 10 ? '0' : '') + n; }
+  function el(tag, cls, txt){ var e = document.createElement(tag); if(cls) e.className = cls; if(txt) e.textContent = txt; return e; }
   P.drafts.forEach(function(d){
     var k = P.decks[d.key]; if(!k) return;
-    var a = document.createElement('a'); a.className = 'dcard'; a.href = 'deck/?d=' + d.key;
-    var im = document.createElement('img'); im.src = k.slides + 'thumbs/slide-01.jpg'; im.alt = ''; im.loading = 'lazy'; im.width = 480; im.height = 270;
-    var t = document.createElement('span'); t.className = 'dc-txt';
-    [['dc-date', d.date], ['dc-name', d.name], ['dc-about', d.about], ['dc-n', k.count + ' slides \u00b7 open \u2192']].forEach(function(p){
-      var s = document.createElement('span'); s.className = p[0]; s.textContent = p[1]; t.appendChild(s);
+    var N = k.count, at = 1, href = 'deck/?d=' + d.key;
+    var card = el('div', 'dcard'), stage = el('div', 'dc-stage'), link = el('a');
+    var im = el('img'); im.alt = d.name + ', slide 1'; im.loading = 'lazy'; im.width = 480; im.height = 270;
+    var prev = el('button', 'dc-prev', '\u2039'), next = el('button', 'dc-next', '\u203A'), count = el('span', 'dc-count');
+    prev.type = next.type = 'button';
+    prev.setAttribute('aria-label', 'Previous slide of ' + d.name); next.setAttribute('aria-label', 'Next slide of ' + d.name);
+    function thumb(n){ return k.slides + 'thumbs/slide-' + pad(n) + '.jpg'; }
+    function show(n){
+      at = Math.max(1, Math.min(N, n));
+      im.src = thumb(at); im.alt = d.name + ', slide ' + at;
+      link.href = href + '#' + at; link.title = 'Open slide ' + at + ' big';
+      count.textContent = at + ' / ' + N;
+      prev.disabled = at <= 1; next.disabled = at >= N;
+      if(at < N) new Image().src = thumb(at + 1);
+    }
+    prev.addEventListener('click', function(){ show(at - 1); });
+    next.addEventListener('click', function(){ show(at + 1); });
+    var x0 = null;
+    stage.addEventListener('touchstart', function(e){ x0 = e.touches[0].clientX; }, { passive:true });
+    stage.addEventListener('touchend', function(e){
+      if(x0 === null) return; var dx = e.changedTouches[0].clientX - x0; x0 = null;
+      if(Math.abs(dx) > 40){ show(at + (dx < 0 ? 1 : -1)); }
     });
-    a.appendChild(im); a.appendChild(t); shelf.appendChild(a);
+    link.appendChild(im); stage.appendChild(link); stage.appendChild(prev); stage.appendChild(next); stage.appendChild(count);
+    var t = el('a', 'dc-txt'); t.href = href;
+    [['dc-date', d.date], ['dc-name', d.name], ['dc-about', d.about], ['dc-n', N + ' slides \u00b7 open full \u2192']].forEach(function(p){ t.appendChild(el('span', p[0], p[1])); });
+    card.appendChild(stage); card.appendChild(t); shelf.appendChild(card);
+    show(1);
   });
+})();
+
+/* Explore in 360: the 360 viewer lives in the frame; the plan beside it shows where you stand and
+   which way you face, and follows you as you walk. Tap a number, a place below, or anywhere on a
+   floor plan to stand there. Plan positions use the fitted transform from scan/data.js metres to
+   plan-sheet pixels (see the plan360 page); Level 2 sits lower on the sheet. */
+(function(){
+  var X360 = [
+    { n:1,  id:"Fasad__Scan_464__renovated", y:99.1, p:8.4, f:100, base:"Fasad__Scan_464", name:"Across Worth Avenue, renovated" },
+    { n:2,  id:"Fasad__Scan_452", y:89.8, base:"Fasad__Scan_452", name:"The 150 Worth entrance" },
+    { n:3,  id:"Galerry_1_st_Scan_188", name:"Arcade entrance from Worth Avenue" },
+    { n:4,  id:"Galerry_1_st_Scan_193", name:"Arcade gallery, central" },
+    { n:5,  id:"Galerry_1_st_Scan_207", name:"Arcade gallery, east bend" },
+    { n:6,  id:"Galerry_1_st_Scan_229", name:"West court" },
+    { n:7,  id:"Saks_dors_1_st_Scan_553", name:"Former Saks space" },
+    { n:8,  id:"Galerry_2_nd_Scan_133", name:"West gallery, Level 2" },
+    { n:9,  id:"Galerry_2_nd_Scan_121", name:"Central gallery, Level 2" },
+    { n:10, id:"F2-071", name:"East suite, Level 2" }
+  ];
+  var frame = document.getElementById('x360Frame'); if(!frame) return;
+  var svg = document.getElementById('x360Svg'), sheet = document.getElementById('x360Sheet'), chips = document.getElementById('x360Chips');
+  var floorEl = document.getElementById('x360Floor'), nameEl = document.getElementById('x360Name'), fullEl = document.getElementById('x360Full');
+  var NS = 'http://www.w3.org/2000/svg', S = null, byId = {}, A = 164.61 * Math.PI / 180;
+  function toPlan(s){   // metres -> plan-sheet pixels
+    var X = s.x, Y = -s.y, px = (X * Math.cos(A) - Y * Math.sin(A)) * 7.491 + 882.92, py = (X * Math.sin(A) + Y * Math.cos(A)) * 7.491 - 180.37;
+    if(s.floor === 'F2'){ px -= 13; py += 445; }
+    return [px, py];
+  }
+  function floorName(s){ return !s ? '' : s.ext ? 'Worth Avenue' : s.floor === 'F1' ? 'Level 1' : s.floor === 'F2' ? 'Level 2' : s.floor === 'B' ? 'Basement' : s.floor; }
+  function hashFor(x){ return 's=' + x.id + (x.y !== undefined ? '&y=' + x.y + '&p=' + (x.p || 0) + '&f=' + (x.f || 80) : ''); }
+  var you = document.createElementNS(NS, 'circle'), cone = document.createElementNS(NS, 'path');
+  you.setAttribute('class', 'you'); you.setAttribute('r', 17); cone.setAttribute('class', 'cone');
+  var pins = {}, chipEls = {}, current = null;
+  function go(x){
+    current = x; mark(x.n);
+    var v = null; try { v = frame.contentWindow.FSView; } catch(e){}
+    if(!(v && v.go(x.id, x.y, x.p, x.f))) frame.src = 'scan/#' + hashFor(x) + '&skip=1';
+    nameEl.textContent = x.name;
+  }
+  function mark(n){
+    for(var k in pins) pins[k].classList.toggle('on', +k === n);
+    for(var c in chipEls) chipEls[c].classList.toggle('on', +c === n);
+  }
+  X360.forEach(function(x){
+    var b = document.createElement('button'); b.type = 'button';
+    b.innerHTML = '<b>' + x.n + '</b>'; b.appendChild(document.createTextNode(x.name));
+    b.addEventListener('click', function(){ go(x); });
+    chips.appendChild(b); chipEls[x.n] = b;
+  });
+  function drawPins(){
+    svg.appendChild(cone); svg.appendChild(you);   // under the numbers, so a chosen number stays readable
+    X360.forEach(function(x){
+      var s = byId[x.base || x.id]; if(!s) return;
+      var p = toPlan(s), g = document.createElementNS(NS, 'g'); g.setAttribute('class', 'pin');
+      var c = document.createElementNS(NS, 'circle'); c.setAttribute('cx', p[0]); c.setAttribute('cy', p[1]); c.setAttribute('r', 27);
+      var t = document.createElementNS(NS, 'text'); t.setAttribute('x', p[0]); t.setAttribute('y', p[1] + 2); t.textContent = x.n;
+      var ti = document.createElementNS(NS, 'title'); ti.textContent = x.name;
+      g.appendChild(c); g.appendChild(t); g.appendChild(ti);
+      g.addEventListener('click', function(e){ e.stopPropagation(); go(x); });
+      svg.appendChild(g); pins[x.n] = g;
+    });
+  }
+  // tap anywhere on a floor plan: stand at the nearest full 360 on that floor
+  sheet.addEventListener('click', function(e){
+    if(!S) return;
+    var r = svg.getBoundingClientRect(), px = (e.clientX - r.left) / r.width * 1543, py = (e.clientY - r.top) / r.height * 1054;
+    if(py < 150) return;   // the elevation strip along the top
+    var fl = py < 600 ? 'F1' : 'F2', best = null, bd = 1e9;
+    S.forEach(function(s){
+      if(s.floor !== fl || !s.full) return;
+      var p = toPlan(s), d = (p[0] - px) * (p[0] - px) + (p[1] - py) * (p[1] - py);
+      if(d < bd){ bd = d; best = s; }
+    });
+    if(best) go({ n:0, id:best.id, base:best.id, name:(best.ext ? 'On Worth Avenue' : 'A spot on ' + floorName(best)) });
+  });
+  // follow the viewer: where you stand, which way you face, the right label and link
+  function follow(){
+    var st = null;
+    try { st = frame.contentWindow.FSView && frame.contentWindow.FSView.state(); } catch(e){}
+    if(st){
+      var s = byId[st.base] || st, label = floorName(s);
+      floorEl.textContent = label;
+      var match = X360.filter(function(x){ return (x.base || x.id) === st.base; })[0];
+      if(match){ nameEl.textContent = match.name; mark(match.n); }
+      else if(current && (current.base || current.id) !== st.base){ nameEl.textContent = s.ext ? 'On Worth Avenue' : 'Walking, ' + label; mark(0); }
+      var inner = ''; try { inner = frame.contentWindow.location.hash.slice(1).replace(/(^|&)skip=[^&]*/g, '').replace(/^&/, ''); } catch(e){}
+      fullEl.href = 'scan/#' + (inner ? inner + '&' : '') + 'skip=2';
+      if(st.floor === 'B'){ you.style.display = cone.style.display = 'none'; }
+      else {
+        var p = toPlan(s), b = (164.61 - st.bearing) * Math.PI / 180, half = st.hfov / 2 * Math.PI / 180, r = 90;
+        you.style.display = cone.style.display = '';
+        you.setAttribute('cx', p[0]); you.setAttribute('cy', p[1]);
+        var q = function(a){ return (p[0] + r * Math.cos(a)) + ' ' + (p[1] + r * Math.sin(a)); };
+        cone.setAttribute('d', 'M' + p[0] + ' ' + p[1] + ' L' + q(b - half) + ' A' + r + ' ' + r + ' 0 0 1 ' + q(b + half) + ' Z');
+      }
+    }
+    requestAnimationFrame(follow);
+  }
+  // load the 360 and the station list only when someone scrolls near this section
+  function start(){
+    frame.src = 'scan/#' + hashFor(X360[0]) + '&skip=1'; current = X360[0]; mark(1);
+    var sc = document.createElement('script'); sc.src = 'scan/data.js';
+    sc.onload = function(){ S = window.STATIONS || []; S.forEach(function(s){ byId[s.id] = s; }); drawPins(); };
+    document.head.appendChild(sc);
+    requestAnimationFrame(follow);
+  }
+  if('IntersectionObserver' in window){
+    var io = new IntersectionObserver(function(es){ if(es[0].isIntersecting){ io.disconnect(); start(); } }, { rootMargin:'300px' });
+    io.observe(document.getElementById('explore360'));
+  } else start();
 })();
 
 /* The presentation opens right on this page, the same way tapping a spot on the 360 plan

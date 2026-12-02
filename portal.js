@@ -30,6 +30,7 @@
      ['Home', '', 'Start here'],
      ['Presentation', 'deck/', 'ARCOM, 20 November 2026'],
      ['Full project presentation', 'deck/?d=2026-11-16', '16 November 2026, 75 slides'],
+     ['Explore in 360', '#explore360', 'Ten places, with the plan beside them'],
      ['Draft presentations', '#drafts', 'Every working deck, newest first'],
      ['Renderings', 'navigation/#floorplan-renderings', 'Every view, placed on the plan'],
      ['360 Tour', 'scan/#skip=2', 'Walk the building, before and designed'],

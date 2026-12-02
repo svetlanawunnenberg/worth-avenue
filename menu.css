@@ -85,13 +85,10 @@
   font:600 .64rem/1.6 'Inter',-apple-system,'Segoe UI',sans-serif; letter-spacing:.1em; text-transform:uppercase; color:var(--brass); }
 .embed .psearch-btn,.embed .psearch{ display:none !important; }
 
-/* ---------- gentle snap: when scrolling stops near a section, the page eases onto it ----------
-   "proximity" only pulls when you stop close to a section, so you can still stop anywhere.
-   The top padding keeps a snapped heading clear of the menu and search buttons. */
-html{ scroll-snap-type:y proximity; scroll-padding-top:68px; }
-.header-band, .section-label, .dlabel, .nsec-title, .tool, .hist > *, .elevbox, .planbox{ scroll-snap-align:start; }   /* the header keeps the top of the page a resting place */
-@media (prefers-reduced-motion:reduce){ html{ scroll-snap-type:none; } }
-html:has(body.has-win), html:has(.win){ scroll-snap-type:none; }   /* 360 boxes open: the page places them itself, so no pulling */
+/* Page scrolling is plain: the old "gentle snap" pulled the page onto sections and was removed
+   on 2 December 2026 at Svetlana's request. The top padding keeps a jumped-to heading clear of
+   the menu and search buttons. */
+html{ scroll-padding-top:68px; }
 
 /* ---------- one title per page ----------
    The small line above each title repeated the "back" link (or the header's 150 Worth Avenue),

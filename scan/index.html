@@ -445,6 +445,21 @@ function drawCone() {
   cone.setAttribute("d", `M${a.x} ${-a.y} L${p(b - half)} A${r} ${r} 0 0 0 ${p(b + half)} Z`);
 }
 
+// For a page that embeds this viewer (the home page's "Explore in 360"): jump to a spot
+// without reloading, and read where you stand and which way you face.
+window.FSView = {
+  go(id, y, p, f) {
+    if (!scenes[id]) return false;
+    if (y === undefined) viewer.loadScene(id); else viewer.loadScene(id, p || 0, y, f || HFOV);
+    return true;
+  },
+  state() {
+    const id = viewer.getScene(), a = byId[baseOf(id)];
+    return a ? { id, base: a.id, floor: a.floor, ext: !!a.ext, x: a.x, y: a.y,
+                 bearing: bearingFor(a, viewer.getYaw()), hfov: viewer.getHfov() } : null;
+  }
+};
+
 // Before / Render me / Designed: switch the picture but keep looking the same way.
 const looksEl = document.getElementById("looks");
 const lookChoices = base => !(LOOKS[base] || []).length ? []
