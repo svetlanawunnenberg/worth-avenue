@@ -20,7 +20,10 @@
 
   /* ---------- saved state ---------- */
   var S = { name:DEFAULT_NAME, size:'slide', plan:true, nums:true, pages:[],
-            cover:true, ctitle:'150 Worth Avenue', csub:'Selected views' };   // the cover page: a black page with the title and subtitle
+            cover:true, ctitle:'150 Worth Avenue', csub:'Selected views',   // the cover page and its title and subtitle
+            cprep:'',                                                        // "Prepared for" line at the foot of the cover (blank = none)
+            cstyle:'black', cpic:'V8',                                       // cover: black, white, or a rendering as the picture
+            logo:'fs', logoData:'' };                                        // logo: fs (Fairfax & Sammons), mine (uploaded), none
   function load(){ try { var d = JSON.parse(localStorage.getItem(KEY)); if(d && d.pages) S = Object.assign(S, d); } catch(e){} }
   function save(){ try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e){} }
   load();
@@ -76,6 +79,13 @@
     '.pm-tools .rm:hover{ background:#B3261E !important; border-color:#B3261E !important; }',
     '.pm-cover{ display:flex; flex-wrap:wrap; align-items:center; gap:6px 10px; width:100%; padding:8px 10px; background:#000; color:#fff; }',
     '.pm-cover label{ display:flex; align-items:center; gap:6px; font-size:.72rem; letter-spacing:.12em; text-transform:uppercase; color:#C9A86A; }',
+    '.pm-cover select{ padding:7px; border:1px solid #555; background:#111; color:#fff; font:500 .85rem Inter,sans-serif; }',
+    '.pm-cover .c-up{ padding:8px 11px; border:1px solid #C9A86A; background:#111; color:#C9A86A; font:600 .78rem Inter,sans-serif; cursor:pointer; }',
+    '.pm-cover .c-up:hover{ background:#C9A86A; color:#000; }',
+    '.pm-cover .c-lp{ height:30px; max-width:90px; object-fit:contain; background:#fff; padding:3px; display:none; }',
+    '.pm-cover .c-lp.on{ display:block; }',
+    '.pm-cover .grp{ display:flex; flex-wrap:wrap; align-items:center; gap:6px 10px; }',
+    '.pm-cover .sep{ width:1px; align-self:stretch; background:#333; margin:0 4px; }',
     '.pm-cover input[type=text]{ width:min(260px,70vw); padding:8px 9px; border:1px solid #555; background:#111; color:#fff; font:500 .9rem Inter,sans-serif; }',
     '.pm-pvb{ padding:12px 16px; background:#fff; border:0; color:#161310; font:700 .9rem Inter,sans-serif; letter-spacing:.04em; }',
     '.pm-pvb:disabled{ opacity:.5; }',
@@ -101,8 +111,15 @@
     '<label class="nm">File name <input class="pm-name" type="text" maxlength="90"></label>' +
     '<label>Page <select class="pm-size"></select></label><span class="pm-sp"></span>' +
     '<button type="button" class="pm-pvb">Preview</button><button type="button" class="pm-dl">Download PDF</button><button type="button" class="pm-x">Close &#10005;</button></div>' +
-    '<div class="pm-add"><div class="pm-cover"><label><input type="checkbox" class="o-cover"> Cover page</label>' +
-    '<label>Title <input type="text" class="c-title" maxlength="80"></label><label>Subtitle <input type="text" class="c-sub" maxlength="140"></label></div>' +
+    '<div class="pm-add"><div class="pm-cover"><div class="grp"><label><input type="checkbox" class="o-cover"> Cover page</label>' +
+    '<label>Style <select class="c-style"><option value="black">Black</option><option value="white">White</option><option value="picture">Picture</option></select></label>' +
+    '<label class="c-picw">Picture <select class="c-pic"></select></label>' +
+    '<label>Title <input type="text" class="c-title" maxlength="80"></label><label>Subtitle <input type="text" class="c-sub" maxlength="140"></label>' +
+    '<label>Prepared for <input type="text" class="c-prep" maxlength="80" placeholder="Leave blank to skip"></label></div>' +
+    '<span class="sep"></span><div class="grp"><label>Logo <select class="c-logo"><option value="fs">Fairfax &amp; Sammons</option>' +
+    '<option value="mine">My own logo</option><option value="none">No logo</option></select></label>' +
+    '<button type="button" class="c-up">Upload a logo</button><input type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" class="c-file" hidden>' +
+    '<img class="c-lp" alt="Your logo"></div></div>' +
     '<span class="lab">Add</span>' +
     '<button type="button" class="big" data-a="all">All views</button>' +
     '<button type="button" data-a="pinned">My pinned views</button>' +
@@ -135,7 +152,31 @@
   q('.o-nums').addEventListener('change', function(){ S.nums = this.checked; save(); });
   q('.o-cover').addEventListener('change', function(){ S.cover = this.checked; save(); render(); });
   q('.c-title').addEventListener('input', function(){ S.ctitle = this.value; save(); });
+  VIEWS.forEach(function(v){ var o = document.createElement('option'); o.value = v.id; o.textContent = 'View ' + v.n; q('.c-pic').appendChild(o); });
+  q('.c-style').addEventListener('change', function(){ S.cstyle = this.value; save(); render(); });
+  q('.c-pic').addEventListener('change', function(){ S.cpic = this.value; save(); });
+  q('.c-logo').addEventListener('change', function(){
+    if(this.value === 'mine' && !S.logoData){ q('.c-file').click(); this.value = S.logo; return; }
+    S.logo = this.value; save(); render();
+  });
+  q('.c-up').addEventListener('click', function(){ q('.c-file').click(); });
+  /* an uploaded logo is shrunk to at most 900 pixels and kept on this device */
+  q('.c-file').addEventListener('change', function(){
+    var f = this.files && this.files[0]; this.value = ''; if(!f) return;
+    var r = new FileReader();
+    r.onload = function(){
+      img(r.result).then(function(i){
+        var w = i.naturalWidth || 600, h = i.naturalHeight || 300, k = Math.min(1, 900 / Math.max(w, h));
+        var c = document.createElement('canvas'); c.width = Math.round(w * k); c.height = Math.round(h * k);
+        c.getContext('2d').drawImage(i, 0, 0, c.width, c.height);
+        S.logoData = c.toDataURL('image/png'); S.logo = 'mine'; logoCache = {};
+        save(); render();
+      }).catch(function(){ alert('That file could not be read as a picture. Try a PNG or JPG.'); });
+    };
+    r.readAsDataURL(f);
+  });
   q('.c-sub').addEventListener('input', function(){ S.csub = this.value; save(); });
+  q('.c-prep').addEventListener('input', function(){ S.cprep = this.value; save(); });
   q('.pm-pvb').addEventListener('click', function(){ make('preview'); });
   q('.pm-x').addEventListener('click', close);
   q('.pm-dl').addEventListener('click', make);
@@ -154,8 +195,13 @@
   var dragFrom = null;
   function render(scrollEnd){
     nameIn.value = S.name; sizeIn.value = S.size; q('.o-plan').checked = S.plan; q('.o-nums').checked = S.nums;
-    q('.o-cover').checked = S.cover; q('.c-title').value = S.ctitle || ''; q('.c-sub').value = S.csub || '';
-    q('.c-title').disabled = q('.c-sub').disabled = !S.cover;
+    q('.o-cover').checked = S.cover; q('.c-title').value = S.ctitle || ''; q('.c-sub').value = S.csub || ''; q('.c-prep').value = S.cprep || '';
+    q('.c-title').disabled = q('.c-sub').disabled = q('.c-prep').disabled = q('.c-style').disabled = q('.c-pic').disabled = !S.cover;
+    q('.c-style').value = S.cstyle || 'black'; q('.c-pic').value = S.cpic || 'V8';
+    q('.c-picw').style.display = S.cstyle === 'picture' ? '' : 'none';
+    q('.c-logo').value = S.logo || 'fs';
+    var lp = q('.c-lp'); lp.classList.toggle('on', S.logo === 'mine' && !!S.logoData); if(S.logoData) lp.src = S.logoData;
+    q('.c-up').textContent = S.logoData ? 'Change logo' : 'Upload a logo';
     list.innerHTML = ''; empty.style.display = S.pages.length ? 'none' : 'block';
     var total = S.pages.length + (S.cover && S.pages.length ? 1 : 0);
     q('.pm-dl').disabled = q('.pm-pvb').disabled = !S.pages.length;
@@ -238,14 +284,29 @@
       return { d:jpeg(c, 0.86), w:W, h:H };
     });
   }
-  var logoP = null;
-  function logo(){
-    logoP = logoP || img('fs-logo-black.png').then(function(i){
-      var c = document.createElement('canvas'); c.width = i.naturalWidth; c.height = i.naturalHeight;
-      var g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(i, 0, 0);
-      return { d:jpeg(c, 0.92), w:c.width, h:c.height };
+  /* the chosen logo as a PNG; light:true gives a white version of the F&S logo for dark covers
+     (an uploaded logo is always used as it is) */
+  var logoCache = {};
+  function logo(light){
+    var src = S.logo === 'none' ? null : (S.logo === 'mine' && S.logoData) ? S.logoData : 'fs-logo-black.png';
+    if(!src) return Promise.resolve(null);
+    var flip = !!light && src === 'fs-logo-black.png', key = (src === S.logoData ? 'mine' : 'fs') + (flip ? '-w' : '');
+    logoCache[key] = logoCache[key] || img(src).then(function(i){
+      var c = document.createElement('canvas'); c.width = i.naturalWidth || 600; c.height = i.naturalHeight || 300;
+      var g = c.getContext('2d'); g.drawImage(i, 0, 0, c.width, c.height);
+      var d = g.getImageData(0, 0, c.width, c.height), a = d.data, x0 = c.width, y0 = c.height, x1 = -1, y1 = -1;
+      for(var k = 0, px = 0; k < a.length; k += 4, px++){
+        if(flip){ a[k] = 255 - a[k]; a[k+1] = 255 - a[k+1]; a[k+2] = 255 - a[k+2]; }
+        if(a[k+3] > 12){ var x = px % c.width, y = (px / c.width) | 0; if(x < x0) x0 = x; if(x > x1) x1 = x; if(y < y0) y0 = y; if(y > y1) y1 = y; }
+      }
+      if(flip) g.putImageData(d, 0, 0);
+      if(x1 < 0){ x0 = 0; y0 = 0; x1 = c.width - 1; y1 = c.height - 1; }
+      // trim the empty margin around the logo, so it prints at a sensible size
+      var t = document.createElement('canvas'); t.width = x1 - x0 + 1; t.height = y1 - y0 + 1;
+      t.getContext('2d').drawImage(c, x0, y0, t.width, t.height, 0, 0, t.width, t.height);
+      return { d:t.toDataURL('image/png'), w:t.width, h:t.height };
     });
-    return logoP;
+    return logoCache[key];
   }
   function fit(iw, ih, w, h){ var k = Math.min(w / iw, h / ih); return { w:iw * k, h:ih * k }; }
   function fileName(){
@@ -261,13 +322,14 @@
       var doc = new window.jspdf.jsPDF({ orientation:'landscape', unit:'pt', format:[W, H], compress:true });
       doc.setProperties({ title:S.name || DEFAULT_NAME, author:'Fairfax & Sammons', subject:'150 Worth Avenue, Palm Beach' });
       var chain = Promise.resolve(), off = S.cover ? 1 : 0;
-      if(S.cover) drawText(doc, { title:S.ctitle || '', body:S.csub || '' }, W, H, 0);
+      if(S.cover) chain = Promise.all([logo(S.cstyle !== 'white'), S.cstyle === 'picture' ? photo(IMAGE[S.cpic] || IMAGE.V8) : null])
+        .then(function(a){ drawCover(doc, W, H, a[0], a[1]); });
       S.pages.forEach(function(p, i){
         chain = chain.then(function(){
           if(i + off) doc.addPage([W, H], 'landscape');
           if(p.k === 'text') return drawText(doc, p, W, H, i + 1 + off);
           var v = VIEWS.find(function(x){ return x.id === p.id; });
-          return Promise.all([photo(IMAGE[p.id]), S.plan ? planFor(v) : null, logo()]).then(function(a){ drawView(doc, p, a[0], a[1], a[2], W, H, i + 1 + off); });
+          return Promise.all([photo(IMAGE[p.id]), S.plan ? planFor(v) : null, logo(false)]).then(function(a){ drawView(doc, p, a[0], a[1], a[2], W, H, i + 1 + off); });
         });
       });
       return chain.then(function(){
@@ -298,12 +360,12 @@
       var colW = W * 0.27, imgW = W - 3 * m - colW, imgH = bottom - top;
       var f = fit(ph.w, ph.h, imgW, imgH);
       doc.addImage(ph.d, 'JPEG', m + (imgW - f.w) / 2, top + (imgH - f.h) / 2, f.w, f.h);
-      var cx = W - m - colW, lh = H * 0.14, lw = lh * lg.w / lg.h;
-      doc.addImage(lg.d, 'JPEG', cx, top, lw, lh);
+      var cx = W - m - colW, lh = 0;
+      if(lg){ var lf = fit(lg.w, lg.h, colW * 0.7, H * 0.19); lh = lf.h; doc.addImage(lg.d, 'PNG', cx + (colW - lf.w) / 2, top, lf.w, lf.h); }
       doc.setFont('times', 'normal'); doc.setTextColor.apply(doc, INK); doc.setFontSize(H * 0.052);
-      var ty = top + lh + H * 0.09;
+      var ty = top + lh + H * (lh ? 0.09 : 0.06);
       doc.text(doc.splitTextToSize(title, colW), cx, ty);
-      doc.setFont('helvetica', 'normal'); doc.setFontSize(H * 0.022); doc.setTextColor.apply(doc, BRASS);
+      doc.setFont('times', 'normal'); doc.setFontSize(H * 0.022); doc.setTextColor.apply(doc, BRASS);
       doc.text(doc.splitTextToSize(cap.toUpperCase(), colW), cx, ty + H * 0.05);
       var pw = colW, phh = pw / MAP_ASPECT;
       doc.setDrawColor.apply(doc, LINE); doc.setLineWidth(0.6);
@@ -313,18 +375,47 @@
       doc.addImage(ph.d, 'JPEG', (W - f2.w) / 2, top, f2.w, f2.h);
       doc.setFont('times', 'normal'); doc.setTextColor.apply(doc, INK); doc.setFontSize(H * 0.04);
       doc.text(title, (W - f2.w) / 2, top + f2.h + H * 0.055);
-      if(cap){ doc.setFont('helvetica', 'normal'); doc.setFontSize(H * 0.02); doc.setTextColor.apply(doc, BRASS);
+      if(cap){ doc.setFont('times', 'normal'); doc.setFontSize(H * 0.02); doc.setTextColor.apply(doc, BRASS);
         doc.text(cap.toUpperCase(), (W + f2.w) / 2, top + f2.h + H * 0.05, { align:'right' }); }
     }
     doc.setDrawColor.apply(doc, LINE); doc.setLineWidth(0.6); doc.line(m, H - m - footH * 0.45, W - m, H - m - footH * 0.45);
-    doc.setFont('helvetica', 'normal'); doc.setFontSize(H * 0.018); doc.setTextColor.apply(doc, SOFT);
+    doc.setFont('times', 'normal'); doc.setFontSize(H * 0.018); doc.setTextColor.apply(doc, SOFT);
     doc.text('150 WORTH AVENUE, PALM BEACH', m, H - m + 2);
     doc.text('FAIRFAX & SAMMONS' + (S.nums ? '    ' + n : ''), W - m, H - m + 2, { align:'right' });
+  }
+  /* the cover: black, white, or a rendering filling the page, with the logo, title and subtitle centred */
+  function drawCover(doc, W, H, lg, pic){
+    var style = S.cstyle || 'black', light = style !== 'white';
+    if(style === 'picture' && pic){
+      var k = Math.max(W / pic.w, H / pic.h), pw = pic.w * k, ph = pic.h * k;
+      doc.addImage(pic.d, 'JPEG', (W - pw) / 2, (H - ph) / 2, pw, ph);
+      doc.setGState(new doc.GState({ opacity:0.55 })); doc.setFillColor(0, 0, 0); doc.rect(0, 0, W, H, 'F'); doc.setGState(new doc.GState({ opacity:1 }));
+    } else { doc.setFillColor.apply(doc, light ? [0, 0, 0] : [255, 255, 255]); doc.rect(0, 0, W, H, 'F'); }
+    var mw = W * 0.72;
+    var title = doc.setFont('times', 'normal').setFontSize(H * 0.075).splitTextToSize(S.ctitle || '', mw);
+    var body = S.csub ? doc.setFont('times', 'normal').setFontSize(H * 0.03).splitTextToSize(S.csub, mw) : [];
+    var lf = lg ? fit(lg.w, lg.h, W * 0.4, H * 0.27) : null;
+    var lH = lf ? lf.h + H * 0.07 : 0, tH = title.length * H * 0.075 * 1.15, bH = body.length * H * 0.03 * 1.5, gap = body.length ? H * 0.07 : 0;
+    var y0 = (H - lH - tH - gap - bH) / 2;
+    if(lf) doc.addImage(lg.d, 'PNG', (W - lf.w) / 2, y0, lf.w, lf.h);
+    var y = y0 + lH + H * 0.06;
+    doc.setFont('times', 'normal').setFontSize(H * 0.075).setTextColor.apply(doc, light ? [255, 255, 255] : INK);
+    doc.text(title, W / 2, y, { align:'center', lineHeightFactor:1.15 });
+    if(body.length){
+      var ly = y + tH - H * 0.03;
+      doc.setDrawColor.apply(doc, light ? [201, 168, 106] : BRASS).setLineWidth(1); doc.line(W / 2 - 30, ly, W / 2 + 30, ly);
+      doc.setFont('times', 'normal').setFontSize(H * 0.03).setTextColor.apply(doc, light ? [236, 228, 210] : SOFT);
+      doc.text(body, W / 2, ly + H * 0.07, { align:'center', lineHeightFactor:1.5 });
+    }
+    if(S.cprep && S.cprep.trim()){
+      doc.setFont('times', 'normal').setFontSize(H * 0.024).setTextColor.apply(doc, light ? [170, 164, 152] : [140, 132, 120]);
+      doc.text('PREPARED FOR  ' + S.cprep.trim().toUpperCase(), W / 2, H - H * 0.07, { align:'center', charSpace:1.2 });
+    }
   }
   function drawText(doc, p, W, H, num){   // num 0 = no page number (the cover)
     doc.setFillColor(0, 0, 0); doc.rect(0, 0, W, H, 'F');
     var mw = W * 0.72, title = doc.setFont('times', 'normal').setFontSize(H * 0.075).splitTextToSize(p.title || '', mw);
-    doc.setFont('helvetica', 'normal').setFontSize(H * 0.03);
+    doc.setFont('times', 'normal').setFontSize(H * 0.03);
     var body = p.body ? doc.splitTextToSize(p.body, mw) : [];
     var tH = title.length * H * 0.075 * 1.15, bH = body.length * H * 0.03 * 1.5, gap = body.length ? H * 0.07 : 0;
     var y = (H - tH - gap - bH) / 2 + H * 0.06;
@@ -333,7 +424,7 @@
     if(body.length){
       var ly = y + tH - H * 0.03;
       doc.setDrawColor(201, 168, 106).setLineWidth(1); doc.line(W / 2 - 30, ly, W / 2 + 30, ly);
-      doc.setFont('helvetica', 'normal').setFontSize(H * 0.03).setTextColor(236, 228, 210);
+      doc.setFont('times', 'normal').setFontSize(H * 0.03).setTextColor(236, 228, 210);
       doc.text(body, W / 2, ly + H * 0.07, { align:'center', lineHeightFactor:1.5 });
     }
     if(S.nums && num){ doc.setFontSize(H * 0.018).setTextColor(120, 112, 100); doc.text(String(num), W - H * 0.06, H - H * 0.06 + 2, { align:'right' }); }
