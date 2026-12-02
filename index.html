@@ -98,6 +98,20 @@
   @keyframes tagB{ 0%,45%{ opacity:0; } 55%,90%{ opacity:1; } 100%{ opacity:0; } }
   @keyframes hand{ 0%{ transform:translateX(0); opacity:0; } 10%{ opacity:1; } 40%{ transform:translateX(-90px); opacity:1; } 50%,100%{ opacity:0; transform:translateX(-90px); } }
 
+  /* calmer (2 Dec 2026, Svetlana): the three tools as one slim row of plain buttons, no moving pictures.
+     The preview markup is still in the page; delete these lines to bring the pictures back. */
+  body.home main .ptiles{ grid-template-columns:repeat(3,1fr); gap:8px; }
+  body.home main .ptiles .pv{ display:none; }
+  body.home main .ptile.wide{ grid-column:auto; }
+  body.home main .ptiles .pt{ padding:12px 14px; gap:2px; }
+  body.home main .ptiles .pt .t{ font-size:1.12rem; }
+  body.home main .ptiles .pt .s{ font-size:.76rem; }
+  @media (max-width:560px){
+    body.home main .ptiles{ grid-template-columns:1fr; gap:6px; }
+    body.home main .ptiles .pt{ padding:11px 14px; }
+    body.home main .ptiles .pt .s{ display:none; }
+  }
+
   /* plan with a tapped spot that opens a view */
   .pv .plan{ inset:-10%; background:#fff url(assets/previews/plan.jpg) center/cover no-repeat; animation:planzoom 6.5s ease-in-out infinite; }
   .pv .dot{ width:14px; height:14px; border-radius:50%; background:#8A6D3B; border:2px solid #fff; left:46%; top:48%; box-shadow:0 0 0 1px #8A6D3B;
@@ -187,6 +201,14 @@
   .x360-grid{ display:grid; grid-template-columns:1.3fr 1fr; gap:12px; align-items:start; }
   .x360-view{ background:#161310; border:1px solid #161310; }
   .x360-view iframe{ display:block; width:100%; aspect-ratio:16/10; border:0; background:#161310; }
+  /* the page scrolls past the 360 until you tap it; it lets go when you leave it */
+  .x360-pic{ position:relative; }
+  .x360-cover{ position:absolute; inset:0; z-index:2; display:flex; align-items:center; justify-content:center; padding:0; border:0;
+    background:linear-gradient(rgba(22,19,16,0) 55%, rgba(22,19,16,.35)); cursor:pointer; }
+  .x360-cover span{ padding:11px 18px; border-radius:999px; background:rgba(22,19,16,.78); color:#fff; font:600 .85rem/1 Inter,sans-serif; letter-spacing:.04em;
+    box-shadow:0 4px 18px rgba(0,0,0,.3); }
+  .x360-cover:hover span, .x360-cover:focus-visible span{ background:#8A6D3B; }
+  .x360-pic.live .x360-cover{ display:none; }
   .x360-where{ display:flex; align-items:baseline; gap:10px; padding:9px 12px; color:#F4EFE4; }
   .x360-floor{ flex:none; font-size:10px; letter-spacing:.2em; text-transform:uppercase; color:#C9A86A; }
   .x360-name{ flex:1; min-width:0; font-family:'EB Garamond',Georgia,serif; font-size:1.1rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
@@ -424,7 +446,10 @@
     <div class="dlabel" id="x360Title">Explore in 360</div>
     <div class="x360-grid">
       <div class="x360-view">
-        <iframe id="x360Frame" title="360 view of 150 Worth Avenue" loading="lazy" allow="fullscreen; accelerometer; gyroscope" allowfullscreen></iframe>
+        <div class="x360-pic">
+          <iframe id="x360Frame" title="360 view of 150 Worth Avenue" loading="lazy" allow="fullscreen; accelerometer; gyroscope" allowfullscreen></iframe>
+          <button type="button" class="x360-cover" id="x360Cover"><span>Tap to look around</span></button>
+        </div>
         <div class="x360-where">
           <span class="x360-floor" id="x360Floor">Worth Avenue</span>
           <span class="x360-name" id="x360Name">Across Worth Avenue</span>
@@ -510,7 +535,7 @@
       <div><h3>Getting around</h3><p>Back takes you to where you just were, and Forward takes you on again. The site remembers your last ten stops, down to the slide or 360 spot. The house returns you to this page, and the three lines open the menu with every page in it. On a phone these buttons sit along the bottom of the screen; on a computer, top left.</p></div>
       <div><h3>Finding something</h3><p>Type into the search bar at the top: a room, a word from a slide, or a view number such as &ldquo;view 8&rdquo;. Tap the empty bar for suggestions grouped by topic.</p></div>
       <div><h3>The presentation</h3><p>Tap the large card near the top to flip through the current presentation without leaving this page. The full viewer adds a grid of every slide and the PDF.</p></div>
-      <div><h3>Walking the building</h3><p>In Explore in 360, drag the picture to look around and tap the arrows on the floor to walk. The plan beside it shows where you stand and which way you face; tap a number or anywhere on a floor to go there.</p></div>
+      <div><h3>Walking the building</h3><p>In Explore in 360, tap the picture first (until then the page simply scrolls past it), then drag to look around and tap the arrows on the floor to walk. The plan beside it shows where you stand and which way you face; tap a number or anywhere on a floor to go there.</p></div>
       <div><h3>Draft presentations</h3><p>Working versions of the deck, newest first. Use the arrows on a card to flip through it in place, or tap a slide to see it large.</p></div>
       <div><h3>The three tools</h3><p>Explore the Plan places every rendering and 360 spot on the floor plan. 360 Tour walks the whole building, before and designed. The Building Today shows the site as it stands.</p></div>
     </div>
@@ -626,8 +651,8 @@
     { sel:'.ptiles', t:'Three tools',
       x:'Explore the Plan puts every rendering and 360 spot on the floor plan. 360 Tour walks the whole building, before and designed. The Building Today shows the site as it stands.', q:'' },
     { sel:'.x360-view', t:'Look around in 360',
-      x:'Drag the picture to look around, and tap the arrows on the floor to walk. The buttons along the bottom switch between the building before and as designed.',
-      q:'Drag to look around. Tap the arrows on the floor to walk.' },
+      x:'Tap the picture first; until then the page scrolls past it. Then drag to look around and tap the arrows on the floor to walk. The buttons along the bottom switch between the building before and as designed.',
+      q:'Tap the picture, then drag to look around.' },
     { sel:'.x360-plan', t:'Where you are',
       x:'The red dot is where you stand and the red wedge is the way you face. Tap a number, or anywhere on a floor, to go there.',
       q:'The red dot is you. Tap anywhere on the plan to go there.' },
@@ -872,6 +897,17 @@
     }
     requestAnimationFrame(follow);
   }
+  // the cover: the page scrolls past the 360 until it is tapped; leaving it (or tapping elsewhere) lets go
+  var pic = frame.parentNode, cover = document.getElementById('x360Cover'), mouse = window.matchMedia('(hover:hover)').matches;
+  if(mouse) cover.querySelector('span').textContent = 'Click to look around';
+  function arm(){ pic.classList.remove('live'); }
+  cover.addEventListener('click', function(){ pic.classList.add('live'); try { frame.focus(); } catch(e){} });
+  var leaveT = null;
+  pic.addEventListener('mouseleave', function(){ clearTimeout(leaveT); leaveT = setTimeout(arm, 700); });
+  pic.addEventListener('mouseenter', function(){ clearTimeout(leaveT); });
+  document.addEventListener('touchstart', function(e){ if(!pic.contains(e.target)) arm(); }, { passive:true });
+  if('IntersectionObserver' in window) new IntersectionObserver(function(es){ if(!es[0].isIntersecting) arm(); }).observe(pic);
+
   // load the 360 and the station list only when someone scrolls near this section
   function start(){
     frame.src = 'scan/#' + hashFor(X360[0]) + '&skip=1'; current = X360[0]; mark(1);

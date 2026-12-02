@@ -358,7 +358,7 @@
         <button type="button" id="btnClearPins">Clear Pins</button>
         <button type="button" id="btnWalk">Walkthrough</button>
         <button type="button" id="btnPresent">Presentation</button>
-        <button type="button" id="btnPdf">Download PDF</button>
+        <button type="button" id="btnPdf">Make a PDF</button>
         <button type="button" class="speak" id="speakIntro" title="Read aloud">&#9835;</button>
       </div>
     </header>
@@ -1215,9 +1215,8 @@ els.prSave.addEventListener('click', () => {
   } catch(e){ flash('Open the site online to save'); }
 });
 
-els.btnPdf.addEventListener('click', () => {
-  if(!state.pinned.length){ flash('Pin some views first'); return; }
-  window.print();
+els.btnPdf.addEventListener('click', () => {   // pick views, add black text pages, order, name, download (pdfmaker.js)
+  if(window.PDFMaker) PDFMaker.open(); else window.print();
 });
 
 if(isPhone()) els.planHint.textContent = 'Tap a quarter to zoom, or pinch · tap a marker to pin it below';
@@ -1382,5 +1381,6 @@ if(/[?&]embed=1/.test(location.search)){
 })();
 
 </script>
+<script src="pdfmaker.js"></script>
 </body>
 </html>
