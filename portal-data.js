@@ -75,7 +75,27 @@ window.PORTAL = {
   /* Earlier presentations, still reachable at deck/?d=2026-11-11 and so on. The newest one
      above does not need to be listed here too. */
   decks: {
+    "2026-12-01-arcom": { title:"ARCOM hearing deck, 1 December 2026", pdf:"assets/150-worth-avenue-2026-12-01-arcom.pdf", slides:"assets/deck-2026-12-01-arcom/", search:"assets/deck-2026-12-01-arcom/slides.js", count:68, date:"1 December 2026" },
+    "2026-11-23-full": { title:"Full project deck, 23 November 2026", pdf:"assets/150-worth-avenue-2026-11-23-full.pdf", slides:"assets/deck-2026-11-23-full/", search:"assets/deck-2026-11-23-full/slides.js", count:80, date:"23 November 2026" },
+    "2026-11-17-gallery": { title:"Renderings and before/after, 17 November 2026", pdf:"assets/150-worth-avenue-2026-11-17-gallery.pdf", slides:"assets/deck-2026-11-17-gallery/", search:"assets/deck-2026-11-17-gallery/slides.js", count:30, date:"17 November 2026" },
+    "2026-10-30-restyled": { title:"Restyled full deck, 30 October 2026", pdf:"assets/150-worth-avenue-2026-10-30-restyled.pdf", slides:"assets/deck-2026-10-30-restyled/", search:"assets/deck-2026-10-30-restyled/slides.js", count:59, date:"30 October 2026" },
     "2026-11-16": { title:"Presentation, 16 November 2026", pdf:"assets/150-worth-avenue-presentation-2026-11-16.pdf", slides:"assets/deck-2026-11-16/", search:"assets/deck-2026-11-16/slides.js", count:75, date:"16 November 2026" },
     "2026-11-11": { title:"Presentation, 11 November 2026", pdf:"assets/150-worth-avenue-presentation-2026-11-11.pdf", slides:"assets/deck-2026-11-11/", count:60, date:"11 November 2026" }
-  }
+  },
+
+  /* The "Draft presentations" shelf on the home page, newest first. Each key must also be in
+     "decks" above. To add one: make its slides (ask Claude), add it to "decks", then add a line
+     here with a short plain description. Held back on purpose, not on the site:
+     the INTERNAL Before/After Bakery deck; ARCOM 1 Dec pages 25, 26, 69, 70;
+     Full deck 23 Nov pages 47, 48 (photo with a person, Colony planting notes). */
+  drafts: [
+    { key:"2026-12-01-arcom", name:"ARCOM hearing deck", date:"1 Dec 2026",
+      about:"For the 18 December hearing: garage entrance, south parapet, cooling tower, landscape." },
+    { key:"2026-11-23-full", name:"Full project deck", date:"23 Nov 2026",
+      about:"History, Worth Avenue facade, the Via and atrium, variances, parking, appendix." },
+    { key:"2026-11-17-gallery", name:"Renderings and before/after", date:"17 Nov 2026",
+      about:"The rendered views, the cooling tower, and the east entrance before and after." },
+    { key:"2026-10-30-restyled", name:"Restyled full deck", date:"30 Oct 2026",
+      about:"The 30 October version, restyled, with the colored use plans and floor plans." }
+  ]
 };

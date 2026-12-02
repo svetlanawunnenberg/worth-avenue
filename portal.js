@@ -30,6 +30,7 @@
      ['Home', '', 'Start here'],
      ['Presentation', 'deck/', 'ARCOM, 20 November 2026'],
      ['Full project presentation', 'deck/?d=2026-11-16', '16 November 2026, 75 slides'],
+     ['Draft presentations', '#drafts', 'Every working deck, newest first'],
      ['Renderings', 'navigation/#floorplan-renderings', 'Every view, placed on the plan'],
      ['360 Tour', 'scan/#skip=2', 'Walk the building, before and designed'],
      ['360 on the Plan', 'navigation/#floorplan-360', 'Tap a spot on the plan and stand there'],
@@ -205,6 +206,7 @@
     ['Floorplan & Views', 'Every rendering on the plan', 'floorplan/', 'plan renderings views pin present walkthrough pdf', 'tool'],
     ['Presentation', 'ARCOM, 20 November 2026', 'deck/', 'presentation slides deck pdf pitch hearing arcom', 'tool'],
     ['Full project presentation', '16 November 2026, 75 slides', 'deck/?d=2026-11-16', 'presentation slides deck pdf pitch hearing full earlier', 'tool'],
+    ['Draft presentations', 'Every working deck, newest first', '#drafts', 'draft drafts presentations decks working versions', 'tool'],
     ['The Building Today', 'The site as it stands now', 'cassandra/toolkit/', 'toolkit angle finder site today existing current', 'tool'],
     ['Google Maps', '150 Worth Avenue, Palm Beach', 'https://www.google.com/maps/search/?api=1&query=150+Worth+Ave%2C+Palm+Beach%2C+FL+33480', 'map location directions', 'tool'],
     ['Google Earth', '150 Worth Avenue, Palm Beach, in 3D', 'https://earth.google.com/web/@26.70050,-80.03522,6a,350d,35y,0h,60t,0r', 'map 3d earth aerial', 'tool'],
@@ -273,6 +275,10 @@
     var P = window.PORTAL;
     ensureSlides();
     if(P){
+      if(!partner) (P.drafts || []).forEach(function(d){   // each draft deck as a whole, by name
+        var k = (P.decks || {})[d.key]; if(!k) return;
+        items.push({ t:d.name + ', ' + d.date, s:'Draft presentation \u00b7 ' + k.count + ' slides', u:BASE + 'deck/?d=' + d.key, k:'draft presentation deck slides ' + d.about });
+      });
       if(!partner) (P.exports || []).slice(0, 1).forEach(function(f){   // only the newest presentation, as one file
         if(f.file) items.push({ t:f.title, s:'Presentation · ' + f.date, u:BASE + f.file, k:'pdf deck presentation', tab:true });
       });

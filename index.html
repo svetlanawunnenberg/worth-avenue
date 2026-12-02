@@ -159,6 +159,21 @@
     body.home .tag{ font-size:8px; padding:4px 5px; left:6px; bottom:6px; }
   }
 
+  /* draft presentations shelf */
+  .drafts .dlabel{ margin-top:26px; }
+  .dshelf{ display:grid; grid-template-columns:repeat(4,1fr); gap:12px; }
+  .dcard{ display:flex; flex-direction:column; background:#fff; border:1px solid #C9BFA6; color:#161310; text-decoration:none; }
+  .dcard:hover, .dcard:focus-visible{ border-color:#161310; }
+  .dcard:focus-visible{ outline:2px solid #8A6D3B; outline-offset:2px; }
+  .dcard img{ display:block; width:100%; height:auto; aspect-ratio:16/9; object-fit:cover; border-bottom:1px solid #C9BFA6; background:#ECE4D2; }
+  .dcard .dc-txt{ display:flex; flex-direction:column; gap:3px; padding:10px 12px 12px; }
+  .dcard .dc-date{ font-size:10px; letter-spacing:.2em; text-transform:uppercase; color:#8A6D3B; }
+  .dcard .dc-name{ font-family:'EB Garamond',Georgia,serif; font-size:1.15rem; font-weight:500; line-height:1.15; }
+  .dcard .dc-about{ font-size:.78rem; line-height:1.4; color:#3A342C; }
+  .dcard .dc-n{ font-size:.72rem; color:#6b5430; margin-top:2px; }
+  @media (max-width:900px){ .dshelf{ grid-template-columns:1fr 1fr; } }
+  @media (max-width:560px){ .dshelf{ gap:10px; } .dcard .dc-about{ display:none; } .dcard .dc-name{ font-size:1.02rem; } .dcard .dc-txt{ padding:8px 10px 10px; } }
+
   /* "More about the project": closed until tapped */
   .more{ margin-top:18px; }
   .more > summary{ list-style:none; cursor:pointer; display:flex; flex-direction:column; align-items:center; gap:3px; text-align:center;
@@ -318,6 +333,12 @@
     </a>
   </div>
 
+  <!-- draft presentations: filled from "drafts" in portal-data.js -->
+  <section class="drafts" id="drafts" aria-labelledby="draftsTitle">
+    <div class="dlabel" id="draftsTitle">Draft presentations</div>
+    <div class="dshelf" id="dshelf"></div>
+  </section>
+
   <!-- everything else lives here, closed until someone taps it -->
   <details class="more" id="more">
   <summary><span class="m-t">More about the project</span><span class="m-s">Facts, map and Worth Avenue history</span></summary>
@@ -455,6 +476,22 @@
     var pboxOpen = document.getElementById('pbox').classList.contains('show');
     if(e.key === '/' && !typing && !pboxOpen){ e.preventDefault(); e.stopImmediatePropagation(); input.focus(); }
   }, true);
+})();
+
+/* Draft presentations shelf: one card per deck in PORTAL.drafts, each opening the slide viewer. */
+(function(){
+  var P = window.PORTAL || {}, shelf = document.getElementById('dshelf');
+  if(!shelf || !P.drafts || !P.decks) return;
+  P.drafts.forEach(function(d){
+    var k = P.decks[d.key]; if(!k) return;
+    var a = document.createElement('a'); a.className = 'dcard'; a.href = 'deck/?d=' + d.key;
+    var im = document.createElement('img'); im.src = k.slides + 'thumbs/slide-01.jpg'; im.alt = ''; im.loading = 'lazy'; im.width = 480; im.height = 270;
+    var t = document.createElement('span'); t.className = 'dc-txt';
+    [['dc-date', d.date], ['dc-name', d.name], ['dc-about', d.about], ['dc-n', k.count + ' slides \u00b7 open \u2192']].forEach(function(p){
+      var s = document.createElement('span'); s.className = p[0]; s.textContent = p[1]; t.appendChild(s);
+    });
+    a.appendChild(im); a.appendChild(t); shelf.appendChild(a);
+  });
 })();
 
 /* The presentation opens right on this page, the same way tapping a spot on the 360 plan
