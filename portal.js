@@ -28,6 +28,7 @@
     var here = location.href.split('#')[0].split('?')[0].replace(/index\.html$/, '');
     [['Menu'],
      ['Home', '', 'Start here'],
+     ['Take me through it', '?tour', 'A short guided walk through this site'],
      ['Presentation', 'deck/', 'ARCOM, 20 November 2026'],
      ['Full project presentation', 'deck/?d=2026-11-16', '16 November 2026, 75 slides'],
      ['Explore in 360', '#explore360', 'Ten places, with the plan beside them'],
@@ -399,6 +400,7 @@
 
   function init(){
     buildHeader(); buildMenu(); buildSearch(); lists();
+    if(!window.FSNav){ var sn = document.createElement('script'); sn.src = BASE + 'sitenav.js'; document.head.appendChild(sn); }   // Back, Forward, Home, Menu
     if(!window.FS){ var sh = document.createElement('script'); sh.src = BASE + 'share.js'; document.head.appendChild(sh); }   // the "Share link" buttons
   }
   if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);

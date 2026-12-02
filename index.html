@@ -220,6 +220,46 @@
     .x360-chips button{ flex:none; }
   }
 
+  /* "Take me through it": launcher, written guide, and the step-by-step tour */
+  .od-older{ display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:4px 14px; }
+  .tour-link{ padding:6px 0; background:none; border:0; color:#161310; font:500 .9rem/1.3 Inter,sans-serif; cursor:pointer; text-decoration:underline; text-underline-offset:3px; }
+  .tour-link b{ color:#8A6D3B; }
+  @media (max-width:560px){ .od-older{ justify-content:center; } }
+  .howto{ margin-top:10px; }
+  .howto-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:12px; }
+  .howto-grid > div{ background:#fff; border:1px solid #C9BFA6; padding:14px 16px; }
+  .howto h3{ margin:0 0 6px; font-family:'EB Garamond',Georgia,serif; font-weight:500; font-size:1.2rem; }
+  .howto p{ margin:0; font-size:.86rem; line-height:1.55; color:#3A342C; }
+  .howto-go{ text-align:center; margin:16px 0 0; }
+  .tour-btn{ padding:14px 22px; background:#161310; border:1px solid #161310; color:#F4EFE4; font:600 .9rem/1 Inter,sans-serif; letter-spacing:.04em; cursor:pointer; }
+  .tour-btn:hover, .tour-btn:focus-visible{ background:#8A6D3B; border-color:#8A6D3B; }
+  @media (max-width:900px){ .howto-grid{ grid-template-columns:1fr 1fr; } }
+  @media (max-width:560px){ .howto-grid{ grid-template-columns:1fr; gap:8px; } }
+
+  .tour-veil{ position:fixed; inset:0; z-index:400; }
+  .tour-ring{ position:fixed; z-index:401; pointer-events:none; border:3px solid #C9A86A; border-radius:4px;
+    box-shadow:0 0 0 9999px rgba(22,19,16,.6); transition:top .3s ease, left .3s ease, width .3s ease, height .3s ease; }
+  .tour-ring.none{ width:0 !important; height:0 !important; border:0; top:50% !important; left:50% !important; }
+  .tour-card{ position:fixed; z-index:402; left:10px; right:10px; bottom:calc(10px + env(safe-area-inset-bottom)); max-width:460px; margin:0 auto;
+    background:#F4EFE4; border:1px solid #161310; box-shadow:0 10px 40px rgba(0,0,0,.35); padding:14px 16px 14px; color:#161310; }
+  .tc-top{ display:flex; align-items:center; gap:8px; }
+  .tc-n{ flex:1; font-size:10px; letter-spacing:.2em; text-transform:uppercase; color:#8A6D3B; }
+  .tc-speed{ padding:7px 10px; background:#fff; border:1px solid #C9BFA6; color:#161310; font:600 .72rem/1 Inter,sans-serif; letter-spacing:.04em; cursor:pointer; }
+  .tc-speed[aria-pressed="true"]{ background:#8A6D3B; border-color:#8A6D3B; color:#fff; }
+  .tc-exit{ padding:7px 12px; background:#161310; border:1px solid #161310; color:#fff; font:700 .78rem/1 Inter,sans-serif; letter-spacing:.06em; cursor:pointer; }
+  .tc-exit:hover, .tc-exit:focus-visible{ background:#B3261E; border-color:#B3261E; }
+  .tour-card h3{ margin:10px 0 4px; font-family:'EB Garamond',Georgia,serif; font-weight:500; font-size:1.35rem; line-height:1.15; }
+  .tour-card p{ margin:0; font-size:.9rem; line-height:1.5; color:#3A342C; }
+  .tc-nav{ display:flex; gap:8px; margin-top:12px; }
+  .tc-nav button{ flex:1; height:48px; border:1px solid #161310; font:600 .9rem/1 Inter,sans-serif; cursor:pointer; }
+  .tc-prev{ background:#fff; color:#161310; } .tc-prev:disabled{ opacity:.35; cursor:default; }
+  .tc-next{ background:#161310; color:#F4EFE4; } .tc-next:hover, .tc-next:focus-visible{ background:#8A6D3B; border-color:#8A6D3B; }
+  .tc-dots{ display:flex; justify-content:center; gap:5px; margin-top:10px; }
+  .tc-dots i{ width:6px; height:6px; border-radius:50%; background:#C9BFA6; }
+  .tc-dots i.on{ background:#161310; }
+  @media (max-width:900px){ html.has-fsnav .tour-card{ bottom:calc(70px + env(safe-area-inset-bottom)); } }   /* above the Back / Forward bar */
+  @media (min-width:901px){ .tour-card{ left:auto; right:24px; bottom:24px; width:420px; } .tour-card.left{ right:auto; left:24px; } }
+
   /* "More about the project": closed until tapped */
   .more{ margin-top:18px; }
   .more > summary{ list-style:none; cursor:pointer; display:flex; flex-direction:column; align-items:center; gap:3px; text-align:center;
@@ -337,7 +377,7 @@
       <span class="od-s">150 Worth Avenue, slide by slide. One tap to start.</span>
     </span>
   </a>
-  <p class="od-older"><a href="deck/?d=2026-11-16">Full presentation, 16 November 2026</a></p>
+  <p class="od-older"><button type="button" class="tour-link" data-tour>New here? <b>Take me through it &rarr;</b></button><a href="deck/?d=2026-11-16">Full presentation, 16 November 2026</a></p>
 
   <div class="pbox" id="pbox" role="dialog" aria-modal="true" aria-label="Presentation">
     <div class="pb">
@@ -462,6 +502,20 @@
   <p class="both"><a href="cassandra/dashboard/">The full story, vocabulary and every gallery &rarr;</a></p>
   <p class="both"><a href="navigation/">Renderings and 360 on the Plan together on one page &rarr;</a></p>
   </details>
+
+  <!-- how to use the site, in writing; the same ground as "Take me through it" -->
+  <section class="howto" id="howto" aria-labelledby="howtoTitle">
+    <div class="dlabel" id="howtoTitle">How to use this site</div>
+    <div class="howto-grid">
+      <div><h3>Getting around</h3><p>Back takes you to where you just were, and Forward takes you on again. The site remembers your last ten stops, down to the slide or 360 spot. The house returns you to this page, and the three lines open the menu with every page in it. On a phone these buttons sit along the bottom of the screen; on a computer, top left.</p></div>
+      <div><h3>Finding something</h3><p>Type into the search bar at the top: a room, a word from a slide, or a view number such as &ldquo;view 8&rdquo;. Tap the empty bar for suggestions grouped by topic.</p></div>
+      <div><h3>The presentation</h3><p>Tap the large card near the top to flip through the current presentation without leaving this page. The full viewer adds a grid of every slide and the PDF.</p></div>
+      <div><h3>Walking the building</h3><p>In Explore in 360, drag the picture to look around and tap the arrows on the floor to walk. The plan beside it shows where you stand and which way you face; tap a number or anywhere on a floor to go there.</p></div>
+      <div><h3>Draft presentations</h3><p>Working versions of the deck, newest first. Use the arrows on a card to flip through it in place, or tap a slide to see it large.</p></div>
+      <div><h3>The three tools</h3><p>Explore the Plan places every rendering and 360 spot on the floor plan. 360 Tour walks the whole building, before and designed. The Building Today shows the site as it stands.</p></div>
+    </div>
+    <p class="howto-go"><button type="button" class="tour-btn" data-tour>Take me through it &rarr;</button></p>
+  </section>
 </main>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
@@ -551,6 +605,135 @@
     var pboxOpen = document.getElementById('pbox').classList.contains('show');
     if(e.key === '/' && !typing && !pboxOpen){ e.preventDefault(); e.stopImmediatePropagation(); input.focus(); }
   }, true);
+})();
+
+/* "Take me through it": a step-by-step guide to this page, with no sound. Each step lights up one
+   part of the page and explains it. "Speed version" keeps only the essentials in a line each.
+   Exit (or the Esc key) ends it any time. The words for each step are in STEPS below; a step
+   with q:"" is left out of the speed version. Opens from the link under the presentation card,
+   the button at the bottom of the page, the menu, or a link ending in ?tour. */
+(function(){
+  var STEPS = [
+    { sel:'.fsnav', t:'Back and Forward',
+      x:'These big buttons take you back to where you just were, and forward again. The site remembers your last ten stops. The house brings you home; the three lines open the menu with every page in it.',
+      q:'Back takes you to where you just were. Home and the menu sit beside it.' },
+    { sel:'#homesearch', t:'Search anything',
+      x:'Type a room, a word from a slide, or a view number such as "view 8". Tap the empty bar to see suggestions.',
+      q:'Type anything, or tap the empty bar for suggestions.' },
+    { sel:'#openDeck', t:'The presentation',
+      x:'The current presentation. Tap it to flip through the slides right here. The full viewer adds a grid of every slide and the PDF.',
+      q:'Tap to flip through the current presentation.' },
+    { sel:'.ptiles', t:'Three tools',
+      x:'Explore the Plan puts every rendering and 360 spot on the floor plan. 360 Tour walks the whole building, before and designed. The Building Today shows the site as it stands.', q:'' },
+    { sel:'.x360-view', t:'Look around in 360',
+      x:'Drag the picture to look around, and tap the arrows on the floor to walk. The buttons along the bottom switch between the building before and as designed.',
+      q:'Drag to look around. Tap the arrows on the floor to walk.' },
+    { sel:'.x360-plan', t:'Where you are',
+      x:'The red dot is where you stand and the red wedge is the way you face. Tap a number, or anywhere on a floor, to go there.',
+      q:'The red dot is you. Tap anywhere on the plan to go there.' },
+    { sel:'#x360Chips', t:'Places by name',
+      x:'The same ten places as the numbers on the plan, by name, for anyone who would rather not read a plan.', q:'' },
+    { sel:'#x360Full', t:'The full viewer',
+      x:'Opens the big 360 viewer at the exact spot you are looking at, with every floor and the angle finder.', q:'' },
+    { sel:'#dshelf', t:'Draft presentations',
+      x:'Working versions, newest first. Use the arrows to flip through a deck without opening it, or tap a slide to see it large.',
+      q:'Flip through the working decks with the arrows.' },
+    { sel:'#more > summary', t:'About the project',
+      x:'Facts, a map, and the history of Worth Avenue and the original Burlington Arcade in London.', q:'' },
+    { sel:'#howto', t:'Any time you need it',
+      x:'This guide, and a written version of it, live here at the bottom of the page and in the menu. Tap Exit to start exploring.',
+      q:'This guide lives here and in the menu. Tap Exit to start.' }
+  ];
+  var on = false, speed = false, at = 0, list = [], veil, ring, card, raf = null, target = null;
+  function steps(){ return speed ? STEPS.filter(function(s){ return s.q; }) : STEPS; }
+  function el(tag, cls, html){ var e = document.createElement(tag); if(cls) e.className = cls; if(html) e.innerHTML = html; return e; }
+  function build(){
+    veil = el('div', 'tour-veil'); ring = el('div', 'tour-ring');
+    card = el('div', 'tour-card'); card.setAttribute('role', 'dialog'); card.setAttribute('aria-label', 'Take me through it'); card.setAttribute('aria-live', 'polite');
+    card.innerHTML = '<div class="tc-top"><span class="tc-n"></span>' +
+      '<button type="button" class="tc-speed" aria-pressed="false">Speed version</button>' +
+      '<button type="button" class="tc-exit">Exit &#10005;</button></div>' +
+      '<h3></h3><p></p>' +
+      '<div class="tc-nav"><button type="button" class="tc-prev">&#8249; Back</button><button type="button" class="tc-next">Next &#8250;</button></div>' +
+      '<div class="tc-dots" aria-hidden="true"></div>';
+    card.querySelector('.tc-exit').addEventListener('click', stop);
+    card.querySelector('.tc-prev').addEventListener('click', function(){ show(at - 1); });
+    card.querySelector('.tc-next').addEventListener('click', function(){ at >= list.length - 1 ? stop() : show(at + 1); });
+    card.querySelector('.tc-speed').addEventListener('click', function(){
+      var cur = list[at]; speed = !speed; list = steps();
+      this.setAttribute('aria-pressed', speed ? 'true' : 'false'); this.textContent = speed ? 'Full version' : 'Speed version';
+      var i = list.indexOf(cur); show(i > -1 ? i : 0);
+    });
+  }
+  function place(){
+    if(!on) return;
+    var r = target && target.getBoundingClientRect();
+    if(r && r.width){
+      var pad = 6, top = Math.max(r.top - pad, 4), left = Math.max(r.left - pad, 4);
+      var bottom = Math.min(r.bottom + pad, innerHeight - 4), right = Math.min(r.right + pad, innerWidth - 4);
+      ring.classList.remove('none');
+      ring.style.top = top + 'px'; ring.style.left = left + 'px';
+      ring.style.width = Math.max(right - left, 0) + 'px'; ring.style.height = Math.max(bottom - top, 0) + 'px';
+      /* on a computer, move the card to the left when it would cover the lit-up part */
+      if(innerWidth > 900){
+        var c = card.getBoundingClientRect(), hit = r.right > innerWidth - 460 && r.bottom > innerHeight - c.height - 40;
+        card.classList.toggle('left', hit && r.left > 470);
+      }
+    } else ring.classList.add('none');
+    raf = requestAnimationFrame(place);
+  }
+  function show(i){
+    at = Math.max(0, Math.min(list.length - 1, i));
+    var s = list[at];
+    target = document.querySelector(s.sel);
+    card.querySelector('.tc-n').textContent = (at + 1) + ' of ' + list.length;
+    card.querySelector('h3').textContent = s.t;
+    card.querySelector('p').textContent = speed ? s.q : s.x;
+    card.querySelector('.tc-prev').disabled = at === 0;
+    card.querySelector('.tc-next').innerHTML = at === list.length - 1 ? 'Done' : 'Next &#8250;';
+    var dots = card.querySelector('.tc-dots'); dots.innerHTML = '';
+    list.forEach(function(_, k){ dots.appendChild(el('i', k === at ? 'on' : '')); });
+    if(target && getComputedStyle(target).position !== 'fixed'){
+      if(target.tagName === 'SUMMARY' || target.id === 'howto'){ var d = document.getElementById('more'); if(d && target.id === 'howto') d.open = false; }
+      var r = target.getBoundingClientRect(), wide = innerWidth > 900;
+      var room = innerHeight - (wide ? 0 : card.offsetHeight + 20);   // space above the card on a phone
+      var y = r.height + 24 < room ? r.top + scrollY - Math.max(70, (room - r.height) / 2) : r.top + scrollY - 70;
+      y = Math.max(0, Math.round(y));
+      var calm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+      window.scrollTo({ top:y, behavior:calm ? 'auto' : 'smooth' });
+      clearTimeout(show.t); show.t = setTimeout(function(){ if(on && Math.abs(scrollY - y) > 30) window.scrollTo(0, y); }, 900);   // if the smooth scroll was cut short
+    }
+    card.querySelector('.tc-next').focus({ preventScroll:true });
+  }
+  function start(){
+    if(on) return;
+    if(!card) build();
+    on = true; speed = false; list = steps();
+    var sp = card.querySelector('.tc-speed'); sp.setAttribute('aria-pressed', 'false'); sp.textContent = 'Speed version';
+    document.body.appendChild(veil); document.body.appendChild(ring); document.body.appendChild(card);
+    show(0); place();
+  }
+  function stop(){
+    if(!on) return;
+    on = false; cancelAnimationFrame(raf);
+    [veil, ring, card].forEach(function(n){ if(n.parentNode) n.parentNode.removeChild(n); });
+  }
+  document.addEventListener('keydown', function(e){
+    if(!on) return;
+    if(e.key === 'Escape') stop();
+    else if(e.key === 'ArrowRight') { e.preventDefault(); at >= list.length - 1 ? stop() : show(at + 1); }
+    else if(e.key === 'ArrowLeft') { e.preventDefault(); show(at - 1); }
+  });
+  document.addEventListener('click', function(e){
+    var b = e.target.closest && e.target.closest('[data-tour]');
+    if(b){ e.preventDefault(); start(); }
+  });
+  window.FSTour = { start:start, stop:stop };
+  if(/[?&]tour\b/.test(location.search)){
+    history.replaceState(null, '', location.pathname + location.hash);
+    var go = function(){ setTimeout(start, 400); };
+    if(document.readyState === 'complete') go(); else window.addEventListener('load', go);
+  }
 })();
 
 /* Draft presentations shelf: one card per deck in PORTAL.drafts. The arrows (or a swipe) flip

@@ -26,6 +26,34 @@
 .pmenu a:hover,.pmenu a:focus-visible{ background:var(--ink); color:var(--ivory); }
 .pmenu a.home{ border-color:var(--line); font-size:1.05rem; font-weight:500; }
 
+/* ---------- Back / Forward / Home / Menu (sitenav.js) ----------
+   Computer: a row of big buttons top left. Phone and tablet: a bar along the bottom of the screen. */
+.fsnav{ position:fixed; z-index:260; top:12px; left:12px; display:flex; gap:6px; }
+.fsnav > button, .fsnav > a{ position:static; display:flex; align-items:center; justify-content:center; gap:6px;
+  height:48px; min-width:48px; width:auto; padding:0 14px; margin:0; background:var(--ink); color:var(--ivory);
+  border:1px solid var(--ink); border-radius:0; text-decoration:none; cursor:pointer;
+  font:600 .8rem/1 'Inter',-apple-system,'Segoe UI',sans-serif; letter-spacing:.05em; }
+.fsnav svg{ width:22px; height:22px; flex:none; }
+.fsnav b{ font-weight:600; }
+.fsnav .fsn-home b, .fsnav .pmenu-btn b{ display:none; }
+.fsnav .fsn-home, .fsnav .pmenu-btn{ padding:0; width:48px; }
+.fsnav > button:hover:not(:disabled), .fsnav > a:hover{ background:var(--brass); border-color:var(--brass); }
+.fsnav > button:focus-visible, .fsnav > a:focus-visible{ outline:3px solid var(--brass); outline-offset:3px; }
+.fsnav > button:disabled{ opacity:.35; cursor:default; }
+.fsnav .pmenu-btn{ flex-direction:column; gap:5px; }
+@media (max-width:900px){
+  .fsnav{ top:auto; left:0; right:0; bottom:0; gap:0; background:var(--ink); padding-bottom:env(safe-area-inset-bottom);
+    border-top:1px solid #000; box-shadow:0 -2px 12px rgba(22,19,16,.18); }
+  .fsnav > button, .fsnav > a, .fsnav .fsn-home, .fsnav .pmenu-btn{ flex:1 1 0; width:auto; height:62px; padding:0;
+    flex-direction:column; gap:4px; border:0; border-right:1px solid rgba(244,239,228,.14); }
+  .fsnav > :last-child{ border-right:0; }
+  .fsnav b, .fsnav .fsn-home b, .fsnav .pmenu-btn b{ display:block; font-size:11px; letter-spacing:.08em; text-transform:uppercase; }
+  .fsnav .pmenu-btn{ gap:4px; }
+  .fsnav .pmenu-btn b{ margin-top:2px; }
+  html.has-fsnav body{ padding-bottom:calc(64px + env(safe-area-inset-bottom)); }
+  html.has-fsnav .pmenu{ padding-bottom:96px; }
+}
+
 /* ---------- site header (built by portal.js on every page) ---------- */
 .header-band.site-head{ background:var(--white); border-bottom:1px solid var(--line); padding:22px 0 18px; text-align:center; }
 .site-head .sh-logo{ display:inline-block; }
