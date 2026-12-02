@@ -204,6 +204,7 @@
   /* Explore in 360 */
   .x360 .dlabel{ margin-top:26px; }
   .x360-grid{ display:grid; grid-template-columns:1.3fr 1fr; gap:12px; align-items:start; }
+  .x360-grid > *{ min-width:0; }   /* keeps the 360 from pushing the page sideways on phones */
   .x360-view{ background:#161310; border:1px solid #161310; }
   .x360-view iframe{ display:block; width:100%; aspect-ratio:16/10; border:0; background:#161310; }
   /* the page scrolls past the 360 until you tap it; it lets go when you leave it */
@@ -377,6 +378,28 @@
     #map{ height:52vh; }
   }
   @media (max-width:420px){ .partners{ grid-template-columns:1fr; } }
+
+  /* ---------- Find it by: six picture buttons (2 Dec 2026) ---------- */
+  body.home main .byg{ margin:24px 0 0; }
+  body.home main .by-lab{ margin:0 0 12px; text-align:center; font:600 10px/1 Inter,sans-serif; letter-spacing:.3em; text-transform:uppercase; color:#8A6D3B; }
+  body.home main .by-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:10px; }
+  body.home main .by{ position:relative; display:flex; flex-direction:column; justify-content:flex-end; gap:3px; aspect-ratio:16/9; min-height:118px;
+    overflow:hidden; padding:16px 18px; background:#161310; color:#fff; text-decoration:none; }
+  body.home main .by img{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; transition:transform .6s ease; }
+  body.home main .by::before{ content:''; position:absolute; inset:0; z-index:1; background:linear-gradient(rgba(22,19,16,.2), rgba(22,19,16,.82)); transition:background .2s ease; }
+  body.home main .by span{ position:relative; z-index:2; }
+  body.home main .by-t{ font:500 1.75rem/1.08 'EB Garamond',Georgia,serif; letter-spacing:.01em; }
+  body.home main .by-s{ font:500 .8rem/1.3 Inter,sans-serif; color:#e6dcc8; }
+  body.home main .by:hover img, body.home main .by:focus-visible img{ transform:scale(1.05); }
+  body.home main .by:hover::before, body.home main .by:focus-visible::before{ background:linear-gradient(rgba(138,109,59,.35), rgba(22,19,16,.86)); }
+  body.home main .by:focus-visible{ outline:3px solid #8A6D3B; outline-offset:3px; }
+  body.home main .byg + .homesearch{ margin-top:16px; }
+  @media (max-width:700px){
+    body.home main .by-grid{ grid-template-columns:1fr 1fr; gap:8px; }
+    body.home main .by{ aspect-ratio:4/3; min-height:0; padding:12px; }
+    body.home main .by-t{ font-size:1.3rem; }
+    body.home main .by-s{ display:none; }
+  }
 </style>
 </head>
 <body class="home">
@@ -388,22 +411,28 @@
 <main class="dash">
   <h1 class="sr">150 Worth Avenue, Palm Beach</h1>
 
+  <!-- "Find it by": the six ways in. Each button is a picture, a name and a line.
+       To change a picture, change the img src; to change where it goes, change the href. -->
+  <nav class="byg" aria-labelledby="byLab">
+    <p class="by-lab" id="byLab">Find it by</p>
+    <div class="by-grid">
+      <a class="by" href="plan360/"><img src="assets/previews/designed-464.jpg" alt=""><span class="by-t">360 Map</span><span class="by-s">Point at a spot on the plan and look inside</span></a>
+      <a class="by" href="floorplan/"><img src="assets/views/v8.jpg" alt=""><span class="by-t">Renderings</span><span class="by-s">Every view, and make a PDF</span></a>
+      <a class="by" href="photos/"><img src="assets/previews/site.jpg" alt=""><span class="by-t">Photos</span><span class="by-s">The building today, and its history</span></a>
+      <a class="by" href="navigation/"><img src="assets/previews/plan.jpg" alt=""><span class="by-t">Floor Plan</span><span class="by-s">Every view and 360 spot, on the plan</span></a>
+      <a class="by" href="deck/" id="openDeck"><img src="assets/views/v3.jpg" alt=""><span class="by-t">ARCOM Presentations</span><span class="by-s">Flip through it right here</span></a>
+      <a class="by" href="elevation360/"><img src="assets/elevation-preview-452.jpg" alt=""><span class="by-t">Elevations</span><span class="by-s">Walk the Worth Avenue front in 360</span></a>
+    </div>
+  </nav>
+
   <div class="homesearch" id="homesearch">
     <div class="hs-box">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg>
-      <input type="search" id="hsInput" placeholder="Search anything — a view, a 360 spot, a word from the presentation…" aria-label="Search this site">
+      <input type="search" id="hsInput" placeholder="Or search anything: a view, a 360 spot, a word from a slide…" aria-label="Search this site">
     </div>
     <div class="hs-results" id="hsResults"></div>
   </div>
 
-  <a class="open-deck" href="deck/" id="openDeck">
-    <img src="assets/deck-2026-11-20-arcom/thumbs/slide-01.jpg" alt="" width="480" height="270">
-    <span class="od-text">
-      <span class="od-eyebrow">ARCOM &middot; 20 November 2026</span>
-      <span class="od-t">Open the presentation</span>
-      <span class="od-s">150 Worth Avenue, slide by slide. One tap to start.</span>
-    </span>
-  </a>
   <p class="od-older"><button type="button" class="tour-link" data-tour>New here? <b>Take me through it &rarr;</b></button><a href="deck/?d=2026-11-16">Full presentation, 16 November 2026</a></p>
 
   <div class="pbox" id="pbox" role="dialog" aria-modal="true" aria-label="Presentation">
@@ -419,35 +448,6 @@
         <button class="pb-nav pb-next" type="button" id="pbNext" aria-label="Next slide">&#8250;</button>
       </div>
     </div>
-  </div>
-
-  <!-- three tools: plain names, one tap each -->
-  <div class="ptiles">
-    <a class="ptile rend" href="floorplan/">
-      <div class="pt"><span class="t">Renderings</span><span class="s">Every view, and make a PDF of them.</span></div>
-    </a>
-
-    <a class="ptile" href="navigation/">
-      <div class="pv pv-nav360" aria-hidden="true">
-        <div class="plan"></div><span class="dot"></span><span class="ring"></span>
-        <div class="bubble"><div class="pano"></div></div>
-      </div>
-      <div class="pt"><span class="t">Explore the Plan</span><span class="s">Every rendering and every 360 spot, on the plan.</span></div>
-    </a>
-
-    <a class="ptile" href="scan/#skip=2">
-      <div class="pv pv-360" aria-hidden="true">
-        <div class="pano a"></div><div class="pano b"></div>
-        <span class="tag t1">Before</span><span class="tag t2">Designed</span>
-        <span class="hand"></span>
-      </div>
-      <div class="pt"><span class="t">360 Tour</span><span class="s">Walk the building, before and designed.</span></div>
-    </a>
-
-    <a class="ptile" href="cassandra/toolkit/">
-      <div class="pv pv-site" aria-hidden="true"><div class="ph"></div><span class="frame"></span></div>
-      <div class="pt"><span class="t">The Building Today</span><span class="s">The site as it stands now.</span></div>
-    </a>
   </div>
 
   <!-- Explore in 360: a live 360 with the floor plans beside it. Places are in X360 in the script below. -->
@@ -542,11 +542,11 @@
     <div class="dlabel" id="howtoTitle">How to use this site</div>
     <div class="howto-grid">
       <div><h3>Getting around</h3><p>Back takes you to where you just were, and Forward takes you on again. The site remembers your last ten stops, down to the slide or 360 spot. The house returns you to this page, and the three lines open the menu with every page in it. On a phone these buttons sit along the bottom of the screen; on a computer, top left.</p></div>
-      <div><h3>Finding something</h3><p>Type into the search bar at the top: a room, a word from a slide, or a view number such as &ldquo;view 8&rdquo;. Tap the empty bar for suggestions grouped by topic.</p></div>
-      <div><h3>The presentation</h3><p>Tap the large card near the top to flip through the current presentation without leaving this page. The full viewer adds a grid of every slide and the PDF.</p></div>
+      <div><h3>Finding something</h3><p>Type into the search bar under the six buttons: a room, a word from a slide, or a view number such as &ldquo;view 8&rdquo;. Tap the empty bar for suggestions grouped by topic.</p></div>
+      <div><h3>The presentation</h3><p>Tap ARCOM Presentations to flip through the current presentation without leaving this page. The full viewer adds a grid of every slide and the PDF.</p></div>
       <div><h3>Walking the building</h3><p>In Explore in 360, tap the picture first (until then the page simply scrolls past it), then drag to look around and tap the arrows on the floor to walk. The plan beside it shows where you stand and which way you face; tap a number or anywhere on a floor to go there.</p></div>
       <div><h3>Draft presentations</h3><p>Working versions of the deck, newest first. Use the arrows on a card to flip through it in place, or tap a slide to see it large.</p></div>
-      <div><h3>The tools</h3><p>Renderings shows every view; its Make a PDF button lets you choose views, add a cover with a title and subtitle, put the pages in order, preview, and download. Explore the Plan places every rendering and 360 spot on the floor plan. 360 Tour walks the whole building, before and designed. The Building Today shows the site as it stands.</p></div>
+      <div><h3>Find it by</h3><p>The six buttons at the top are the quickest way in. 360 Map: point at a spot on the plan and look inside. Renderings: every view; its Make a PDF button lets you choose views, add a cover, put the pages in order, preview, and download. Photos: the building today and its history. Floor Plan: every view and 360 spot on the plan. ARCOM Presentations: the presentation. Elevations: the Worth Avenue front in 360.</p></div>
     </div>
     <p class="howto-go"><button type="button" class="tour-btn" data-tour>Take me through it &rarr;</button></p>
   </section>
@@ -651,14 +651,12 @@
     { sel:'.fsnav', t:'Back and Forward',
       x:'These big buttons take you back to where you just were, and forward again. The site remembers your last ten stops. The house brings you home; the three lines open the menu with every page in it.',
       q:'Back takes you to where you just were. Home and the menu sit beside it.' },
+    { sel:'.byg', t:'Find it by',
+      x:'Six ways in. 360 Map: point at a spot on the plan and look inside. Renderings: every view, and make a PDF. Photos: the building today and its history. Floor Plan: every view and 360 spot on the plan. ARCOM Presentations: flip through the slides right here. Elevations: walk the Worth Avenue front in 360.',
+      q:'Pick how you want to find it.' },
     { sel:'#homesearch', t:'Search anything',
       x:'Type a room, a word from a slide, or a view number such as "view 8". Tap the empty bar to see suggestions.',
       q:'Type anything, or tap the empty bar for suggestions.' },
-    { sel:'#openDeck', t:'The presentation',
-      x:'The current presentation. Tap it to flip through the slides right here. The full viewer adds a grid of every slide and the PDF.',
-      q:'Tap to flip through the current presentation.' },
-    { sel:'.ptiles', t:'The tools',
-      x:'Renderings shows every view and makes a PDF of the ones you choose. Explore the Plan puts every rendering and 360 spot on the floor plan. 360 Tour walks the whole building, before and designed. The Building Today shows the site as it stands.', q:'' },
     { sel:'.x360-view', t:'Look around in 360',
       x:'Tap the picture first; until then the page scrolls past it. Then drag to look around and tap the arrows on the floor to walk. The buttons along the bottom switch between the building before and as designed.',
       q:'Tap the picture, then drag to look around.' },

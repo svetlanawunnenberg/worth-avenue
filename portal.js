@@ -34,6 +34,8 @@
      ['Explore in 360', '#explore360', 'Ten places, with the plan beside them'],
      ['Draft presentations', '#drafts', 'Every working deck, newest first'],
      ['Renderings', 'floorplan/', 'Every view, and make a PDF'],
+     ['Photos', 'photos/', 'The building today, and its history'],
+     ['Elevations', 'elevation360/', 'The Worth Avenue front in 360'],
      ['360 Tour', 'scan/#skip=2', 'Walk the building, before and designed'],
      ['360 on the Plan', 'navigation/#floorplan-360', 'Tap a spot on the plan and stand there'],
      ['The Building Today', 'cassandra/toolkit/', 'The site as it stands now']
@@ -207,6 +209,7 @@
     ['360 on the Elevation', 'Six spots along Worth Avenue', 'elevation360/', 'elevation street facade', 'tool'],
     ['Floorplan & Views', 'Every rendering on the plan', 'floorplan/', 'plan renderings views pin present walkthrough pdf', 'tool'],
     ['Presentation', 'ARCOM, 20 November 2026', 'deck/', 'presentation slides deck pdf pitch hearing arcom', 'tool'],
+    ['Photos', 'The building today, and its history', 'photos/', 'photos photographs pictures images today existing history', 'tool'],
     ['Full project presentation', '16 November 2026, 75 slides', 'deck/?d=2026-11-16', 'presentation slides deck pdf pitch hearing full earlier', 'tool'],
     ['Draft presentations', 'Every working deck, newest first', '#drafts', 'draft drafts presentations decks working versions', 'tool'],
     ['The Building Today', 'The site as it stands now', 'cassandra/toolkit/', 'toolkit angle finder site today existing current', 'tool'],

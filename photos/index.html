@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>Photos &middot; 150 Worth Avenue &middot; Fairfax &amp; Sammons</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../portal.css">
+<link rel="stylesheet" href="../menu.css">
+
+<!-- =====================================================================
+     PHOTOS
+     Every photograph on the site, in one place. To add one, copy a line
+     in the PHOTOS list at the bottom of this file and change the picture
+     (a file in assets/) and the caption.
+     ===================================================================== -->
+<style>
+  .wrap.wide{ max-width:1100px; }
+  .pgrid{ display:grid; grid-template-columns:repeat(3,1fr); gap:10px; }
+  .pgrid.wide{ grid-template-columns:1fr; }
+  .ph{ margin:0; padding:0; border:0; background:none; cursor:zoom-in; text-align:left; font:inherit; color:inherit; }
+  .ph img{ display:block; width:100%; aspect-ratio:3/2; object-fit:cover; background:var(--ivory-deep); }
+  .pgrid.wide .ph img{ aspect-ratio:auto; }
+  .ph span{ display:block; padding:7px 2px 0; font:400 1rem/1.3 'EB Garamond',Georgia,serif; color:var(--ink-soft); }
+  .ph:hover img, .ph:focus-visible img{ outline:2px solid var(--brass); outline-offset:2px; }
+  .walk{ display:inline-block; margin:14px 0 0; padding:13px 18px; background:var(--ink); color:var(--ivory); text-decoration:none; font:600 .85rem Inter,sans-serif; letter-spacing:.04em; }
+  .walk:hover{ background:var(--brass); }
+  /* big view of one photo */
+  .lb{ position:fixed; inset:0; z-index:9000; display:none; flex-direction:column; align-items:center; justify-content:center; gap:12px;
+    padding:20px; background:rgba(22,19,16,.94); cursor:zoom-out; }
+  .lb.on{ display:flex; }
+  .lb img{ max-width:100%; max-height:calc(100vh - 110px); object-fit:contain; }
+  .lb p{ margin:0; color:#F4EFE4; font:400 1.15rem/1.3 'EB Garamond',Georgia,serif; text-align:center; }
+  .lb button{ position:absolute; top:14px; right:14px; padding:11px 15px; border:0; background:#fff; color:#161310; font:700 .85rem Inter,sans-serif; cursor:pointer; }
+  @media (max-width:700px){ .pgrid{ grid-template-columns:1fr 1fr; gap:8px; } .ph span{ font-size:.92rem; } }
+</style>
+</head>
+<body>
+
+<div class="header-band">
+  <img src="../assets/burlington-header.png" alt="Burlington Arcade, Fairfax &amp; Sammons, New York ~ Palm Beach">
+</div>
+
+<div class="wrap wide">
+  <div class="ptitle">
+    <p class="eyebrow">150 Worth Avenue</p>
+    <h1>Photos</h1>
+    <p class="subtitle">The building as it stands, and the streets it belongs to.</p>
+    <a class="back" href="../">&larr; Home</a>
+  </div>
+  <div id="photos"></div>
+</div>
+
+<div class="lb" id="lb" role="dialog" aria-modal="true" aria-label="Photo"><button type="button">Close &#10005;</button><img alt=""><p></p></div>
+
+<script>
+/* [section, wide (true = full width, for panoramas), [[picture, caption], ...]] */
+var PHOTOS = [
+  ['The building today', true, [
+    ['../assets/previews/site.jpg', 'Inside, as it stands, from the 360 scan'],
+    ['../assets/previews/pano-before.jpg', 'Outside, as it stands, from the 360 scan']
+  ]],
+  ['Worth Avenue', false, [
+    ['../assets/worth-add-1.jpg', 'Worth Avenue, mid-century'],
+    ['../assets/worth-add-2.jpg', 'Looking down the Avenue, 1940s'],
+    ['../assets/worth-add-3.jpg', 'Vine-clad facades and the tower'],
+    ['../assets/worth-entrance.jpg', 'The Avenue today'],
+    ['../assets/worth-mizner.jpg', 'Mizner arcading and balcony']
+  ]],
+  ['Burlington Arcade, London', false, [
+    ['../assets/arcade-1819.jpg', 'The Piccadilly entrance, engraved c.1828'],
+    ['../assets/arcade-before-after.jpg', 'The same view, 1905 and today'],
+    ['../assets/arcade-add-1.jpg', 'The Piccadilly screen, arms over the arch'],
+    ['../assets/arcade-add-3.jpg', 'The Burlington Gardens end, and the bowed vitrines'],
+    ['../assets/arcade-add-2.jpg', 'A beadle, still on duty'],
+    ['../assets/arcade-add-4.jpg', 'The enfilade at Christmas']
+  ]]
+];
+(function(){
+  var box = document.getElementById('photos'), lb = document.getElementById('lb');
+  PHOTOS.forEach(function(sec, si){
+    var lab = document.createElement('div'); lab.className = 'section-label'; lab.textContent = sec[0]; box.appendChild(lab);
+    var g = document.createElement('div'); g.className = 'pgrid' + (sec[1] ? ' wide' : ''); box.appendChild(g);
+    sec[2].forEach(function(p){
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'ph';
+      b.innerHTML = '<img loading="lazy" alt=""><span></span>';
+      b.querySelector('img').src = p[0]; b.querySelector('img').alt = p[1]; b.querySelector('span').textContent = p[1];
+      b.addEventListener('click', function(){ lb.querySelector('img').src = p[0]; lb.querySelector('img').alt = p[1]; lb.querySelector('p').textContent = p[1]; lb.classList.add('on'); lb.querySelector('button').focus(); });
+      g.appendChild(b);
+    });
+    if(si === 0){
+      var w = document.createElement('a'); w.className = 'walk'; w.href = '../scan/#skip=2'; w.innerHTML = 'Walk the building in 360 &rarr;'; box.appendChild(w);
+    }
+  });
+  function close(){ lb.classList.remove('on'); }
+  lb.addEventListener('click', close);
+  document.addEventListener('keydown', function(e){ if(e.key === 'Escape') close(); });
+})();
+</script>
+<script src="../portal.js"></script>
+</body>
+</html>
