@@ -315,7 +315,31 @@
     out.sort(function(a, b){ return (!!a.tool - !!b.tool) || (a.score - b.score); });
     return out;
   }
-  window.PortalSearch = { items:searchItems, run:matchItems, ensureSlides:ensureSlides };
+  /* Suggestions shown when the search box is empty: tap one to search it. Each was checked to
+     find something (2 Dec 2026). Each pair is [what the button says, what it searches]. */
+  var SUGGEST = [
+    ['Walk it in 360', [['360 views', '360'], ['The arcade', 'arcade'], ['The Esplanade', 'esplanade'], ['Level 2', 'level 2'], ['Basement', 'basement'], ['Former Saks', 'saks']]],
+    ['Renderings and plans', [['Renderings', 'rendering'], ['Before and after', 'before'], ['View 8', 'view 8'], ['Floor plans', 'floor plan'], ['Elevations', 'elevation'], ['Storefronts', 'storefront']]],
+    ['For the hearing', [['Cooling tower', 'cooling tower'], ['South parapet', 'parapet'], ['Garage entrance', 'garage'], ['Landscape', 'landscape'], ['Variances', 'variance'], ['Parking', 'parking']]],
+    ['The building', [['Bakery', 'bakery'], ['Atrium', 'atrium'], ['West Passage', 'west passage'], ['The Via', 'via'], ['The Colony', 'colony'], ['History', 'history']]]
+  ];
+  /* a block of suggestion buttons; pick(q) is called with the words to search */
+  function suggestions(pick){
+    var wrap = el('div', 'ps-sugg');
+    wrap.appendChild(el('p', 'ps-sugg-head', 'Try one of these'));
+    SUGGEST.forEach(function(g){
+      var row = el('div', 'ps-sugg-row');
+      row.appendChild(el('span', 'ps-sugg-label', g[0]));
+      g[1].forEach(function(s){
+        var b = el('button', '', s[0]); b.type = 'button';
+        b.addEventListener('click', function(e){ e.stopPropagation(); pick(s[1]); });
+        row.appendChild(b);
+      });
+      wrap.appendChild(row);
+    });
+    return wrap;
+  }
+  window.PortalSearch = { items:searchItems, run:matchItems, ensureSlides:ensureSlides, suggestions:suggestions };
 
   function buildSearch(){
     if(!window.PORTAL){                       // some pages do not load the list of files; fetch it quietly
@@ -338,7 +362,7 @@
 
     function run(){
       list.innerHTML = '';
-      if(!input.value.trim()){ list.appendChild(el('p', 'psearch-hint', 'Try "view 8", "basement", "parking", "bakery" or a client name.')); return; }
+      if(!input.value.trim()){ list.appendChild(suggestions(function(q){ input.value = q; run(); input.focus(); })); return; }
       var out = matchItems(input.value);
       if(!out.length){ list.appendChild(el('p', 'psearch-hint', 'Nothing found for "' + input.value + '".')); return; }
       var toolsStarted = false;

@@ -77,6 +77,15 @@
 .psearch-list a:hover,.psearch-list a:focus-visible{ background:var(--white); border-color:var(--ink); outline:none; }
 .psearch-list a small{ display:block; font:400 .76rem/1.4 'Inter',-apple-system,'Segoe UI',sans-serif; color:var(--brass); margin-top:2px; }
 .psearch-hint{ margin:8px 12px; font-size:.86rem; color:var(--ink-soft,#3A342C); }
+/* search suggestions, shown while the search box is empty (portal.js, SUGGEST) */
+.ps-sugg{ padding:10px 14px 12px; }
+.ps-sugg-head{ margin:0 0 8px; font-size:10px; letter-spacing:.2em; text-transform:uppercase; color:#8A6D3B; }
+.ps-sugg-row{ display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin-bottom:8px; }
+.ps-sugg-row:last-child{ margin-bottom:0; }
+.ps-sugg-label{ flex:0 0 100%; font-family:'EB Garamond',Georgia,serif; font-size:.98rem; color:#161310; }
+.ps-sugg button{ padding:5px 11px; background:#fff; border:1px solid #C9BFA6; border-radius:999px; color:#161310;
+  font:500 .8rem/1.2 Inter,system-ui,sans-serif; cursor:pointer; }
+.ps-sugg button:hover, .ps-sugg button:focus-visible{ background:#161310; border-color:#161310; color:#fff; outline:none; }
 /* a bare tool/app entry point, not a specific place or picture: listed last, under its own heading */
 .psearch-div{ margin:10px 10px 2px; padding-top:10px; border-top:1px solid var(--line); font:600 .68rem/1.4 'Inter',-apple-system,'Segoe UI',sans-serif;
   letter-spacing:.14em; text-transform:uppercase; color:var(--ink-soft,#3A342C); }

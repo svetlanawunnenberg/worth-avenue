@@ -505,7 +505,13 @@
   function render(){
     box.innerHTML = '';
     var q = input.value.trim();
-    if(!q){ box.classList.remove('on'); return; }
+    if(!q){   // empty: offer suggestions while the bar is in use
+      if(document.activeElement === input && window.PortalSearch && window.PortalSearch.suggestions){
+        box.appendChild(window.PortalSearch.suggestions(function(w){ input.value = w; render(); input.focus(); }));
+        box.classList.add('on');
+      } else box.classList.remove('on');
+      return;
+    }
     box.classList.add('on');
     var out = (window.PortalSearch ? window.PortalSearch.run(q) : []);
     if(!out.length){
@@ -538,7 +544,7 @@
   document.addEventListener('click', function(e){
     if(!document.getElementById('homesearch').contains(e.target)) box.classList.remove('on');
   });
-  input.addEventListener('focus', function(){ if(input.value.trim()) box.classList.add('on'); });
+  input.addEventListener('focus', render);   // shows results, or suggestions when empty
   // "/" jumps straight to this bar instead of the (hidden, on this page) search icon
   document.addEventListener('keydown', function(e){
     var typing = /INPUT|TEXTAREA|SELECT/.test((document.activeElement || {}).tagName || '');
