@@ -166,7 +166,7 @@
     for(var i = 0; i < 2; i++){
       var im = el('img');
       im.src = BASE + 'assets/header-street' + (small ? '-small' : '') + '.webp';
-      im.width = 7680; im.height = 776;
+      im.width = 5038; im.height = 776;
       im.alt = i ? '' : 'The Worth Avenue street front at 150 Worth Avenue';
       if(i) im.setAttribute('aria-hidden', 'true');
       track.appendChild(im);
