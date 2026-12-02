@@ -15,19 +15,16 @@
      360 ON THE ELEVATION
      The street elevation is assets/elevation-worth.jpg (1269 x 152 pixels).
      Each dot is one scan spot on Worth Avenue. x is the dot's place along
-     the elevation in pixels; yaw is the way the box first looks (about 90
+     the elevation in pixels; yaw is the way the view first looks (about 90
      faces the building). To add or swap a dot, add a line to SPOTS below:
        { n:7, id:"Fasad__Scan_000", x:600, yaw:90, name:"Words shown" }
+     Tapping a dot opens one box in the corner (one spot at a time; drag
+     its top bar to move it). + Stack it keeps that view in the stack below.
      ===================================================================== -->
 <style>
   .wrap.wide{ max-width:1240px; }
-  body.has-win .wrap{ padding-bottom:60vh; }
-  .bar{ display:flex; justify-content:center; gap:10px; margin:26px 0 0; }
-  .textbtn{ border:1px solid var(--ink); background:var(--white); color:var(--ink); padding:11px 18px; font:inherit;
-    font-size:10px; letter-spacing:.17em; text-transform:uppercase; cursor:pointer; }
-  .textbtn:hover{ background:var(--ink); color:var(--ivory); }
 
-  .elevbox{ margin-top:16px; border:1px solid var(--line); background:var(--white); overflow-x:auto; -webkit-overflow-scrolling:touch; }
+  .elevbox{ margin-top:28px; border:1px solid var(--line); background:var(--white); overflow-x:auto; -webkit-overflow-scrolling:touch; }
   .elev{ position:relative; min-width:820px; line-height:0; }
   .elev img{ width:100%; height:auto; display:block; }
   .elev svg{ position:absolute; inset:0; width:100%; height:100%; }
@@ -39,51 +36,66 @@
   .dot .hit{ fill:transparent; }
   .hint{ font-size:.85rem; color:var(--ink-soft); margin:12px 0 0; text-align:center; }
 
+  /* a live 360: it turns slowly by itself; the page scrolls past it until you click it */
+  .live360{ position:relative; background:#0d0b09; }
+  .live360 iframe{ display:block; width:100%; aspect-ratio:16/10; border:0; background:#0d0b09; }
+  .live360 .cover{ position:absolute; inset:0; z-index:2; display:flex; align-items:center; justify-content:center; padding:0; border:0; cursor:pointer;
+    background:linear-gradient(rgba(22,19,16,0) 55%, rgba(22,19,16,.35)); }
+  .live360 .cover span{ padding:9px 15px; border-radius:999px; background:rgba(22,19,16,.75); color:#fff; font:600 .78rem/1 'Inter',sans-serif; letter-spacing:.04em; }
+  .live360 .cover:hover span, .live360 .cover:focus-visible span{ background:var(--brass); }
+  .live360.on .cover{ display:none; }
+
+  /* ---------- the stack: every view you tapped, under the elevation ---------- */
+  .stack-head{ display:flex; align-items:center; gap:12px; margin:26px 0 12px; }
+  .stack-head .section-label{ margin:0; flex:1; }
+  .stack-head button{ height:34px; padding:0 12px; border:1px solid var(--line); background:var(--white); color:var(--ink); cursor:pointer;
+    font:600 10px/1 'Inter',sans-serif; letter-spacing:.14em; text-transform:uppercase; }
+  .stack-head button:hover{ border-color:var(--ink); }
+  .stack{ display:grid; grid-template-columns:repeat(2,1fr); gap:14px; }
+  .stack-empty{ margin:0; padding:22px; border:1px dashed var(--line); text-align:center; font:italic 1.05rem 'EB Garamond',Georgia,serif; color:var(--ink-soft); }
+  .scard{ background:var(--white); border:1px solid var(--line); display:flex; flex-direction:column; }
+  .scard.flash{ animation:sflash 1.2s ease; }
+  @keyframes sflash{ 0%,60%{ border-color:var(--brass); box-shadow:0 0 0 3px rgba(138,109,59,.45); } 100%{ box-shadow:none; } }
+  .sc-head{ display:flex; align-items:center; gap:10px; padding:10px 12px; }
+  .sc-head b{ flex:none; width:28px; height:28px; border:2px solid var(--ink); border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:12px; }
+  .sc-head div{ flex:1; min-width:0; line-height:1.25; }
+  .sc-head small{ display:block; font-size:10px; letter-spacing:.16em; text-transform:uppercase; color:var(--brass); }
+  .sc-head span{ font-family:'EB Garamond',Georgia,serif; font-size:1.12rem; font-weight:600; }
+  .sc-acts{ display:flex; gap:6px; padding:8px 10px 10px; }
+  .sc-acts button, .sc-acts a{ flex:1; display:flex; align-items:center; justify-content:center; height:38px; padding:0 10px;
+    border:1px solid var(--ink); background:var(--white); color:var(--ink); text-decoration:none; cursor:pointer;
+    font:600 10.5px/1 'Inter',sans-serif; letter-spacing:.12em; text-transform:uppercase; }
+  .sc-acts button:hover, .sc-acts a:hover{ background:var(--brass); border-color:var(--brass); color:var(--white); }
+  .sc-acts .rm{ flex:0 0 44px; font-size:16px; }
+  .sc-acts .rm:hover{ background:#B3261E; border-color:#B3261E; }
+
   .spots{ list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:8px; }
   .spots button{ display:flex; gap:12px; align-items:center; width:100%; background:var(--white); border:1px solid var(--line);
     padding:12px 16px; font:inherit; color:var(--ink); text-align:left; cursor:pointer; }
   .spots button:hover{ border-color:var(--brass); }
   .spots b{ flex:none; width:28px; height:28px; border:2px solid var(--ink); border-radius:50%; display:flex;
     align-items:center; justify-content:center; font-size:12px; }
+  .spots button.in{ border-color:var(--brass); }
+  .spots button.in b{ background:var(--brass); border-color:var(--brass); color:var(--white); }
 
-  /* ---------- the movable 360 boxes ---------- */
-  .win{ position:fixed; z-index:200; display:flex; flex-direction:column; width:520px; height:360px; min-width:260px; min-height:200px;
-    max-width:96vw; max-height:92vh; resize:both; overflow:hidden; background:var(--white); border:1px solid var(--ink);
-    box-shadow:0 14px 44px rgba(22,19,16,.34); }
-  .win.top{ box-shadow:0 18px 56px rgba(22,19,16,.46); }
-  .win-bar{ flex:none; display:flex; align-items:center; gap:6px; padding:4px 6px 4px 10px; background:var(--ivory-deep);
-    border-bottom:1px solid var(--line); cursor:move; touch-action:none; user-select:none; }
-  .win-grip{ flex:none; width:14px; height:18px; color:var(--ink-soft); opacity:.7; }
-  .win-title{ flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
-    font-family:'EB Garamond',Georgia,serif; font-size:1.05rem; font-weight:600; }
-  .win-btn{ flex:none; width:34px; height:34px; display:inline-flex; align-items:center; justify-content:center; padding:0;
-    border:1px solid transparent; background:transparent; color:var(--ink); cursor:pointer; text-decoration:none; }
-  .win-btn:hover,.win-btn:focus-visible{ background:var(--ink); color:var(--ivory); }
-  .win-btn svg{ width:18px; height:18px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
-  .win-share{ flex:none; height:30px; padding:0 10px; border:1px solid var(--ink); background:var(--white); color:var(--ink); cursor:pointer;
-    font:inherit; font-size:9.5px; letter-spacing:.14em; text-transform:uppercase; white-space:nowrap; }
-  .win-share:hover,.win-share:focus-visible{ background:var(--ink); color:var(--ivory); }
-  .win iframe{ flex:1; min-height:0; width:100%; border:0; background:#0d0b09; display:block; }
+  /* ---------- the one box: opens in the corner, can be moved, shows one spot at a time ---------- */
+  .win{ position:fixed; right:20px; bottom:20px; z-index:200; width:440px; max-width:calc(100vw - 16px); background:var(--white);
+    border:1px solid var(--ink); box-shadow:0 18px 50px rgba(22,19,16,.38); display:none; flex-direction:column; }
+  .win.show{ display:flex; }
+  .win-bar{ display:flex; align-items:center; gap:8px; padding:8px 8px 8px 10px; background:var(--ivory-deep); border-bottom:1px solid var(--line);
+    cursor:move; touch-action:none; user-select:none; }
+  .win-bar b{ flex:none; width:26px; height:26px; border:2px solid var(--ink); border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:11px; }
+  .win-t{ flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font:600 1.08rem/1.2 'EB Garamond',Georgia,serif; }
+  .win-x{ flex:none; width:34px; height:34px; border:0; background:none; font-size:18px; cursor:pointer; color:var(--ink); }
+  .win-x:hover{ background:var(--ink); color:var(--ivory); }
+  .win .sc-acts .add{ background:var(--ink); color:var(--ivory); }
+  .win .sc-acts .add.done{ background:var(--ivory); color:var(--ink); border-color:var(--line); cursor:default; }
   body.dragging .win iframe{ pointer-events:none; }
-
-  .toast{ position:fixed; left:50%; bottom:22px; transform:translateX(-50%); z-index:320; background:var(--ink); color:var(--ivory);
-    padding:11px 16px; font-size:.85rem; opacity:0; pointer-events:none; transition:opacity .2s ease; max-width:90vw; }
-  .toast.show{ opacity:1; }
-
-  /* ---------- the tour (only when someone asks for it) ---------- */
-  .ring-on{ outline:3px solid var(--brass); outline-offset:5px; position:relative; z-index:210; }
-  .coach{ position:fixed; z-index:330; left:50%; bottom:20px; transform:translateX(-50%); width:min(440px,calc(100vw - 24px));
-    background:var(--white); border:1px solid var(--ink); box-shadow:0 14px 44px rgba(22,19,16,.4); padding:16px 18px; display:none; }
-  .coach.show{ display:block; }
-  .coach .cs{ font-size:10px; letter-spacing:.2em; text-transform:uppercase; color:var(--brass); margin:0 0 6px; }
-  .coach p.ct{ margin:0 0 14px; font-size:.95rem; line-height:1.5; }
-  .coach .cn{ display:flex; gap:8px; align-items:center; }
-  .coach .cn .sp{ flex:1; }
-
-  @media (max-width:720px){
-    .win{ left:8px !important; right:8px; top:auto !important; bottom:8px; width:auto !important; height:62vh !important; resize:none; max-width:none; }
-    .win-bar{ cursor:default; } .win-grip{ display:none; }
-    .coach{ bottom:calc(62vh + 16px); }
+  @media (max-width:900px){ .win{ bottom:72px; } }   /* the Back / Home bar sits at the bottom here */
+  @media (max-width:760px){
+    .stack{ grid-template-columns:1fr; }
+    .win{ left:8px; right:8px; bottom:72px; width:auto; }   /* above the Back / Home bar */
+    .win-bar{ cursor:default; }
   }
   /* ?embed=1: shown inside another page (navigation/), so no header or menu of its own */
   html.embed .header-band, html.embed .pmenu-btn, html.embed .pmenu, html.embed .pmenu-shade{ display:none !important; }
@@ -98,15 +110,12 @@
 
 <div class="wrap wide">
   <div class="ptitle">
-    <p class="eyebrow">Cassandra &middot; Toolkit</p>
+    <p class="eyebrow">150 Worth Avenue</p>
     <h1>360 on the Elevation</h1>
     <p class="subtitle">Tap a dot along Worth Avenue to look around from that spot.</p>
-    <a class="back" href="../cassandra/toolkit/">&larr; Toolkit</a>
-    <a class="back" href="../plan360/" style="margin-left:14px;">360 on the Plan &rarr;</a>
-    <a class="back" href="../floorplan/" style="margin-left:14px;">Renderings on the Plan &rarr;</a>
+    <a class="back" href="../plan360/">360 on the Plan &rarr;</a>
+    <a class="back" href="../floorplan/" style="margin-left:14px;">Renderings &rarr;</a>
   </div>
-
-  <div class="bar"><button class="textbtn" type="button" id="tourBtn">Tour</button></div>
 
   <div class="elevbox" id="elevbox">
     <div class="elev" id="elev">
@@ -114,22 +123,21 @@
       <svg viewBox="0 0 1269 152" id="dots" role="group" aria-label="Scan spots along Worth Avenue"></svg>
     </div>
   </div>
-  <p class="hint">On a phone, slide the elevation sideways to see all of it. Open as many boxes as you like.</p>
+  <p class="hint">Tap a numbered dot to look from that spot. <b>+ Stack it</b> keeps a view below, so you can line several up. On a phone, slide the elevation sideways to see all of it.</p>
+
+  <div class="stack-head"><p class="section-label">Your stacked views</p><button type="button" id="stackClear" hidden>Clear all</button></div>
+  <div class="stack" id="stack"></div>
+  <p class="stack-empty" id="stackEmpty">Views you stack appear here, each turning slowly. Click one to look around; Full viewer opens it in a new tab with every tool.</p>
 
   <p class="section-label">Or pick from the list</p>
   <ul class="spots" id="spots"></ul>
 </div>
 
-<div class="toast" id="toast" role="status"></div>
-<div class="coach" id="coach" role="dialog" aria-label="Tour">
-  <p class="cs" id="coachStep"></p>
-  <p class="ct" id="coachText"></p>
-  <div class="cn">
-    <button class="textbtn" type="button" id="coachBack">Back</button>
-    <span class="sp"></span>
-    <button class="textbtn" type="button" id="coachEnd">End</button>
-    <button class="textbtn" type="button" id="coachNext" style="background:var(--ink);color:var(--ivory)">Next</button>
-  </div>
+<div class="win" id="win" role="dialog" aria-label="360 view">
+  <div class="win-bar" id="winBar"><b id="winN"></b><span class="win-t" id="winT"></span><button type="button" class="win-x" id="winX" aria-label="Close">&#10005;</button></div>
+  <div class="live360" id="winLive"><iframe id="winFrame" title="360 view" allow="fullscreen; accelerometer; gyroscope" allowfullscreen></iframe>
+    <button type="button" class="cover"><span>Click to look around</span></button></div>
+  <div class="sc-acts"><button type="button" class="add" id="winAdd">+ Stack it</button><a id="winFull" href="#" target="_blank" rel="noopener">Full viewer &#8599;</a></div>
 </div>
 
 <script>
@@ -142,191 +150,167 @@ var SPOTS = [
   { n:5, id:"Fasad__Scan_448", x:339,  yaw:87.7, name:"The five bays" },
   { n:6, id:"Fasad__Scan_443", x:199,  yaw:88.5, name:"The garages" }
 ];
-var DOT_Y = 128, W = 1269, NS = "http://www.w3.org/2000/svg";
-var PITCH = 6, FOV = 85;
-var svg = document.getElementById("dots"), elev = document.getElementById("elev");
-var open = {}, zTop = 200, STORE = "elev360-boxes";
+var DOT_Y = 128, NS = "http://www.w3.org/2000/svg", PITCH = 6, FOV = 85, MAX = 6;
+var svg = document.getElementById("dots"), stackEl = document.getElementById("stack"), stack = [];   // [{s, card, frame}]
+var mouse = window.matchMedia("(hover:hover)").matches;
 
-var ICON = {
-  grip:  '<svg viewBox="0 0 14 18"><g fill="currentColor" stroke="none"><circle cx="4" cy="3" r="1.6"/><circle cx="10" cy="3" r="1.6"/><circle cx="4" cy="9" r="1.6"/><circle cx="10" cy="9" r="1.6"/><circle cx="4" cy="15" r="1.6"/><circle cx="10" cy="15" r="1.6"/></g></svg>',
-  tab:   '<svg viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>',
-  save:  '<svg viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>',
-  close: '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>'
-};
-
-/* v = { y, p, f } (turn, tilt, zoom) from a shared link; left out, the box starts facing the building */
-function hash(s, mode, v){
+/* v = { y, p, f } (turn, tilt, zoom) from an older shared link; left out, the view starts facing the building */
+function inner(s, v){
   v = v || {};
-  return "#s=" + s.id + "&y=" + (v.y != null ? v.y : s.yaw) + "&p=" + (v.p != null ? v.p : PITCH) + "&f=" + (v.f != null ? v.f : FOV) + (mode ? "&skip=" + mode : "");
+  return "s=" + s.id + "&y=" + (v.y != null ? v.y : s.yaw) + "&p=" + (v.p != null ? v.p : PITCH) + "&f=" + (v.f != null ? v.f : FOV);
 }
-function boxHash(s, frame){   // "spot=4&y=89.8&p=6.0&f=85": this spot, looking exactly the way the box looks now
-  var y = s.yaw, p = PITCH, f = FOV;
-  try{ var v = frame.contentWindow.eval("viewer"); y = v.getYaw().toFixed(1); p = v.getPitch().toFixed(1); f = Math.round(v.getHfov()); }catch(e){}
-  return "spot=" + s.n + "&y=" + y + "&p=" + p + "&f=" + f;
+// skip=1: just the picture and walk arrows; spin=1: the slow turn
+function liveUrl(s, v){ return "../scan/#" + inner(s, v) + "&skip=1&spin=1"; }
+// the full viewer (plan, floors, angle finder) at exactly what this frame shows now
+function fullUrl(frame, s){
+  var h = "";
+  try { h = frame.contentWindow.location.hash.slice(1).replace(/(^|&)(skip|spin)=[^&]*/g, "").replace(/^&/, ""); } catch(e){}
+  return "../scan/#" + (h || inner(s)) + "&skip=2";
 }
-function toast(msg){
-  var t = document.getElementById("toast"); t.textContent = msg; t.classList.add("show");
-  clearTimeout(toast.h); toast.h = setTimeout(function(){ t.classList.remove("show"); }, 2600);
-}
-function remembered(){ try{ return JSON.parse(localStorage.getItem(STORE) || "{}"); }catch(e){ return {}; } }
-function remember(id, w){
-  try{
-    var all = remembered(), r = w.getBoundingClientRect();
-    all[id] = { l:Math.round(r.left), t:Math.round(r.top), w:Math.round(r.width), h:Math.round(r.height) };
-    localStorage.setItem(STORE, JSON.stringify(all));
-  }catch(e){}
-}
-function raise(w){
-  for(var k in open) open[k].classList.remove("top");
-  w.style.zIndex = ++zTop; w.classList.add("top");
-}
-function phone(){ return window.matchMedia("(max-width:720px)").matches; }
 
-function openSpot(s, view){
-  if(open[s.id]){ raise(open[s.id]); return; }
-  var w = document.createElement("div");
-  w.className = "win"; w.setAttribute("role", "dialog"); w.setAttribute("aria-label", "360 view, " + s.name);
-
-  var bar = document.createElement("div"); bar.className = "win-bar";
-  bar.innerHTML = '<span class="win-grip" aria-hidden="true">' + ICON.grip + '</span>';
-  var title = document.createElement("span"); title.className = "win-title"; title.textContent = s.n + " · " + s.name;
-  bar.appendChild(title);
-
-  var share = document.createElement("button");
-  share.type = "button"; share.className = "win-share"; share.textContent = "Share link"; share.title = "Copy a link to exactly what you see";
-  var tab = document.createElement("a");
-  tab.className = "win-btn"; tab.innerHTML = ICON.tab; tab.title = "Open in a new tab"; tab.setAttribute("aria-label", "Open in a new tab");
-  tab.href = "../scan/" + hash(s, 2, view); tab.target = "_blank"; tab.rel = "noopener";
-  var save = document.createElement("button");
-  save.type = "button"; save.className = "win-btn"; save.innerHTML = ICON.save; save.title = "Save a picture of this view"; save.setAttribute("aria-label", "Save a picture of this view");
-  var close = document.createElement("button");
-  close.type = "button"; close.className = "win-btn"; close.innerHTML = ICON.close; close.title = "Close"; close.setAttribute("aria-label", "Close");
-  bar.appendChild(share); bar.appendChild(tab); bar.appendChild(save); bar.appendChild(close);
-
-  var frame = document.createElement("iframe");
-  frame.title = "360 view, " + s.name; frame.src = "../scan/" + hash(s, 2, view);
-  frame.setAttribute("allow", "fullscreen; accelerometer; gyroscope"); frame.setAttribute("allowfullscreen", "");
-  w.appendChild(bar); w.appendChild(frame);
-  document.body.appendChild(w);
-
-  /* first place: where it was last left, else under the elevation, a little stepped for each box */
-  var mem = remembered()[s.id], n = Object.keys(open).length;
-  var eb = document.getElementById("elevbox"), er = eb.getBoundingClientRect();
-  if(!phone() && n === 0 && er.bottom + 22 + 360 > window.innerHeight){   // not enough room under the elevation: bring it to the top first
-    document.body.classList.add("has-win");   // gives the page enough length to scroll that far
-    window.scrollTo(0, window.scrollY + er.top - 64); er = eb.getBoundingClientRect();
+/* a live 360 sits behind a cover until clicked, so scrolling the page never gets caught in it;
+   leaving it (or tapping somewhere else) puts the cover back and the slow turn starts again */
+function wireLive(box, frame){
+  var cover = box.querySelector(".cover"), t = null;
+  if(!mouse) cover.querySelector("span").textContent = "Tap to look around";
+  function arm(){
+    if(!box.classList.contains("on")) return;
+    box.classList.remove("on");
+    try { frame.contentWindow.FSView.spin(-2); } catch(e){}
   }
-  var L = 40 + n * 34, T = (phone() ? 0 : Math.max(70, er.bottom + 16)) + n * 30;
-  if(!phone()) w.style.height = Math.max(240, Math.min(360, window.innerHeight - T - 14)) + "px";
-  if(mem && mem.w){ w.style.width = mem.w + "px"; w.style.height = mem.h + "px"; L = mem.l; T = mem.t; }
-  L = Math.max(0, Math.min(window.innerWidth - 120, L)); T = Math.max(0, Math.min(window.innerHeight - 80, T));
-  w.style.left = L + "px"; w.style.top = T + "px";
-
-  open[s.id] = w; raise(w);
-  var g = svg.querySelector('[data-id="' + s.id + '"]'); if(g) g.classList.add("on");
-
-  function shut(){
-    remember(s.id, w); w.remove(); delete open[s.id];
-    var g2 = svg.querySelector('[data-id="' + s.id + '"]'); if(g2) g2.classList.remove("on");
-  }
-  close.addEventListener("click", shut);
-  share.addEventListener("click", function(){
-    var rel = "elevation360/#" + boxHash(s, frame);
-    if(window.FS) FS.copy(rel, "Link to " + s.name + ", exactly as you see it, copied.");
-    else if(navigator.clipboard) navigator.clipboard.writeText(location.origin + location.pathname + "#" + boxHash(s, frame));
-  });
-  save.addEventListener("click", function(){
-    try{
-      var v = frame.contentWindow.eval("viewer");
-      v.setYaw(v.getYaw() + 0.0001, false);   // a tiny turn makes the viewer draw the picture again, so it can be read
-      var cv = v.getContainer().querySelector("canvas");
-      var a = document.createElement("a");
-      a.href = cv.toDataURL("image/jpeg", 0.92); a.download = "Worth-Avenue-view-" + s.n + ".jpg";
-      document.body.appendChild(a); a.click(); a.remove();
-      toast("Saved a picture of what you see.");
-    }catch(e){ toast("The picture is still loading. Try again in a moment."); }
-  });
-
-  w.addEventListener("pointerdown", function(){ raise(w); }, true);
-  w.addEventListener("pointerup", function(){ remember(s.id, w); });   // covers moving and resizing
-
-  /* move by the top bar (not on a phone, where the box sits at the bottom) */
-  bar.addEventListener("pointerdown", function(e){
-    if(phone() || e.target.closest(".win-btn")) return;
-    var r = w.getBoundingClientRect(), dx = e.clientX - r.left, dy = e.clientY - r.top;
-    document.body.classList.add("dragging"); bar.setPointerCapture(e.pointerId);
-    function mv(ev){
-      var x = Math.max(-r.width + 90, Math.min(window.innerWidth - 90, ev.clientX - dx));
-      var y = Math.max(0, Math.min(window.innerHeight - 40, ev.clientY - dy));
-      w.style.left = x + "px"; w.style.top = y + "px";
-    }
-    function up(){ document.body.classList.remove("dragging"); bar.removeEventListener("pointermove", mv); bar.removeEventListener("pointerup", up); remember(s.id, w); }
-    bar.addEventListener("pointermove", mv); bar.addEventListener("pointerup", up);
-  });
-  return w;
+  cover.addEventListener("click", function(e){ e.stopPropagation(); box.classList.add("on"); try { frame.focus(); } catch(x){} });
+  box.addEventListener("mouseleave", function(){ clearTimeout(t); t = setTimeout(arm, 700); });
+  box.addEventListener("mouseenter", function(){ clearTimeout(t); });
+  document.addEventListener("touchstart", function(e){ if(!box.contains(e.target)) arm(); }, { passive:true });
 }
 
-/* dots and list */
+/* ---------- the stack ---------- */
+function syncLink(){
+  history.replaceState(null, "", location.pathname + location.search + (stack.length ? "#stack=" + stack.map(function(x){ return x.s.n; }).join(",") : ""));
+}
+function marks(){
+  document.getElementById("stackEmpty").hidden = !!stack.length;
+  document.getElementById("stackClear").hidden = !stack.length;
+  SPOTS.forEach(function(s){
+    var on = s === winSpot || stack.some(function(x){ return x.s === s; });
+    var g = svg.querySelector('[data-n="' + s.n + '"]'); if(g) g.classList.toggle("on", on);
+    var b = document.querySelector('#spots [data-n="' + s.n + '"]'); if(b) b.classList.toggle("in", on);
+  });
+}
+function addToStack(s, quiet, view){
+  var have = stack.filter(function(x){ return x.s === s; })[0];
+  if(have){ flash(have.card); return; }
+  if(stack.length >= MAX){ removeFromStack(stack[stack.length - 1]); }   // keep it light: the oldest one makes room
+  var card = document.createElement("div"); card.className = "scard";
+  card.innerHTML = '<div class="sc-head"><b></b><div><small>Worth Avenue</small><span></span></div></div>' +
+    '<div class="live360"><iframe title="360 view" loading="lazy" allow="fullscreen; accelerometer; gyroscope" allowfullscreen></iframe>' +
+    '<button type="button" class="cover"><span>Click to look around</span></button></div>' +
+    '<div class="sc-acts"><a href="#" target="_blank" rel="noopener">Full viewer &#8599;</a><button type="button" class="rm" aria-label="Remove from the stack">&#10005;</button></div>';
+  card.querySelector("b").textContent = s.n;
+  card.querySelector(".sc-head span").textContent = s.name;
+  var frame = card.querySelector("iframe"); frame.title = "360 view, " + s.name; frame.src = liveUrl(s, view);
+  wireLive(card.querySelector(".live360"), frame);
+  var item = { s:s, card:card, frame:frame };
+  card.querySelector(".sc-acts a").addEventListener("click", function(){ this.href = fullUrl(frame, s); });
+  card.querySelector(".rm").addEventListener("click", function(){ removeFromStack(item); });
+  stack.unshift(item); stackEl.insertBefore(card, stackEl.firstChild);
+  marks(); syncLink(); markAdd();
+  if(!quiet) flash(card);
+}
+function removeFromStack(item){
+  var i = stack.indexOf(item); if(i < 0) return;
+  stack.splice(i, 1); item.frame.src = "about:blank"; item.card.remove();
+  marks(); syncLink(); markAdd();
+}
+
+/* ---------- the one box ---------- */
+var win = document.getElementById("win"), winFrame = document.getElementById("winFrame"), winSpot = null, POS = "elev360-box";
+wireLive(document.getElementById("winLive"), winFrame);
+function markAdd(){
+  var b = document.getElementById("winAdd"), has = winSpot && stack.some(function(x){ return x.s === winSpot; });
+  b.textContent = has ? "In your stack \u2193" : "+ Stack it"; b.classList.toggle("done", !!has);
+}
+function openBox(s, view){
+  winSpot = s;
+  document.getElementById("winN").textContent = s.n;
+  document.getElementById("winT").textContent = s.name;
+  document.getElementById("winLive").classList.remove("on");
+  var v = null; try { v = winFrame.contentWindow.FSView; } catch(e){}
+  if(!view && win.classList.contains("show") && v && v.go(s.id, s.yaw, PITCH, FOV)) v.spin(-2);   // same box, new spot
+  else winFrame.src = liveUrl(s, view);
+  if(!win.classList.contains("show")){ win.classList.add("show"); place(); }
+  marks(); markAdd();
+}
+function closeBox(){ win.classList.remove("show"); winSpot = null; winFrame.src = "about:blank"; marks(); }
+document.getElementById("winX").addEventListener("click", closeBox);
+document.getElementById("winAdd").addEventListener("click", function(){ if(winSpot) addToStack(winSpot); });
+document.getElementById("winFull").addEventListener("click", function(){ this.href = fullUrl(winFrame, winSpot); });
+document.addEventListener("keydown", function(e){ if(e.key === "Escape") closeBox(); });
+
+/* it opens where it was last left (on this computer), else in the bottom right corner; drag the top bar to move it */
+function phone(){ return window.matchMedia("(max-width:760px)").matches; }
+function place(){
+  if(phone()){ win.style.left = win.style.top = win.style.right = win.style.bottom = ""; return; }
+  var p = null; try { p = JSON.parse(localStorage.getItem(POS) || "null"); } catch(e){}
+  if(p) put(p.l, p.t);
+}
+function put(l, t){
+  var r = win.getBoundingClientRect();
+  l = Math.max(0, Math.min(window.innerWidth - r.width, l)); t = Math.max(0, Math.min(window.innerHeight - 60, t));
+  win.style.left = l + "px"; win.style.top = t + "px"; win.style.right = "auto"; win.style.bottom = "auto";
+}
+document.getElementById("winBar").addEventListener("pointerdown", function(e){
+  if(phone() || e.target.closest("button")) return;
+  var bar = this, r = win.getBoundingClientRect(), dx = e.clientX - r.left, dy = e.clientY - r.top;
+  document.body.classList.add("dragging"); bar.setPointerCapture(e.pointerId);
+  function mv(ev){ put(ev.clientX - dx, ev.clientY - dy); }
+  function up(){
+    document.body.classList.remove("dragging"); bar.removeEventListener("pointermove", mv); bar.removeEventListener("pointerup", up);
+    var q = win.getBoundingClientRect(); try { localStorage.setItem(POS, JSON.stringify({ l:Math.round(q.left), t:Math.round(q.top) })); } catch(x){}
+  }
+  bar.addEventListener("pointermove", mv); bar.addEventListener("pointerup", up);
+});
+function flash(card){ card.classList.remove("flash"); void card.offsetWidth; card.classList.add("flash"); }
+document.getElementById("stackClear").addEventListener("click", function(){ stack.slice().forEach(removeFromStack); });
+
+/* ---------- the dots and the list ---------- */
 SPOTS.forEach(function(s){
   var g = document.createElementNS(NS, "g");
-  g.setAttribute("class", "dot"); g.setAttribute("tabindex", "0"); g.setAttribute("role", "button"); g.setAttribute("data-id", s.id);
+  g.setAttribute("class", "dot"); g.setAttribute("tabindex", "0"); g.setAttribute("role", "button"); g.setAttribute("data-n", s.n);
   g.setAttribute("aria-label", "Spot " + s.n + ", " + s.name);
   var tt = document.createElementNS(NS, "title"); tt.textContent = s.n + " · " + s.name;
   var hit = document.createElementNS(NS, "circle"); hit.setAttribute("class", "hit"); hit.setAttribute("cx", s.x); hit.setAttribute("cy", DOT_Y); hit.setAttribute("r", 20);
   var ring = document.createElementNS(NS, "circle"); ring.setAttribute("class", "ring"); ring.setAttribute("cx", s.x); ring.setAttribute("cy", DOT_Y); ring.setAttribute("r", 11);
   var t = document.createElementNS(NS, "text"); t.setAttribute("x", s.x); t.setAttribute("y", DOT_Y + 4.5); t.textContent = s.n;
   g.appendChild(tt); g.appendChild(hit); g.appendChild(ring); g.appendChild(t);
-  g.addEventListener("click", function(){ openSpot(s); });
-  g.addEventListener("keydown", function(e){ if(e.key === "Enter" || e.key === " "){ e.preventDefault(); openSpot(s); } });
+  g.addEventListener("click", function(){ openBox(s); });
+  g.addEventListener("keydown", function(e){ if(e.key === "Enter" || e.key === " "){ e.preventDefault(); openBox(s); } });
   svg.appendChild(g);
 
   var li = document.createElement("li"), b = document.createElement("button");
-  b.type = "button";
+  b.type = "button"; b.setAttribute("data-n", s.n);
   var nb = document.createElement("b"); nb.textContent = s.n;
   b.appendChild(nb); b.appendChild(document.createTextNode(s.name));
-  b.addEventListener("click", function(){ openSpot(s); });
+  b.addEventListener("click", function(){ openBox(s); });
   li.appendChild(b); document.getElementById("spots").appendChild(li);
 });
+marks();
 
-/* a shared link (#spot=4&y=..&p=..&f=..) opens that box, looking the same way */
+/* a link with #stack=2,4 opens with those views stacked; an older #spot=4&y=..&p=..&f=.. link still opens that view */
 (function(){
-  var h = location.hash.slice(1), m = h.match(/(^|&)spot=([0-9]+)/);
-  if(!m) return;
-  var s = SPOTS.filter(function(x){ return x.n === +m[2]; })[0];
-  if(!s) return;
+  var h = location.hash.slice(1), m = h.match(/(^|&)stack=([0-9,]+)/);
+  if(m){
+    m[2].split(",").reverse().forEach(function(n){
+      var s = SPOTS.filter(function(x){ return x.n === +n; })[0];
+      if(s) addToStack(s, true);
+    });
+    return;
+  }
+  m = h.match(/(^|&)spot=([0-9]+)/); if(!m) return;
+  var s = SPOTS.filter(function(x){ return x.n === +m[2]; })[0]; if(!s) return;
   function num(k){ var q = h.match(new RegExp("(^|&)" + k + "=(-?[0-9.]+)")); return q ? q[2] : null; }
-  openSpot(s, { y:num("y"), p:num("p"), f:num("f") });
+  openBox(s, num("y") != null ? { y:num("y"), p:num("p"), f:num("f") } : null);
 })();
-
-/* ---------- the tour: only runs when someone taps Tour ---------- */
-var STEPS = [
-  { text:"These six dots sit along Worth Avenue. Tap one to look around from that spot.", target:function(){ return document.getElementById("elevbox"); } },
-  { text:"A box opens with the 360. Drag inside it to look around, or use the plus and minus to zoom.", before:function(){ if(!Object.keys(open).length) openSpot(SPOTS[3]); },
-    target:function(){ return firstWin(); } },
-  { text:"Drag the top bar to move the box. Pull its bottom corner to make it bigger or smaller.", target:function(){ var w = firstWin(); return w && w.querySelector(".win-bar"); } },
-  { text:"Share link copies a link to exactly what you see. The symbols: open in a new tab, save a picture, and close.", target:function(){ var w = firstWin(); return w && w.querySelector(".win-share"); } },
-  { text:"You can open as many boxes as you like and set them side by side. Tap End when you are done.", target:function(){ return document.getElementById("spots"); } }
-];
-var at = -1, ringed = null;
-function firstWin(){ var k = Object.keys(open); return k.length ? open[k[0]] : null; }
-function showStep(i){
-  if(ringed){ ringed.classList.remove("ring-on"); ringed = null; }
-  if(i < 0 || i >= STEPS.length){ document.getElementById("coach").classList.remove("show"); at = -1; return; }
-  at = i; var st = STEPS[i];
-  if(st.before) st.before();
-  document.getElementById("coachStep").textContent = "Step " + (i + 1) + " of " + STEPS.length;
-  document.getElementById("coachText").textContent = st.text;
-  document.getElementById("coachBack").style.visibility = i ? "visible" : "hidden";
-  document.getElementById("coachNext").textContent = i === STEPS.length - 1 ? "Done" : "Next";
-  document.getElementById("coach").classList.add("show");
-  var el = st.target && st.target();
-  if(el){ el.classList.add("ring-on"); ringed = el; if(el.scrollIntoView && !el.classList.contains("win-bar") && el.className.indexOf("win") < 0) el.scrollIntoView({ block:"nearest", behavior:"smooth" }); }
-}
-document.getElementById("tourBtn").addEventListener("click", function(){ showStep(0); });
-document.getElementById("coachNext").addEventListener("click", function(){ showStep(at + 1); });
-document.getElementById("coachBack").addEventListener("click", function(){ showStep(at - 1); });
-document.getElementById("coachEnd").addEventListener("click", function(){ showStep(-1); });
-document.addEventListener("keydown", function(e){ if(e.key === "Escape" && at >= 0) showStep(-1); });
 </script>
 <script src="../portal.js"></script>
 </body>
