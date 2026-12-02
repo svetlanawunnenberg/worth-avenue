@@ -100,7 +100,12 @@
 
   /* calmer (2 Dec 2026, Svetlana): the three tools as one slim row of plain buttons, no moving pictures.
      The preview markup is still in the page; delete these lines to bring the pictures back. */
-  body.home main .ptiles{ grid-template-columns:repeat(3,1fr); gap:8px; }
+  body.home main .ptiles{ grid-template-columns:repeat(4,1fr); gap:8px; }
+  body.home main .ptile.rend{ background:#161310; border-color:#161310; color:#F4EFE4; }   /* Renderings stands out */
+  body.home main .ptile.rend .pt .s{ color:#d8cfbd; }
+  body.home main .ptile.rend .pt .t::after{ color:#C9A86A; }
+  body.home main .ptile.rend:hover{ background:#8A6D3B; border-color:#8A6D3B; }
+  @media (max-width:900px){ body.home main .ptiles{ grid-template-columns:repeat(2,1fr); } }
   body.home main .ptiles .pv{ display:none; }
   body.home main .ptile.wide{ grid-column:auto; }
   body.home main .ptiles .pt{ padding:12px 14px; gap:2px; }
@@ -418,6 +423,10 @@
 
   <!-- three tools: plain names, one tap each -->
   <div class="ptiles">
+    <a class="ptile rend" href="floorplan/">
+      <div class="pt"><span class="t">Renderings</span><span class="s">Every view, and make a PDF of them.</span></div>
+    </a>
+
     <a class="ptile" href="navigation/">
       <div class="pv pv-nav360" aria-hidden="true">
         <div class="plan"></div><span class="dot"></span><span class="ring"></span>
@@ -537,7 +546,7 @@
       <div><h3>The presentation</h3><p>Tap the large card near the top to flip through the current presentation without leaving this page. The full viewer adds a grid of every slide and the PDF.</p></div>
       <div><h3>Walking the building</h3><p>In Explore in 360, tap the picture first (until then the page simply scrolls past it), then drag to look around and tap the arrows on the floor to walk. The plan beside it shows where you stand and which way you face; tap a number or anywhere on a floor to go there.</p></div>
       <div><h3>Draft presentations</h3><p>Working versions of the deck, newest first. Use the arrows on a card to flip through it in place, or tap a slide to see it large.</p></div>
-      <div><h3>The three tools</h3><p>Explore the Plan places every rendering and 360 spot on the floor plan. 360 Tour walks the whole building, before and designed. The Building Today shows the site as it stands.</p></div>
+      <div><h3>The tools</h3><p>Renderings shows every view; its Make a PDF button lets you choose views, add a cover with a title and subtitle, put the pages in order, preview, and download. Explore the Plan places every rendering and 360 spot on the floor plan. 360 Tour walks the whole building, before and designed. The Building Today shows the site as it stands.</p></div>
     </div>
     <p class="howto-go"><button type="button" class="tour-btn" data-tour>Take me through it &rarr;</button></p>
   </section>
@@ -648,8 +657,8 @@
     { sel:'#openDeck', t:'The presentation',
       x:'The current presentation. Tap it to flip through the slides right here. The full viewer adds a grid of every slide and the PDF.',
       q:'Tap to flip through the current presentation.' },
-    { sel:'.ptiles', t:'Three tools',
-      x:'Explore the Plan puts every rendering and 360 spot on the floor plan. 360 Tour walks the whole building, before and designed. The Building Today shows the site as it stands.', q:'' },
+    { sel:'.ptiles', t:'The tools',
+      x:'Renderings shows every view and makes a PDF of the ones you choose. Explore the Plan puts every rendering and 360 spot on the floor plan. 360 Tour walks the whole building, before and designed. The Building Today shows the site as it stands.', q:'' },
     { sel:'.x360-view', t:'Look around in 360',
       x:'Tap the picture first; until then the page scrolls past it. Then drag to look around and tap the arrows on the floor to walk. The buttons along the bottom switch between the building before and as designed.',
       q:'Tap the picture, then drag to look around.' },

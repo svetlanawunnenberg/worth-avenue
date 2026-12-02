@@ -19,7 +19,8 @@
   var MAP_ASPECT = 4500 / 3161, TILE = 0.075556, TRI_OPACITY = 0.44;
 
   /* ---------- saved state ---------- */
-  var S = { name:DEFAULT_NAME, size:'slide', plan:true, nums:true, pages:[] };
+  var S = { name:DEFAULT_NAME, size:'slide', plan:true, nums:true, pages:[],
+            cover:true, ctitle:'150 Worth Avenue', csub:'Selected views' };   // the cover page: a black page with the title and subtitle
   function load(){ try { var d = JSON.parse(localStorage.getItem(KEY)); if(d && d.pages) S = Object.assign(S, d); } catch(e){} }
   function save(){ try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e){} }
   load();
@@ -73,6 +74,18 @@
     '.pm-tools button:hover:not(:disabled){ background:#161310; color:#fff; border-color:#161310; }',
     '.pm-tools button:disabled{ opacity:.3; }',
     '.pm-tools .rm:hover{ background:#B3261E !important; border-color:#B3261E !important; }',
+    '.pm-cover{ display:flex; flex-wrap:wrap; align-items:center; gap:6px 10px; width:100%; padding:8px 10px; background:#000; color:#fff; }',
+    '.pm-cover label{ display:flex; align-items:center; gap:6px; font-size:.72rem; letter-spacing:.12em; text-transform:uppercase; color:#C9A86A; }',
+    '.pm-cover input[type=text]{ width:min(260px,70vw); padding:8px 9px; border:1px solid #555; background:#111; color:#fff; font:500 .9rem Inter,sans-serif; }',
+    '.pm-pvb{ padding:12px 16px; background:#fff; border:0; color:#161310; font:700 .9rem Inter,sans-serif; letter-spacing:.04em; }',
+    '.pm-pvb:disabled{ opacity:.5; }',
+    '.pm-pv{ position:fixed; inset:0; z-index:9050; display:none; flex-direction:column; background:#2a2622; }',
+    '.pm-pv.on{ display:flex; }',
+    '.pm-pv-top{ display:flex; flex-wrap:wrap; align-items:center; gap:8px; padding:10px 14px; background:#161310; color:#F4EFE4; }',
+    '.pm-pv-top h3{ flex:1; margin:0; font:500 1.2rem/1.2 "EB Garamond",serif; }',
+    '.pm-pv-top a, .pm-pv-top button{ padding:11px 15px; border:0; background:#fff; color:#161310; font:700 .85rem Inter,sans-serif; text-decoration:none; cursor:pointer; }',
+    '.pm-pv-top .dl{ background:#C9A86A; }',
+    '.pm-pv iframe{ flex:1; width:100%; border:0; background:#555; }',
     '.pm-busy{ position:fixed; inset:0; z-index:9100; display:none; align-items:center; justify-content:center; background:rgba(22,19,16,.7); color:#fff; font:500 1.2rem "EB Garamond",serif; }',
     '.pm-busy.on{ display:flex; }',
     '@media (max-width:700px){ .pm{ overflow-y:auto; } .pm-body{ flex:none; overflow:visible; } .pm-top{ padding:10px 12px; } .pm-top h2{ width:100%; } .pm-name{ width:100%; flex:1 1 100%; }',
@@ -87,8 +100,10 @@
     '<div class="pm-top"><h2>Make a PDF</h2>' +
     '<label class="nm">File name <input class="pm-name" type="text" maxlength="90"></label>' +
     '<label>Page <select class="pm-size"></select></label><span class="pm-sp"></span>' +
-    '<button type="button" class="pm-dl">Download PDF</button><button type="button" class="pm-x">Close &#10005;</button></div>' +
-    '<div class="pm-add"><span class="lab">Add</span>' +
+    '<button type="button" class="pm-pvb">Preview</button><button type="button" class="pm-dl">Download PDF</button><button type="button" class="pm-x">Close &#10005;</button></div>' +
+    '<div class="pm-add"><div class="pm-cover"><label><input type="checkbox" class="o-cover"> Cover page</label>' +
+    '<label>Title <input type="text" class="c-title" maxlength="80"></label><label>Subtitle <input type="text" class="c-sub" maxlength="140"></label></div>' +
+    '<span class="lab">Add</span>' +
     '<button type="button" class="big" data-a="all">All views</button>' +
     '<button type="button" data-a="pinned">My pinned views</button>' +
     '<button type="button" class="blk" data-a="text">+ Black text page</button>' +
@@ -98,7 +113,14 @@
     '<label><input type="checkbox" class="o-nums"> Page numbers</label></div></div>' +
     '<div class="pm-body"><div class="pm-list"></div><p class="pm-empty">Add views or a black text page above. Then drag pages, or use the arrows, to put them in order.</p></div>';
   var busy = document.createElement('div'); busy.className = 'pm-busy'; busy.textContent = 'Making your PDF…';
-  document.body.appendChild(box); document.body.appendChild(busy);
+
+  var pv = document.createElement('div'); pv.className = 'pm-pv'; pv.setAttribute('role', 'dialog'); pv.setAttribute('aria-label', 'Preview of the PDF');
+  pv.innerHTML = '<div class="pm-pv-top"><h3>Preview</h3><button type="button" class="back">&#8249; Back to editing</button>' +
+    '<a class="open" href="#" target="_blank" rel="noopener">Open in a new tab &#8599;</a><button type="button" class="dl">Download PDF</button></div><iframe title="Preview of the PDF"></iframe>';
+  document.body.appendChild(box); document.body.appendChild(busy); document.body.appendChild(pv);
+  var pvUrl = null;
+  pv.querySelector('.back').addEventListener('click', function(){ pv.classList.remove('on'); pv.querySelector('iframe').src = 'about:blank'; });
+  pv.querySelector('.dl').addEventListener('click', function(){ make(); });
   var q = function(s){ return box.querySelector(s); };
   var nameIn = q('.pm-name'), sizeIn = q('.pm-size'), list = q('.pm-list'), empty = q('.pm-empty'), chips = q('.chips');
   Object.keys(SIZES).forEach(function(k){ var o = document.createElement('option'); o.value = k; o.textContent = SIZES[k].label; sizeIn.appendChild(o); });
@@ -111,6 +133,10 @@
   sizeIn.addEventListener('change', function(){ S.size = sizeIn.value; save(); });
   q('.o-plan').addEventListener('change', function(){ S.plan = this.checked; save(); });
   q('.o-nums').addEventListener('change', function(){ S.nums = this.checked; save(); });
+  q('.o-cover').addEventListener('change', function(){ S.cover = this.checked; save(); render(); });
+  q('.c-title').addEventListener('input', function(){ S.ctitle = this.value; save(); });
+  q('.c-sub').addEventListener('input', function(){ S.csub = this.value; save(); });
+  q('.pm-pvb').addEventListener('click', function(){ make('preview'); });
   q('.pm-x').addEventListener('click', close);
   q('.pm-dl').addEventListener('click', make);
   box.querySelectorAll('[data-a]').forEach(function(b){
@@ -128,9 +154,12 @@
   var dragFrom = null;
   function render(scrollEnd){
     nameIn.value = S.name; sizeIn.value = S.size; q('.o-plan').checked = S.plan; q('.o-nums').checked = S.nums;
+    q('.o-cover').checked = S.cover; q('.c-title').value = S.ctitle || ''; q('.c-sub').value = S.csub || '';
+    q('.c-title').disabled = q('.c-sub').disabled = !S.cover;
     list.innerHTML = ''; empty.style.display = S.pages.length ? 'none' : 'block';
-    q('.pm-dl').disabled = !S.pages.length;
-    q('.pm-dl').textContent = S.pages.length ? 'Download PDF (' + S.pages.length + ' page' + (S.pages.length > 1 ? 's' : '') + ')' : 'Download PDF';
+    var total = S.pages.length + (S.cover && S.pages.length ? 1 : 0);
+    q('.pm-dl').disabled = q('.pm-pvb').disabled = !S.pages.length;
+    q('.pm-dl').textContent = S.pages.length ? 'Download PDF (' + total + ' page' + (total > 1 ? 's' : '') + ')' : 'Download PDF';
     var inPdf = {}; S.pages.forEach(function(p){ if(p.k === 'view') inPdf[p.id] = 1; });
     chips.querySelectorAll('button').forEach(function(b){ b.classList.toggle('in', !!inPdf[b.dataset.id]); });
     S.pages.forEach(function(p, i){
@@ -138,7 +167,7 @@
       var prev = document.createElement('div'); prev.className = 'pm-prev' + (p.k === 'text' ? ' text' : '');
       if(p.k === 'view'){ var im = new Image(); im.src = IMAGE[p.id]; im.alt = p.title; im.loading = 'lazy'; prev.appendChild(im); }
       else { prev.textContent = p.title || 'Black text page'; var sm = document.createElement('small'); sm.textContent = p.body; prev.appendChild(sm); }
-      var n = document.createElement('span'); n.className = 'pm-n'; n.textContent = i + 1;
+      var n = document.createElement('span'); n.className = 'pm-n'; n.textContent = i + 1 + (S.cover ? 1 : 0);   // page number in the PDF
       var f = document.createElement('div'); f.className = 'pm-f';
       function field(label, key, area){
         var k = document.createElement('span'); k.className = 'k'; k.textContent = label;
@@ -149,7 +178,7 @@
         });
         f.appendChild(k); f.appendChild(inp);
       }
-      if(p.k === 'view'){ field('Title', 'title'); field('Caption', 'cap'); }
+      if(p.k === 'view'){ field('Title', 'title'); field('Subtitle', 'cap'); }
       else { field('Title', 'title'); field('Text', 'body', true); }
       var t = document.createElement('div'); t.className = 'pm-tools';
       function tool(txt, label, fn, dis, cls){ var b = document.createElement('button'); b.type = 'button'; b.innerHTML = txt; b.title = label; b.setAttribute('aria-label', label); b.disabled = !!dis; if(cls) b.className = cls; b.addEventListener('click', fn); t.appendChild(b); }
@@ -224,25 +253,34 @@
     return /\.pdf$/i.test(n) ? n : n + '.pdf';
   }
 
-  function make(){
+  function make(mode){
     if(!S.pages.length) return;
     busy.classList.add('on');
     var Z = SIZES[S.size] || SIZES.slide, W = Z.w, H = Z.h;
     loadLib().then(function(){
       var doc = new window.jspdf.jsPDF({ orientation:'landscape', unit:'pt', format:[W, H], compress:true });
       doc.setProperties({ title:S.name || DEFAULT_NAME, author:'Fairfax & Sammons', subject:'150 Worth Avenue, Palm Beach' });
-      var chain = Promise.resolve(), num = 0;
+      var chain = Promise.resolve(), off = S.cover ? 1 : 0;
+      if(S.cover) drawText(doc, { title:S.ctitle || '', body:S.csub || '' }, W, H, 0);
       S.pages.forEach(function(p, i){
         chain = chain.then(function(){
-          if(i) doc.addPage([W, H], 'landscape');
-          if(p.k === 'text') return drawText(doc, p, W, H);
-          num++;
+          if(i + off) doc.addPage([W, H], 'landscape');
+          if(p.k === 'text') return drawText(doc, p, W, H, i + 1 + off);
           var v = VIEWS.find(function(x){ return x.id === p.id; });
-          return Promise.all([photo(IMAGE[p.id]), S.plan ? planFor(v) : null, logo()]).then(function(a){ drawView(doc, p, a[0], a[1], a[2], W, H, i + 1); });
+          return Promise.all([photo(IMAGE[p.id]), S.plan ? planFor(v) : null, logo()]).then(function(a){ drawView(doc, p, a[0], a[1], a[2], W, H, i + 1 + off); });
         });
       });
       return chain.then(function(){
         if(typeof window.PDFMaker.preview === 'function') return window.PDFMaker.preview(doc, fileName());   // for checking without downloading
+        if(mode === 'preview'){
+          if(pvUrl) URL.revokeObjectURL(pvUrl);
+          pvUrl = URL.createObjectURL(doc.output('blob'));
+          pv.querySelector('h3').textContent = 'Preview: ' + fileName() + ', ' + doc.getNumberOfPages() + ' pages';
+          pv.querySelector('iframe').src = pvUrl + '#view=FitH';
+          pv.querySelector('.open').href = pvUrl;
+          pv.classList.add('on');
+          return;
+        }
         doc.save(fileName());
       });
     }).catch(function(e){
@@ -283,7 +321,7 @@
     doc.text('150 WORTH AVENUE, PALM BEACH', m, H - m + 2);
     doc.text('FAIRFAX & SAMMONS' + (S.nums ? '    ' + n : ''), W - m, H - m + 2, { align:'right' });
   }
-  function drawText(doc, p, W, H){
+  function drawText(doc, p, W, H, num){   // num 0 = no page number (the cover)
     doc.setFillColor(0, 0, 0); doc.rect(0, 0, W, H, 'F');
     var mw = W * 0.72, title = doc.setFont('times', 'normal').setFontSize(H * 0.075).splitTextToSize(p.title || '', mw);
     doc.setFont('helvetica', 'normal').setFontSize(H * 0.03);
@@ -298,7 +336,7 @@
       doc.setFont('helvetica', 'normal').setFontSize(H * 0.03).setTextColor(236, 228, 210);
       doc.text(body, W / 2, ly + H * 0.07, { align:'center', lineHeightFactor:1.5 });
     }
-    if(S.nums){ doc.setFontSize(H * 0.018).setTextColor(120, 112, 100); doc.text(String(S.pages.indexOf(p) + 1), W - H * 0.06, H - H * 0.06 + 2, { align:'right' }); }
+    if(S.nums && num){ doc.setFontSize(H * 0.018).setTextColor(120, 112, 100); doc.text(String(num), W - H * 0.06, H - H * 0.06 + 2, { align:'right' }); }
   }
 
   window.PDFMaker = { open:open, close:close };

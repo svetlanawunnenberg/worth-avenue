@@ -457,8 +457,13 @@ window.FSView = {
     const id = viewer.getScene(), a = byId[baseOf(id)];
     return a ? { id, base: a.id, floor: a.floor, ext: !!a.ext, x: a.x, y: a.y,
                  bearing: bearingFor(a, viewer.getYaw()), hfov: viewer.getHfov() } : null;
-  }
+  },
+  // a slow turn for effect (degrees per second; 0 stops). It stops by itself when someone drags.
+  spin(speed) { spinSpeed = speed || 0; if (spinSpeed) viewer.startAutoRotate(spinSpeed, viewer.getPitch()); else viewer.stopAutoRotate(); }
 };
+// &spin=1 in the link: start with the slow turn (used by the views stacked on 360 on the Plan)
+let spinSpeed = h.has("spin") ? -2 : 0;
+viewer.on("load", () => { if (spinSpeed) viewer.startAutoRotate(spinSpeed, viewer.getPitch()); });
 
 // Before / Render me / Designed: switch the picture but keep looking the same way.
 const looksEl = document.getElementById("looks");
