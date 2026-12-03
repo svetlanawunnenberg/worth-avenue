@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>Map &middot; 150 Worth Avenue &middot; Fairfax &amp; Sammons</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<link rel="stylesheet" href="../portal.css">
+<link rel="stylesheet" href="../menu.css">
+
+<!-- =====================================================================
+     MAP
+     The whole building on one plan, like a museum map: drag and zoom the
+     plan sheet (assets/plan-sheet.webp, 1543 x 1054 pixels), search it,
+     and tap any dot to see that rendering or 360 in the box.
+     Where the dots come from:
+       360 spots      the same places as 360 on the Plan (plan360/)
+       Worth Avenue   the six spots of 360 on the Elevation (elevation360/),
+                      placed on the elevation at the top of the sheet
+       Renderings     the views on the Renderings page (floorplan/), moved
+                      from that page's drawing onto the plan sheet with a
+                      fitted scale and offset per floor (3 Dec 2026)
+     ===================================================================== -->
+<style>
+  .wrap.wide{ max-width:1400px; }
+  .ptitle{ padding-top:22px; }
+  .ptitle .subtitle{ margin-bottom:0; }
+
+  .mapapp{ position:relative; margin:18px 0 0; height:calc(100vh - 40px); min-height:520px; border:1px solid var(--line); background:#fff; overflow:hidden; }
+  #m{ position:absolute; inset:0; background:#fbf9f4; }
+  .leaflet-container{ font-family:'Inter',sans-serif; background:#fbf9f4; }
+  .leaflet-control-attribution{ display:none; }
+
+  /* area names, shown when the whole sheet is in view */
+  .area{ background:none; border:0; }
+  .area button{ transform:translate(-50%,-50%); white-space:nowrap; padding:9px 16px; border:1px solid var(--ink); background:rgba(255,255,255,.94);
+    color:var(--ink); font:600 1.05rem/1 'EB Garamond',Georgia,serif; letter-spacing:.04em; cursor:pointer; box-shadow:0 6px 18px rgba(22,19,16,.16); }
+  .area button:hover{ background:var(--ink); color:var(--ivory); }
+  .hide-areas .area{ display:none; }
+
+  /* the dots */
+  .mk{ background:none; border:0; }
+  .mk span{ position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); display:flex; align-items:center; justify-content:center;
+    width:26px; height:26px; border-radius:50%; font:700 11px/1 'Inter',sans-serif; cursor:pointer; transition:transform .15s ease, box-shadow .15s ease;
+    box-shadow:0 2px 6px rgba(22,19,16,.35); }
+  .mk.view span{ background:#8A6D3B; color:#fff; border:2px solid #fff; }
+  .mk.pano span{ background:#161310; color:#fff; border:2px solid #fff; font-size:13px; }
+  .mk:hover span, .mk.on span{ transform:translate(-50%,-50%) scale(1.35); box-shadow:0 0 0 4px rgba(201,168,106,.55), 0 3px 10px rgba(22,19,16,.4); }
+  .mk.on span{ z-index:2; }
+  .off-view .mk.view, .off-pano .mk.pano{ display:none; }
+
+  /* search and filters, over the map */
+  .mtools{ position:absolute; z-index:500; top:12px; right:12px; width:min(360px, calc(100% - 24px)); }
+  .msearch{ position:relative; }
+  .msearch svg{ position:absolute; left:13px; top:50%; margin-top:-9px; width:18px; height:18px; color:var(--brass); pointer-events:none; }
+  .msearch input{ width:100%; padding:13px 14px 13px 40px; border:1px solid var(--ink); background:#fff; color:var(--ink);
+    font:500 .98rem 'Inter',sans-serif; outline:none; box-shadow:0 6px 20px rgba(22,19,16,.14); }
+  .msearch input:focus{ box-shadow:0 0 0 3px rgba(138,109,59,.3), 0 6px 20px rgba(22,19,16,.14); }
+  .chips{ display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; }
+  .chip{ display:inline-flex; align-items:center; gap:7px; height:34px; padding:0 12px; border:1px solid var(--ink); background:#fff; color:var(--ink);
+    font:600 11px/1 'Inter',sans-serif; letter-spacing:.08em; text-transform:uppercase; cursor:pointer; box-shadow:0 3px 10px rgba(22,19,16,.1); }
+  .chip i{ width:12px; height:12px; border-radius:50%; }
+  .chip.view i{ background:#8A6D3B; } .chip.pano i{ background:#161310; }
+  .chip[aria-pressed="false"]{ opacity:.55; text-decoration:line-through; }
+  .results{ display:none; margin-top:8px; max-height:min(56vh, 460px); overflow:auto; background:#fff; border:1px solid var(--ink); box-shadow:0 10px 30px rgba(22,19,16,.2); }
+  .results.on{ display:block; }
+  .results p{ margin:0; padding:10px 14px 4px; font:600 10px/1.2 'Inter',sans-serif; letter-spacing:.2em; text-transform:uppercase; color:var(--brass); }
+  .results button, .results a{ display:flex; align-items:center; gap:10px; width:100%; padding:9px 14px; border:0; border-top:1px solid #eee7d8; background:none;
+    color:var(--ink); text-align:left; text-decoration:none; font:500 .92rem/1.25 'Inter',sans-serif; cursor:pointer; }
+  .results button:hover, .results a:hover, .results .hot{ background:var(--ivory); }
+  .results b{ flex:none; display:flex; align-items:center; justify-content:center; width:24px; height:24px; border-radius:50%; color:#fff; font-size:10px; }
+  .results b.view{ background:#8A6D3B; } .results b.pano{ background:#161310; font-size:12px; } .results b.page{ background:#fff; color:var(--ink); border:1px solid var(--line); }
+  .results small{ display:block; font-size:.72rem; color:var(--ink-soft); }
+  .results .none{ padding:12px 14px; font-size:.9rem; color:var(--ink-soft); }
+
+  /* the floors, bottom left */
+  .floors{ position:absolute; z-index:500; left:12px; bottom:12px; display:flex; background:#fff; border:1px solid var(--ink); box-shadow:0 6px 20px rgba(22,19,16,.14); }
+  .floors button{ height:40px; padding:0 14px; border:0; border-left:1px solid var(--line); background:#fff; color:var(--ink); cursor:pointer;
+    font:600 11px/1 'Inter',sans-serif; letter-spacing:.1em; text-transform:uppercase; white-space:nowrap; }
+  .floors button:first-child{ border-left:0; }
+  .floors button:hover{ background:var(--ivory); }
+  .floors button.on{ background:var(--ink); color:var(--ivory); }
+  .leaflet-bottom.leaflet-left{ bottom:58px; }
+  .wheel-tip{ position:absolute; z-index:499; left:50%; top:50%; transform:translate(-50%,-50%); padding:10px 16px; background:rgba(22,19,16,.82); color:#fff;
+    font:600 .85rem 'Inter',sans-serif; pointer-events:none; opacity:0; transition:opacity .2s ease; }
+  .wheel-tip.show{ opacity:1; }
+
+  /* the one box: opens in the corner, can be moved, shows one thing at a time */
+  .win{ position:fixed; right:20px; bottom:20px; z-index:600; width:440px; max-width:calc(100vw - 16px); background:#fff;
+    border:1px solid var(--ink); box-shadow:0 18px 50px rgba(22,19,16,.38); display:none; flex-direction:column; }
+  .win.show{ display:flex; }
+  .win-bar{ display:flex; align-items:center; gap:10px; padding:8px 8px 8px 12px; background:var(--ivory-deep); border-bottom:1px solid var(--line);
+    cursor:move; touch-action:none; user-select:none; }
+  .win-bar div{ flex:1; min-width:0; line-height:1.2; }
+  .win-bar small{ display:block; font:600 10px/1.3 'Inter',sans-serif; letter-spacing:.16em; text-transform:uppercase; color:var(--brass); }
+  .win-bar span{ display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font:600 1.1rem/1.2 'EB Garamond',Georgia,serif; }
+  .win-x{ flex:none; width:34px; height:34px; border:0; background:none; font-size:18px; cursor:pointer; color:var(--ink); }
+  .win-x:hover{ background:var(--ink); color:var(--ivory); }
+  .win-pic{ display:block; width:100%; aspect-ratio:16/10; object-fit:cover; background:#0d0b09; cursor:zoom-in; }
+  .live360{ position:relative; background:#0d0b09; }
+  .live360 iframe{ display:block; width:100%; aspect-ratio:16/10; border:0; background:#0d0b09; }
+  .live360 .cover{ position:absolute; inset:0; z-index:2; display:flex; align-items:center; justify-content:center; padding:0; border:0; cursor:pointer;
+    background:linear-gradient(rgba(22,19,16,0) 55%, rgba(22,19,16,.35)); }
+  .live360 .cover span{ padding:9px 15px; border-radius:999px; background:rgba(22,19,16,.75); color:#fff; font:600 .78rem/1 'Inter',sans-serif; letter-spacing:.04em; }
+  .live360 .cover:hover span{ background:var(--brass); }
+  .live360.on .cover{ display:none; }
+  .win-acts{ display:flex; gap:6px; padding:8px 10px 10px; }
+  .win-acts a{ flex:1; display:flex; align-items:center; justify-content:center; height:38px; padding:0 10px; border:1px solid var(--ink); background:#fff;
+    color:var(--ink); text-decoration:none; font:600 10.5px/1 'Inter',sans-serif; letter-spacing:.12em; text-transform:uppercase; }
+  .win-acts a.main{ background:var(--ink); color:var(--ivory); }
+  .win-acts a:hover{ background:var(--brass); border-color:var(--brass); color:#fff; }
+  body.dragging .win iframe{ pointer-events:none; }
+
+  @media (max-width:900px){ .win{ bottom:72px; } }   /* above the Back / Home bar */
+  @media (max-width:760px){
+    .mapapp{ height:calc(100vh - 150px); min-height:420px; margin-left:-16px; margin-right:-16px; border-left:0; border-right:0; }
+    .mtools{ left:10px; right:66px; top:10px; width:auto; }   /* leaves room for the site search button */
+    .area{ display:none; }   /* the floor buttons do this job on a phone */
+    .floors{ left:10px; right:10px; bottom:10px; overflow-x:auto; }
+    .floors button{ flex:1; padding:0 8px; font-size:10px; }
+    .leaflet-control-zoom{ display:none; }
+    .win{ left:8px; right:8px; width:auto; }
+    .win-bar{ cursor:default; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header-band">
+  <img src="../assets/burlington-header.png" alt="Burlington Arcade, Fairfax &amp; Sammons, New York ~ Palm Beach">
+</div>
+
+<div class="wrap wide">
+  <div class="ptitle">
+    <p class="eyebrow">150 Worth Avenue</p>
+    <h1>Map</h1>
+    <p class="subtitle">The whole building on one plan. Tap any dot to see it.</p>
+  </div>
+
+  <div class="mapapp" id="mapapp">
+    <div id="m" role="region" aria-label="Map of 150 Worth Avenue"></div>
+    <div class="mtools">
+      <div class="msearch">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg>
+        <input type="search" id="q" placeholder="Search the map: view 8, west court, entrance&hellip;" aria-label="Search the map" autocomplete="off">
+      </div>
+      <div class="results" id="results"></div>
+      <div class="chips" role="group" aria-label="Show on the map">
+        <button type="button" class="chip view" data-kind="view" aria-pressed="true"><i></i>Renderings</button>
+        <button type="button" class="chip pano" data-kind="pano" aria-pressed="true"><i></i>360 views</button>
+      </div>
+    </div>
+    <div class="floors" role="group" aria-label="Go to">
+      <button type="button" data-area="all" class="on">Everything</button>
+      <button type="button" data-area="street">Worth Ave</button>
+      <button type="button" data-area="ground">Ground floor</button>
+      <button type="button" data-area="second">Second floor</button>
+    </div>
+    <div class="wheel-tip" id="wheelTip">Click the map first to zoom with the scroll wheel</div>
+  </div>
+</div>
+
+<div class="win" id="win" role="dialog" aria-label="Selected place">
+  <div class="win-bar" id="winBar"><div><small id="winK"></small><span id="winT"></span></div><button type="button" class="win-x" id="winX" aria-label="Close">&#10005;</button></div>
+  <div id="winBody"></div>
+  <div class="win-acts" id="winActs"></div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+/* =====================================================================
+   WHAT IS ON THE MAP. x and y are plan-sheet pixels (1543 x 1054).
+   ===================================================================== */
+var W = 1543, H = 1054;
+
+/* 360 spots inside the building: the same list as 360 on the Plan */
+var PANOS = [
+  { n:1,  id:"Fasad__Scan_464__renovated", hash:"s=Fasad__Scan_464__renovated&y=99.1&p=8.4&f=100", x:1091, y:622, name:"Across Worth Avenue, renovated view", floor:"Worth Avenue" },
+  { n:2,  id:"Galerry_1_st_Scan_188", x:594,  y:522, name:"Arcade entrance from Worth Avenue", floor:"Ground floor" },
+  { n:3,  id:"Galerry_1_st_Scan_193", x:634,  y:339, name:"Arcade gallery, central",           floor:"Ground floor" },
+  { n:4,  id:"Galerry_1_st_Scan_207", x:921,  y:385, name:"Arcade gallery, east bend",         floor:"Ground floor" },
+  { n:5,  id:"Galerry_1_st_Scan_229", x:242,  y:397, name:"West court",                        floor:"Ground floor" },
+  { n:6,  id:"Saks_dors_1_st_Scan_553", x:1299, y:465, name:"Former Saks space",               floor:"Ground floor" },
+  { n:7,  id:"Galerry_2_nd_Scan_133", x:470,  y:810, name:"West gallery",                      floor:"Second floor" },
+  { n:8,  id:"Galerry_2_nd_Scan_121", x:708,  y:760, name:"Central gallery",                   floor:"Second floor" },
+  { n:9,  id:"Galerry_2_nd_Scan_108", x:950,  y:807, name:"East bend",                         floor:"Second floor" },
+  { n:10, id:"F2-071",                x:1320, y:888, name:"East suite",                        floor:"Second floor" }
+];
+/* the six spots along Worth Avenue (360 on the Elevation): x in that page's elevation picture, placed under the
+   elevation at the top of the sheet with its fitted scale and offset */
+[ { id:"Fasad__Scan_471", x:1164, yaw:90.1, name:"Far right" },
+  { id:"Fasad__Scan_465", x:937,  yaw:90.1, name:"Where the arches start" },
+  { id:"Fasad__Scan_458", x:705,  yaw:89.7, name:"Where the arches stop" },
+  { id:"Fasad__Scan_452", x:486,  yaw:89.8, name:"The 150 Worth entrance" },
+  { id:"Fasad__Scan_448", x:339,  yaw:87.7, name:"The five bays" },
+  { id:"Fasad__Scan_443", x:199,  yaw:88.5, name:"The garages" }
+].forEach(function(e, i){
+  PANOS.push({ n:11 + i, id:e.id, hash:"s=" + e.id + "&y=" + e.yaw + "&p=6&f=85", x:Math.round(e.x * 0.997 + 121), y:146,
+    name:"Worth Avenue, " + e.name.charAt(0).toLowerCase() + e.name.slice(1), floor:"Worth Avenue" });
+});
+
+/* renderings: x and y are percent of the Renderings page's drawing (2400 x 1686), as on that page */
+var VIEW_PCT = [
+  [1,15.7,45.7],[2,8.5,47.2],[3,91.5,44.1],[4,18.0,25.8],[5,84.2,8.8],[6,90.8,9.2],[7,18.0,50.7],[8,25.7,22.5],[9,29.8,20.6],
+  [10,33.2,74.2],[11,34.5,77.3],[12,33.5,25.1],[13,39.8,25.4],[14,36.0,73.2],[15,59.2,31.0],[17,61.2,50.7]
+];
+function viewToSheet(px, py){
+  var X = px / 100 * 2400, Y = py / 100 * 1686;
+  if(Y > 1025) return [X * 0.6705 - 0.575, Y * 0.6705 - 24.91];        // second floor drawing
+  if(Y > 654)  return [X * 0.672 - 2.8, 556 + (Y - 654) / 371 * 44];   // across the street: kept in the Worth Avenue band
+  return [X * 0.672 - 2.8, Y * 0.672 + 110.08];                         // ground floor drawing
+}
+var VIEWS = VIEW_PCT.map(function(v){
+  var p = viewToSheet(v[1], v[2]);
+  return { n:v[0], id:"V" + v[0], x:Math.round(p[0]), y:Math.round(p[1]), name:"View " + v[0] };
+});
+
+var AREAS = {
+  all:    [[0, 0], [W, H]],
+  street: [[90, 20], [1520, 165]],
+  ground: [[50, 165], [1525, 600]],
+  second: [[50, 600], [1525, 1054]]
+};
+var AREA_LABELS = [ ["street", "Worth Avenue front", 800, 70], ["ground", "Ground floor", 1290, 300], ["second", "Second floor", 1290, 735] ];   // placed where no dots are
+
+/* =====================================================================
+   THE MAP
+   ===================================================================== */
+function LL(x, y){ return L.latLng(-y, x); }
+function LB(b){ return L.latLngBounds(LL(b[0][0], b[1][1]), LL(b[1][0], b[0][1])); }
+var app = document.getElementById("mapapp");
+var map = L.map("m", { crs:L.CRS.Simple, zoomSnap:0.25, zoomDelta:0.5, minZoom:-2, maxZoom:1.5, scrollWheelZoom:false,
+  zoomControl:false, attributionControl:false, maxBoundsViscosity:0.8, wheelPxPerZoomLevel:120 });
+L.control.zoom({ position:"bottomleft" }).addTo(map);
+L.imageOverlay("../assets/plan-sheet.webp", LB(AREAS.all)).addTo(map);
+map.setMaxBounds(LB([[-200, -200], [W + 200, H + 200]]).pad(0));
+var fitZoom = 0;
+function fitAll(){ map.fitBounds(LB(AREAS.all), { padding:[10, 10] }); fitZoom = map.getZoom(); map.setMinZoom(fitZoom - 0.5); areas(); }
+
+/* the scroll wheel zooms only after a click on the map, so the page never gets stuck */
+var wheelTip = document.getElementById("wheelTip"), tipT = null;
+map.on("click", function(){ map.scrollWheelZoom.enable(); });
+app.addEventListener("mouseleave", function(){ map.scrollWheelZoom.disable(); });
+app.addEventListener("wheel", function(){
+  if(map.scrollWheelZoom.enabled()) return;
+  wheelTip.classList.add("show"); clearTimeout(tipT); tipT = setTimeout(function(){ wheelTip.classList.remove("show"); }, 1400);
+}, { passive:true });
+
+/* area names: shown when zoomed out, like the floor names on a museum map */
+AREA_LABELS.forEach(function(a){
+  var ic = L.divIcon({ className:"area", html:'<button type="button">' + a[1] + '</button>', iconSize:[0, 0] });
+  L.marker(LL(a[2], a[3]), { icon:ic, keyboard:false }).addTo(map).on("click", function(){ goArea(a[0]); });
+});
+function areas(){ app.classList.toggle("hide-areas", map.getZoom() > fitZoom + 0.6); }
+map.on("zoomend", areas);
+
+/* the dots */
+var ITEMS = [], byKey = {}, selected = null;
+function addItem(it){
+  var ic = L.divIcon({ className:"mk " + it.kind, html:"<span>" + (it.kind === "view" ? it.n : "&#8635;") + "</span>", iconSize:[0, 0] });
+  it.marker = L.marker(LL(it.x, it.y), { icon:ic, title:it.title + (it.sub ? ", " + it.sub : ""), riseOnHover:true }).addTo(map);
+  it.marker.on("click", function(e){ L.DomEvent.stopPropagation(e); select(it); });
+  ITEMS.push(it); byKey[it.key] = it;
+}
+VIEWS.forEach(function(v){ addItem({ key:v.id, kind:"view", n:v.n, x:v.x, y:v.y, title:v.name, sub:"Rendering", words:"rendering view " + v.n + " v" + v.n }); });
+PANOS.forEach(function(p){ addItem({ key:"P" + p.n, kind:"pano", n:p.n, x:p.x, y:p.y, title:p.name, sub:"360 · " + p.floor, p:p,
+  words:"360 " + p.name + " " + p.floor }); });
+
+/* =====================================================================
+   THE BOX
+   ===================================================================== */
+var win = document.getElementById("win"), body = document.getElementById("winBody"), acts = document.getElementById("winActs");
+var mouse = window.matchMedia("(hover:hover)").matches;
+function select(it, quiet){
+  if(selected) selected.marker.getElement() && selected.marker.getElement().classList.remove("on");
+  selected = it;
+  var el = it.marker.getElement(); if(el) el.classList.add("on");
+  document.getElementById("winK").textContent = it.sub;
+  document.getElementById("winT").textContent = it.title;
+  body.innerHTML = ""; acts.innerHTML = "";
+  if(it.kind === "view"){
+    var im = document.createElement("img"); im.className = "win-pic"; im.alt = it.title; im.src = "../assets/views/v" + it.n + ".jpg";
+    im.addEventListener("click", function(){ window.open("../assets/views/v" + it.n + ".jpg", "_blank", "noopener"); });
+    body.appendChild(im);
+    act("Open in Renderings", "../floorplan/#v=" + it.key, true, false);
+    act("Full size ↗", "../assets/views/v" + it.n + ".jpg", false, true);
+  } else {
+    var hash = it.p.hash || "s=" + it.p.id;
+    body.innerHTML = '<div class="live360"><iframe title="360 view" allow="fullscreen; accelerometer; gyroscope" allowfullscreen></iframe>' +
+      '<button type="button" class="cover"><span>' + (mouse ? "Click" : "Tap") + ' to look around</span></button></div>';
+    var box = body.firstChild, fr = box.querySelector("iframe");
+    fr.src = "../scan/#" + hash + "&skip=1&spin=1";
+    box.querySelector(".cover").addEventListener("click", function(){ box.classList.add("on"); try { fr.focus(); } catch(e){} });
+    box.addEventListener("mouseleave", function(){ setTimeout(function(){ if(!box.matches(":hover") && box.classList.contains("on")){ box.classList.remove("on"); try { fr.contentWindow.FSView.spin(-2); } catch(e){} } }, 700); });
+    var full = act("Full viewer ↗", "#", true, true);
+    full.addEventListener("click", function(){
+      var h = ""; try { h = fr.contentWindow.location.hash.slice(1).replace(/(^|&)(skip|spin)=[^&]*/g, "").replace(/^&/, ""); } catch(e){}
+      this.href = "../scan/#" + (h || hash) + "&skip=2";
+    });
+  }
+  if(!win.classList.contains("show")){ win.classList.add("show"); place(); }
+  history.replaceState(null, "", location.pathname + location.search + "#open=" + it.key);
+  if(!quiet) keepVisible(it);
+}
+function act(label, href, main, tab){
+  var a = document.createElement("a"); a.textContent = label; a.href = href; if(main) a.className = "main";
+  if(tab){ a.target = "_blank"; a.rel = "noopener"; }
+  acts.appendChild(a); return a;
+}
+function closeBox(){
+  win.classList.remove("show"); body.innerHTML = "";
+  if(selected && selected.marker.getElement()) selected.marker.getElement().classList.remove("on");
+  selected = null; history.replaceState(null, "", location.pathname + location.search);
+}
+document.getElementById("winX").addEventListener("click", closeBox);
+document.addEventListener("keydown", function(e){ if(e.key === "Escape" && !document.activeElement.closest(".mtools")) closeBox(); });
+/* make sure the dot is not hidden under the box or the search */
+function keepVisible(it){
+  var z = Math.max(map.getZoom(), fitZoom + 0.75);
+  map.setZoom(z, { animate:false });
+  var pt = map.latLngToContainerPoint(LL(it.x, it.y)), r = app.getBoundingClientRect(), wr = win.getBoundingClientRect();
+  var free = { l:0, t:0, r:r.width, b:r.height };
+  if(window.matchMedia("(max-width:760px)").matches){ free.t = 120; free.b = Math.min(r.height, wr.top - r.top) - 50; }
+  else { free.r = Math.min(r.width, wr.left - r.left) - 30; }
+  var cx = (free.l + free.r) / 2, cy = (free.t + free.b) / 2;
+  if(pt.x < free.l + 30 || pt.x > free.r || pt.y < free.t + 30 || pt.y > free.b) map.panBy([pt.x - cx, pt.y - cy]);
+}
+
+/* the box opens where it was last left (on this computer), else bottom right; drag its top bar to move it */
+var POS = "map-box";
+function phone(){ return window.matchMedia("(max-width:760px)").matches; }
+function place(){
+  if(phone()){ win.style.left = win.style.top = win.style.right = win.style.bottom = ""; return; }
+  var p = null; try { p = JSON.parse(localStorage.getItem(POS) || "null"); } catch(e){}
+  if(p) put(p.l, p.t);
+}
+function put(l, t){
+  var r = win.getBoundingClientRect();
+  l = Math.max(0, Math.min(window.innerWidth - r.width, l)); t = Math.max(0, Math.min(window.innerHeight - 60, t));
+  win.style.left = l + "px"; win.style.top = t + "px"; win.style.right = "auto"; win.style.bottom = "auto";
+}
+document.getElementById("winBar").addEventListener("pointerdown", function(e){
+  if(phone() || e.target.closest("button")) return;
+  var bar = this, r = win.getBoundingClientRect(), dx = e.clientX - r.left, dy = e.clientY - r.top;
+  document.body.classList.add("dragging"); bar.setPointerCapture(e.pointerId);
+  function mv(ev){ put(ev.clientX - dx, ev.clientY - dy); }
+  function up(){
+    document.body.classList.remove("dragging"); bar.removeEventListener("pointermove", mv); bar.removeEventListener("pointerup", up);
+    var q = win.getBoundingClientRect(); try { localStorage.setItem(POS, JSON.stringify({ l:Math.round(q.left), t:Math.round(q.top) })); } catch(x){}
+  }
+  bar.addEventListener("pointermove", mv); bar.addEventListener("pointerup", up);
+});
+
+/* =====================================================================
+   FLOORS, FILTERS AND SEARCH
+   ===================================================================== */
+function goArea(k){
+  document.querySelectorAll(".floors button").forEach(function(b){ b.classList.toggle("on", b.getAttribute("data-area") === k); });
+  if(k === "all") fitAll();
+  else if(phone()) map.flyTo(LB(AREAS[k]).getCenter(), fitZoom + 1.25, { duration:0.6 });   // a phone is narrow: zoom in on the floor, then slide along it
+  else map.flyToBounds(LB(AREAS[k]), { padding:[16, 16], duration:0.6 });
+}
+document.querySelectorAll(".floors button").forEach(function(b){ b.addEventListener("click", function(){ goArea(b.getAttribute("data-area")); }); });
+
+document.querySelectorAll(".chip").forEach(function(c){
+  c.addEventListener("click", function(){
+    var on = c.getAttribute("aria-pressed") !== "true"; c.setAttribute("aria-pressed", on ? "true" : "false");
+    app.classList.toggle("off-" + c.getAttribute("data-kind"), !on);
+  });
+});
+
+var q = document.getElementById("q"), res = document.getElementById("results");
+function badge(it){ return '<b class="' + it.kind + '">' + (it.kind === "view" ? it.n : "&#8635;") + "</b>"; }
+function row(it){
+  var b = document.createElement("button"); b.type = "button";
+  b.innerHTML = badge(it) + "<span></span>";
+  b.querySelector("span").textContent = it.title; var s = document.createElement("small"); s.textContent = it.sub; b.querySelector("span").appendChild(s);
+  b.addEventListener("click", function(){ res.classList.remove("on"); q.blur(); select(it); });
+  return b;
+}
+function head(t){ var p = document.createElement("p"); p.textContent = t; res.appendChild(p); }
+function search(){
+  res.innerHTML = ""; res.classList.add("on");
+  var t = q.value.trim().toLowerCase();
+  if(!t){   // empty: everything, grouped, so nothing is ever hard to find
+    head("Renderings"); ITEMS.filter(function(i){ return i.kind === "view"; }).forEach(function(i){ res.appendChild(row(i)); });
+    head("360 views");  ITEMS.filter(function(i){ return i.kind === "pano"; }).forEach(function(i){ res.appendChild(row(i)); });
+    return;
+  }
+  var words = t.split(/\s+/), num = t.match(/\d+/);
+  var hits = ITEMS.filter(function(i){
+    var hay = (i.title + " " + i.sub + " " + i.words).toLowerCase();
+    if(/^(v|view)?\s*\d+$/.test(t)) return i.kind === "view" && num && i.n === +num[0];
+    return words.every(function(w){ return hay.indexOf(w) >= 0; });
+  });
+  if(hits.length){ head("On the map"); hits.forEach(function(i){ res.appendChild(row(i)); }); }
+  var more = [];
+  try { more = (window.PortalSearch && window.PortalSearch.run(q.value)) || []; } catch(e){}
+  if(more.length){
+    head("Elsewhere on the site");
+    more.slice(0, 5).forEach(function(x){
+      var a = document.createElement("a"); a.href = x.u; if(x.tab){ a.target = "_blank"; a.rel = "noopener"; }
+      a.innerHTML = '<b class="page">&#8599;</b><span></span>'; a.querySelector("span").textContent = x.t;
+      var s = document.createElement("small"); s.textContent = x.s || ""; a.querySelector("span").appendChild(s);
+      res.appendChild(a);
+    });
+  }
+  if(!hits.length && !more.length){ var n = document.createElement("div"); n.className = "none"; n.textContent = 'Nothing found for "' + q.value + '".'; res.appendChild(n); }
+}
+q.addEventListener("focus", search);
+q.addEventListener("input", search);
+q.addEventListener("keydown", function(e){
+  if(e.key === "Enter"){ var f = res.querySelector("button, a"); if(f) f.click(); }
+  if(e.key === "Escape"){ res.classList.remove("on"); q.blur(); }
+});
+document.addEventListener("pointerdown", function(e){ if(!e.target.closest(".mtools")) res.classList.remove("on"); });
+
+/* =====================================================================
+   START: fit the whole sheet; a link ending #open=V8 (or P3) opens that one
+   ===================================================================== */
+function size(){
+  var bar = window.matchMedia("(max-width:900px)").matches ? 70 : 0;   // the Back / Home bar along the bottom
+  app.style.height = Math.max(420, window.innerHeight - bar - (bar ? 80 : 24)) + "px";   // leaves room for the site header strip
+  map.invalidateSize();
+}
+window.addEventListener("resize", function(){ size(); });
+size(); fitAll();
+(function(){
+  var m = location.hash.match(/open=([A-Za-z0-9]+)/);
+  if(m && byKey[m[1]]) select(byKey[m[1]]);
+})();
+</script>
+<script src="../portal.js"></script>
+</body>
+</html>
