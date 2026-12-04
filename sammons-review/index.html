@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Richard Sammons on the New Period House · Review</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta charset="utf-8">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=Marcellus+SC&display=swap" rel="stylesheet">
+<style>
+  :root{--paper:#FBFAF7;--ink:#1B1B1B;--gray:#6F6A62;--rule:#CFC9BD;--tint:#EBE7DE;--bronze:#8A6D3B;--soft:#B3ADA3}
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--paper);color:var(--ink);font-family:"EB Garamond",Georgia,serif;font-size:18px}
+  .caps{font-family:"Marcellus SC",serif;letter-spacing:.18em;font-size:12px;color:var(--gray);text-transform:uppercase}
+  button{font-family:inherit;cursor:pointer}
+  header{padding:18px 28px 12px;border-top:3px solid var(--ink);box-shadow:inset 0 9px 0 -8px var(--ink);display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap}
+  header .mark{font-family:"Marcellus SC",serif;letter-spacing:.2em;font-size:20px}
+  header h1{margin:2px 0 0;font-weight:400;font-style:italic;font-size:24px}
+  .wrap{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:24px;padding:16px 28px 28px;align-items:start;transition:grid-template-columns .35s ease}
+  .wrap.closed{grid-template-columns:minmax(0,1fr) 0px}
+  .stage{position:relative;background:#000;aspect-ratio:16/9;width:100%}
+  .stage video,.stage #yt{position:absolute;inset:0;width:100%;height:100%;background:#000}
+  .bar{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:12px 0 4px}
+  .now{font-weight:500;font-size:30px;min-width:84px}
+  .pill{border:1px solid var(--ink);background:transparent;color:var(--ink);border-radius:999px;padding:7px 18px;font-size:17px;font-style:italic}
+  .pill.solid{background:var(--ink);color:var(--paper);font-style:normal}
+  .pill.bronze{border-color:var(--bronze);color:var(--bronze)}
+  .pill:disabled{opacity:.4;cursor:default}
+  .chips{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+  .chip{border:1px solid var(--rule);background:var(--paper);border-radius:999px;padding:3px 12px;font-size:15px;color:var(--gray)}
+  .chip b{font-weight:500;color:var(--ink);margin-right:6px}
+  .chip.on{border-color:var(--ink);color:var(--ink)}
+  .chip.reel{border-color:var(--bronze);color:var(--bronze)}
+  .chip.reel.on{background:var(--bronze);color:var(--paper)}
+  .chip.reel.on b{color:var(--paper)}
+  .label{margin:16px 0 4px}
+  /* composer */
+  .composer{border:1px solid var(--rule);background:#fff;margin-top:14px;padding:18px 20px;display:none;animation:up .3s ease}
+  .composer.open{display:block}
+  @keyframes up{from{transform:translateY(10px);opacity:0}to{transform:none;opacity:1}}
+  .composer h2{margin:0;font-weight:400;font-size:26px}
+  .composer h2 i{color:var(--bronze)}
+  .context{color:var(--gray);font-size:16px;margin:4px 0 12px}
+  .context q{font-style:italic}
+  .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  input[type=text],textarea{width:100%;font-family:inherit;font-size:18px;border:1px solid var(--rule);background:var(--paper);padding:10px 12px;color:var(--ink)}
+  textarea{min-height:96px;resize:vertical;margin:10px 0}
+  .drop{border:1px dashed var(--rule);padding:12px;color:var(--gray);font-size:15px;text-align:center;margin-top:8px}
+  .drop.hot{border-color:var(--bronze);color:var(--bronze);background:var(--tint)}
+  .thumbs{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+  .thumb{position:relative;width:110px;height:78px;border:1px solid var(--rule);background:var(--tint);display:flex;align-items:center;justify-content:center;font-size:13px;color:var(--gray);overflow:hidden;text-align:center}
+  .thumb img{width:100%;height:100%;object-fit:cover}
+  .thumb button{position:absolute;top:2px;right:2px;border:0;background:var(--ink);color:var(--paper);width:20px;height:20px;border-radius:50%;font-size:12px;line-height:20px;padding:0}
+  .status{margin-top:10px;font-style:italic;color:var(--gray);min-height:24px}
+  .status.ok{color:var(--bronze)} .status.err{color:#8a3b3b}
+  .linkish{background:none;border:0;color:var(--bronze);text-decoration:underline;font-size:15px;padding:0}
+  /* side panel */
+  aside{position:sticky;top:12px;height:calc(100vh - 24px);min-height:520px;border-left:1px solid var(--rule);padding-left:20px;display:flex;flex-direction:column;overflow:hidden;transition:opacity .25s}
+  .wrap.closed aside{opacity:0;pointer-events:none}
+  .tabs{display:flex;gap:18px;border-bottom:1px solid var(--rule);padding-bottom:8px}
+  .tabs button{background:none;border:0;padding:0;font-family:"Marcellus SC",serif;letter-spacing:.18em;font-size:13px;color:var(--gray)}
+  .tabs button.on{color:var(--ink)}
+  .search{margin:10px 0 6px;font-size:16px;padding:7px 10px}
+  .list{position:relative;overflow-y:auto;flex:1;padding-right:6px;scroll-behavior:smooth}
+  .line{display:grid;grid-template-columns:52px 1fr;gap:8px;padding:8px 6px 8px 8px;border-left:2px solid transparent;cursor:pointer;color:var(--gray);line-height:1.35}
+  .line:hover{background:var(--tint)}
+  .line .t{font-weight:500;font-size:15px;color:var(--gray)}
+  .line .who{font-family:"Marcellus SC",serif;letter-spacing:.15em;font-size:10px;display:block;margin-bottom:2px}
+  .line.R .who{color:var(--bronze)}
+  .line.reel{border-left-color:var(--bronze)}
+  .line .tag{font-family:"Marcellus SC",serif;font-size:10px;letter-spacing:.12em;color:var(--bronze);margin-left:6px}
+  .line.on{color:var(--ink);background:var(--tint)}
+  .line.on .t{color:var(--ink)}
+  .line.S{font-style:italic}
+  mark{background:#efe3c6;color:inherit}
+  .note{padding:10px 6px;border-bottom:1px solid var(--tint)}
+  .note .meta{font-size:14px;color:var(--gray)}
+  .note a{color:var(--bronze);font-size:14px;margin-right:10px}
+  .toggle{position:fixed;right:18px;bottom:18px;z-index:5}
+  @media (max-width:900px){
+    .wrap,.wrap.closed{grid-template-columns:1fr}
+    aside{position:relative;height:60vh;border-left:0;border-top:1px solid var(--rule);padding:12px 0 0}
+    .wrap.closed aside{display:none}
+  }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <div class="mark">FAIRFAX &amp; SAMMONS</div>
+    <div class="caps">Building Tradition podcast · review cut</div>
+  </div>
+  <h1>Richard Sammons on the New Period House</h1>
+  <div class="caps" style="text-align:right">Pause anywhere to leave a note,<br>a photo, a screenshot or a video</div>
+</header>
+
+<div class="wrap" id="wrap">
+  <main>
+    <div class="stage" id="stage"></div>
+    <div class="bar">
+      <span class="now" id="now">0:00</span>
+      <button class="pill solid" id="noteBtn">Add a note here</button>
+      <span id="phNow" style="color:var(--gray);font-style:italic"></span>
+      <span style="flex:1"></span>
+      <button class="pill" id="panelBtn">Hide transcript</button>
+    </div>
+
+    <section class="composer" id="composer">
+      <h2>Note at <i id="cStamp">0:00</i></h2>
+      <div class="context" id="cContext"></div>
+      <div class="row">
+        <input type="text" id="who" placeholder="Your name" style="max-width:260px">
+        <button class="linkish" id="restamp">Move this note to the current time</button>
+      </div>
+      <textarea id="msg" placeholder="Type a note. For example: use the 2019 photo of the front hall here."></textarea>
+      <div class="row">
+        <label class="pill" style="display:inline-block">Add photo or video
+          <input type="file" id="file" accept="image/*,video/*,.heic,.pdf" multiple style="display:none">
+        </label>
+        <button class="pill" id="grab">Grab this frame</button>
+        <span style="flex:1"></span>
+        <button class="pill" id="cancel">Close</button>
+        <button class="pill solid" id="send">Send to the review folder</button>
+      </div>
+      <div class="drop" id="drop">Drag files here, or paste a screenshot with Ctrl+V or ⌘V. Photos are saved as JPEG.</div>
+      <div class="thumbs" id="thumbs"></div>
+      <div class="status" id="status"></div>
+    </section>
+
+    <div class="label caps">Chapters</div>
+    <div class="chips" id="chapters"></div>
+    <div class="label caps">Reel clips</div>
+    <div class="chips" id="clips"></div>
+  </main>
+
+  <aside id="aside">
+    <div class="tabs"><button class="on" data-tab="tr">Transcript</button><button data-tab="nt">Notes left <span id="nCount"></span></button></div>
+    <input type="text" class="search" id="q" placeholder="Search the conversation">
+    <div class="list" id="tr"></div>
+    <div class="list" id="nt" style="display:none"></div>
+  </aside>
+</div>
+
+<script>
+/* The Apps Script /exec URL arrives in the page address (?api=...), set in the GoHighLevel embed code. */
+const API = new URLSearchParams(location.search).get('api') || '';
+const CFG = { videoUrl: 'review.mp4', youtubeId: '' };
+async function api(action, payload) {
+  if (!API) throw new Error('The note uploader is not connected yet.');
+  const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action, payload }) });
+  const j = await r.json();
+  if (!j.ok) throw new Error(j.error || 'Upload failed');
+  return j;
+}
+const DATA = 
+{"chunks":[{"t":11.43,"s":"P","x":"Greetings, friends. Welcome to Building Tradition, where we tell stories about architects, designers, builders, craftspeople, building artisans,"},{"t":22.69,"s":"P","x":"classicists, and historic preservationists. I'm your host, Peter Miller."},{"t":29.21,"s":"P","x":"History informs the future, and so do our guests. We're talking today with Richard Sammons, founder and partner of Fairfax & Sammons, which he leads,"},{"t":40.73,"s":"P","x":"along with his business partner and wife, Anne Fairfax."},{"t":44.79,"s":"P","x":"Fairfax & Sammons is a 22-person firm with offices in New York and Palm Beach."},{"t":50.51,"s":"P","x":"Their award-winning work includes new period houses, major renovations on historic landmark buildings, hotels, apartments,"},{"t":59.71,"s":"P","x":"estates, and cottages around the world. We're going to talk about some of this work with Mr. Sammons, whose contributions to classical"},{"t":68.17,"s":"P","x":"design include teaching at the Prince of Wales Institute of Architecture, at University of Notre Dame Rome program, lecturing at the Congress for New"},{"t":80.01,"s":"P","x":"Urbanism conference, as well as at traditional building conferences."},{"t":84.69,"s":"P","x":"His teaching topics range from classical proportion, to durability in construction, to creating urban climate resiliency."},{"t":96.59,"s":"P","x":"He was an early founding member of the now Institute of Classical Architecture and Art, serving on its national board of directors."},{"t":105.55,"s":"P","x":"Fairfax & Sammons was named to the Traditional Building 25 leaders in our industry back in 2022, and has won several Palladio Awards over the years."},{"t":115.95,"s":"P","x":"Their monograph, American Houses, the Architecture of Fairfax & Sammons, was published by Rizzoli in 2006."},{"t":125.27,"s":"P","x":"Welcome, Richard Sammons."},{"t":126.99,"s":"R","x":"Well, hello. Happy to be here."},{"t":128.59,"s":"P","x":"Let's start by talking about your good work, much of which has won design awards."},{"t":134.45,"s":"P","x":"Recently, you won a Bulfinch Award from the ICAA New England chapter for a project called Sharon Court."},{"t":142.83,"s":"P","x":"It's in the new period house under 5,000 square feet category."},{"t":147.47,"s":"P","x":"This is a tiny timber frame house, which is very energy efficient."},{"t":152.07,"s":"P","x":"Tell me about this project."},{"t":154.27,"s":"R","x":"Well, I always wanted to build something that none of my clients would ever want to build."},{"t":157.65,"s":"R","x":"So I built this for myself on a piece of property that was 38 by 48 that I bought over Zillow online in Newport off of Thames Street."},{"t":172.47,"s":"R","x":"The only house that would fit there is basically 18 by 38 or so."},{"t":180.27,"s":"R","x":"So I did a timber frame because I wanted to do a 17th century house."},{"t":185.71,"s":"R","x":"So it's kind of a Pilgrim era house or Puritan era house."},{"t":192.13,"s":"R","x":"And it's an M roof. So it's six gables in total and a projecting jetty."},{"t":200.45,"s":"R","x":"And there was a local timber framework known as the South County Post and Beam."},{"t":206.89,"s":"R","x":"And so they did the frame and it went up in nine months because of it."},{"t":211.71,"s":"R","x":"In terms of energy, we basically packed out the walls with a kind of a Swedish system."},{"t":219.11,"s":"R","x":"So six and a half inches of rock wool and then interior battens going horizontally, more insulation, and then the interior finish, which in"},{"t":231.71,"s":"R","x":"this case was typically one by floor to ceiling boards."},{"t":236.63,"s":"R","x":"And then the outside gets a similar thing, packed out, and then the clapboard or shingles, depending on which side of the house it was."},{"t":245.51,"s":"R","x":"And that gives you basically a very thick insulated wall, which allowed us to use single pane windows and storms."},{"t":257.57,"s":"R","x":"So Roscoe windows did the deal."},{"t":260.91,"s":"P","x":"It's a really cute little house. I wonder was timber frame the vernacular in the 17th century Newport?"},{"t":268.43,"s":"R","x":"Oh, absolutely. Although very little 17th century work survives here."},{"t":273.09,"s":"R","x":"This is primarily an 18th century town. But if I was going to get away with building a 17th century house, this was the place to do it."},{"t":281.19,"s":"P","x":"Couldn't do it in Ohio, I guess. I want to ask you about another great project of yours, Hatton Grange."},{"t":287.83,"s":"P","x":"It's a major renovation, also a period house, larger than the one we just talked about, Sharon Court, designed for a client just outside"},{"t":294.95,"s":"P","x":"of Charlottesville, Virginia. It won an ICAA John Russell Pope Award from the Washington Mid-Atlantic chapter."},{"t":304.83,"s":"P","x":"You describe it as a typical Virginia single-pile brick farmhouse."},{"t":310.67,"s":"P","x":"Tell me a little bit more about Hatton Grange."},{"t":313.59,"s":"R","x":"Okay. Well, the single-pile houses are rural Virginia."},{"t":317.75,"s":"R","x":"So that means they're just one room deep. So they have light and air on both sides, which is lovely."},{"t":324.31,"s":"R","x":"But the house kept getting additions to it. The first additions were 1830s, which were sort of Corby-footed federal additions."},{"t":332.49,"s":"R","x":"Then subsequent owners, until the late 1900s, so 1990, the last addition was added."},{"t":341.97,"s":"R","x":"So it became a train, all sort of on one side, and so it needed a center to hold it."},{"t":347.89,"s":"R","x":"So that's why we decided to basically double the single-pile to a double-pile house and then unify it under a common hip"},{"t":355.37,"s":"R","x":"roof and a full entablature with metope windows all the way around it."},{"t":361.99,"s":"R","x":"That gave it a stately position, went from a farmhouse to a proper villa."},{"t":368.25,"s":"R","x":"We ended up moving the existing outbuilding, the kitchen outbuilding, to the other side of the house to give it some balance."},{"t":379.99,"s":"R","x":"So that was the client's assistance, and so we did it."},{"t":383.73,"s":"R","x":"But it ends up being a perfectly, sort of iconic Virginia house at that point."},{"t":392.23,"s":"R","x":"It's very similar to, I would say, Mirador, which was the Astor House, Nancy Lancaster's first house."},{"t":403.23,"s":"P","x":"Right. Well, as I recall, the John Russell Pope jury loved it, and boy, did you improve the symmetry, the proportion."},{"t":412.21,"s":"P","x":"On to another project. This was a hotel in Charleston, South Carolina."},{"t":416.53,"s":"P","x":"It's called the Bennett Hotel. It took a long time to win approval for this project in the planning process."},{"t":424.67,"s":"P","x":"I'm wondering, it's a beautiful building which contributes to the historic character of Charleston, South Carolina."},{"t":430.69,"s":"P","x":"It just made me wonder why it took the developer so long from proposal to construction and completion, and what were the lessons that"},{"t":438.87,"s":"P","x":"you learned in that process?"},{"t":440.95,"s":"R","x":"Okay. Well, in Charleston, sort of preservation is a contact sport."},{"t":447.15,"s":"R","x":"The local citizens and the BAR, the building review process there, are always at loggerheads."},{"t":456.47,"s":"R","x":"The BAR favoring modernism, and the locals not."},{"t":462.71,"s":"R","x":"And so it was the locals who insisted on us being hired to essentially approve something that had already been approved for height, scale, and mass."},{"t":473.03,"s":"R","x":"So we did basically new elevations for the building."},{"t":478.17,"s":"R","x":"And so, of course, there was also the 2008 stock market crash."},{"t":486.31,"s":"R","x":"So the housing bubble burst. So that was the biggest reason, the economic, but also just the process in Charleston."},{"t":497.91,"s":"R","x":"It takes a long time."},{"t":499.39,"s":"P","x":"Yeah, that makes sense. It's a beautiful building. I want to stay there on my next trip to Charleston."},{"t":506.03,"s":"P","x":"Now, two of your award-winning designs, both winners of Traditional Building Magazine's Palladio Awards, were Vista del Porto and Golf Road."},{"t":515.89,"s":"P","x":"Both houses speak to your belief that a house should be of its place, informed by the context of where you are designing."},{"t":524.95,"s":"P","x":"So describe the research process you undertake when designing a new period house with historic precedent."},{"t":532.37,"s":"R","x":"Well, I'll start with the first one. Vista del Porto was basically an Italian villa with a center cupola, which you see all over the Midwest."},{"t":541.07,"s":"R","x":"And for that 1850s kind of low-roof cupola in the middle, four rooms on a four-room plan kind of deal."},{"t":549.97,"s":"R","x":"And this one, unfortunately, had then had a third story added and also additions to that."},{"t":556.05,"s":"R","x":"The last additions were sort of had too many windows and were overly large."},{"t":560.95,"s":"R","x":"And so we wanted to pare it back to a semblance of what it was before, but this time being a three-story."},{"t":568.83,"s":"R","x":"So we put the cupola, put a new cupola on top of it, rescaled it as if it was designed as a three-story"},{"t":576.55,"s":"R","x":"house, and then did appropriate additions to that. We reduced the footprint of the house considerably, which is something that it's very difficult to"},{"t":586.57,"s":"R","x":"convince a client to do, but they went along with us and it improved the house considerably."},{"t":593.71,"s":"P","x":"Did you share research about historic precedent with the client in order to convince him?"},{"t":598.23,"s":"R","x":"Yes, yes. You know, you basically, it's through pictures."},{"t":601.61,"s":"R","x":"This is what the house was, and this is what it should be."},{"t":606.95,"s":"R","x":"And so oftentimes, because of all the additions, you can't tell what the house was."},{"t":610.47,"s":"R","x":"So the client is usually amazed when they see that it was actually a pretty house at one point, and why can't it be again?"},{"t":617.53,"s":"R","x":"Oftentimes, you don't want to pare it down to the original original."},{"t":621.15,"s":"R","x":"You have to come up with a new design that's like the original, but including the extra square footage, I guess."},{"t":630.47,"s":"R","x":"The other house was a house that was originally built in 1926, and it was a Spanish house, you know, Mediterranean house when it"},{"t":642.65,"s":"R","x":"was built, but it had been given kind of a redo after the war."},{"t":647.63,"s":"R","x":"And then the redo, it got plate glass windows and a balcony across the front, which was, we'll call it the New Orleans meets"},{"t":659.11,"s":"R","x":"Brooklyn aesthetic and kind of a pressed, you know, cast wrought iron work."},{"t":666.59,"s":"R","x":"So, but you could tell that it was a Spanish house, even though it was now presenting itself as something else."},{"t":673.57,"s":"R","x":"And I convinced my client that we should buy it and return it to a semblance of what it was."},{"t":680.57,"s":"R","x":"So again, I'm not, we're not doing, we're doing creative reconstructions or creative restorations, not, it's not the house it was, but it's a"},{"t":690.91,"s":"R","x":"house that's in the spirit of the house it was."},{"t":693.53,"s":"P","x":"Right. And of course, you know, new demands for modern living."},{"t":697.7,"s":"S","x":"Sponsor break. The conversation resumes at 12:48."},{"t":768.06,"s":"P","x":"Now, Richard, you have said that the future of traditional architecture lies in sustainable practice, reuse,"},{"t":777.06,"s":"P","x":"repurpose, recycle, and in the investigation of traditional materials."},{"t":782.96,"s":"P","x":"Now, the mineral wool insulation you specified for Sharon Court comes to mind, but you, can you elaborate on this quote?"},{"t":790.36,"s":"R","x":"Yes. First of all, every house, every building should be sustainable."},{"t":795.7,"s":"R","x":"That should be the first rule. And so, when you look for sustainability, you're looking for natural materials that you know the"},{"t":804.14,"s":"R","x":"characteristics of and you know exactly how they'll rot, as it were."},{"t":808.32,"s":"R","x":"So, that's the experience with wooden boats here that leads to the understanding of how things rot."},{"t":814.78,"s":"R","x":"So, you know how to put it back together in a way that's not going to be as susceptible to that."},{"t":822.32,"s":"R","x":"And the house that lasts the longest is the most sustainable."},{"t":826.04,"s":"P","x":"You got to know how a traditional material weathers in order to make it sustainable."},{"t":833.24,"s":"R","x":"Exactly. I mean, for instance, most people are afraid of wood, particularly in the South, and they shouldn't be."},{"t":840.64,"s":"R","x":"Even cheap woods will last a long time if they're detailed correctly and if they're installed correctly."},{"t":846.38,"s":"R","x":"The vast majority of wood rot has to do with, you know, encapsulating it in a non-breathing paint."},{"t":853.72,"s":"R","x":"So, modern paints are the main culprit, but not treating the end grain with respect in terms of bed compound, you know, bedding compound, and"},{"t":866.44,"s":"R","x":"just leaving it unexposed, you know, burying it. So, wood is an excellent material, but you have to know why it was detailed that way."},{"t":878.04,"s":"R","x":"Oftentimes, the traditional details are details that have to do with reducing the amount of surface area that is available."},{"t":886.3,"s":"P","x":"Right, and shedding water. I mean, I think the bottom line on this is that if it's repairable as is wood, then it is sustainable."},{"t":896.28,"s":"P","x":"If it's not repairable, it winds up in a landfill."},{"t":901.5,"s":"P","x":"Next question, what was the thesis of the lecture you gave at the University of Notre Dame, which was titled Durability in Construction?"},{"t":912.64,"s":"P","x":"This is sort of related to the last question."},{"t":917.82,"s":"P","x":"Durability in Construction, do you recall what it was you were trying to get across to the kids at University of Notre Dame?"},{"t":924.74,"s":"R","x":"I basically talked about wood construction because Notre Dame, with its focus in its year in Rome on masonry construction, you know, doesn't look"},{"t":936.62,"s":"R","x":"at, you know, I think the students would benefit from an understanding of wood construction, which is, after all, 90% of American construction."},{"t":949.0,"s":"R","x":"And it was an investigation of practices and detailing that had a purpose at one point, but now we treat as decoratively."},{"t":959.98,"s":"R","x":"For instance, chamfering a beam is really so that the corner, which could lift and splinter, that grain is removed."},{"t":970.44,"s":"R","x":"And so that's one thing. That also has the same thing to do with the, you know, beading."},{"t":975.98,"s":"R","x":"You know, if you can take the corner off, again, it's less likely for that grain to splinter or raise."},{"t":983.96,"s":"R","x":"And then we talked about, you know, the sides of dormers being diagonal boards so that none of the end grain is dying against the roof."},{"t":995.94,"s":"R","x":"And I believe I also spoke about, you know, the materials, the covering of the mirrored materials."},{"t":1001.78,"s":"R","x":"It's amazing how many exposed wood, unpainted houses, can last longer than a painted house, if it is painted with modern paints."},{"t":1013.92,"s":"R","x":"So linseed oil paint, a paint that soaks into the wood and remains breathable and doesn't form a film on the outside edge, is"},{"t":1025.4,"s":"R","x":"key for the preservation of wood. If you seal the wood with a, you know, plastic like latex or modern oil paints"},{"t":1034.92,"s":"R","x":"and petroleum oil paints, the house is going to rot."},{"t":1038.54,"s":"P","x":"Boy, it reminds me of how little architecture students learn about construction detail, as you just described it."},{"t":1049.9,"s":"R","x":"No, the architects are one thing. It's the builders who should know better and don't, because they, we've lost the whole, you"},{"t":1059.02,"s":"R","x":"know, generation here that people know what they're doing."},{"t":1063.12,"s":"R","x":"That goes to a point which, just to expand on that, you know, the state of the profession that we had after the war"},{"t":1074.56,"s":"R","x":"was really due to two generations of architectural mentorship that was lacking."},{"t":1083.06,"s":"R","x":"The first, the Depression, knocked out one generation, and the Second World War knocked out the generation after that, and there was no continuity"},{"t":1093.72,"s":"R","x":"of the previous practices to post-war practice. And everything became about efficiency and cost savings after the war, and we lost all the"},{"t":1109.56,"s":"R","x":"practice, just the good practice of carpentry and the good practice of construction."},{"t":1115.94,"s":"P","x":"Right. So, Richard, tell me why hand drawing is so important to do, why you do it, and what our podcast listeners should understand about"},{"t":1126.86,"s":"P","x":"the importance and advantage of drawing by hand."},{"t":1131.28,"s":"R","x":"Okay."},{"t":1133.16,"s":"R","x":"Now, there's obviously the neurological contact between the brain and the ends of your fingers that, believe it or not, is important for the"},{"t":1141.92,"s":"R","x":"way you think. You think at the end of the pencil, you don't really think in any other way as an artist."},{"t":1151.62,"s":"R","x":"And the other issue with hand drawing is that you're always drawing in a scale."},{"t":1157.36,"s":"R","x":"When you're drawing in a computer, you're not drawing in any scale, and you're constantly zooming in and out, so you have no idea"},{"t":1165.36,"s":"R","x":"what size thing you are actually drawing, or you have no perception of what you're actually drawing in terms of its size, and so"},{"t":1175.46,"s":"R","x":"you lose all sense of scale. When you're drawing by hand, you're drawing, or, you know, working drawings by hand, you're drawing"},{"t":1182.28,"s":"R","x":"in a scale, and it's a scale that you learn to know, be it quarter-inch, half-inch, three-quarter-inch, you've mastered that"},{"t":1192.52,"s":"R","x":"understanding of the scale."},{"t":1195.54,"s":"R","x":"And then you leap from, you know, quarter-inch to three-quarter, from three-quarter to three-inch, and three-inch to full, you"},{"t":1204.2,"s":"R","x":"have a whole stepping ladder of understandable scales."},{"t":1210.42,"s":"R","x":"And drawing full sizes is incredibly important for understanding moldings and the relationship of, you know,"},{"t":1219.32,"s":"R","x":"when you have tricky bits of millwork, drawing at full size will help you considerably."},{"t":1227.06,"s":"R","x":"Again, these things are not really, that direct connection between the end of the pencil and the brain is not really available in any other way."},{"t":1239.3,"s":"P","x":"So, we move from talking about hand drawing to artificial intelligence."},{"t":1246.0,"s":"P","x":"I'm wondering what your position is on artificial intelligence and whether or not you employ it anywhere in your firm's practice."},{"t":1253.4,"s":"R","x":"Probably shouldn't admit it, but of course we employ, or if it's a tool, it's a tool, and we use every tool that comes across our transom, as it were."},{"t":1263.58,"s":"R","x":"It's not so much as it's going to do design, but it is going to search your database in a way that your library couldn't, you know, take forever."},{"t":1275.16,"s":"R","x":"So, it's searching the database of all the garbage that's out there, you know, good and bad, and it comes up with ideas, and"},{"t":1283.38,"s":"R","x":"those ideas, unfortunately, need to be judged and filtered."},{"t":1286.72,"s":"R","x":"But it's a tool for coming up with, you know, alternative solutions, as it were, oftentimes hysterical, but it will search the database and"},{"t":1301.66,"s":"R","x":"look for things that are like what you prompted it with."},{"t":1305.2,"s":"R","x":"And that's incredibly useful. An architect is only as good as his database, and that used to be his library"},{"t":1312.24,"s":"R","x":"and his travel experiences, but now you've got the whole universe, essentially, at your fingertip."},{"t":1321.66,"s":"R","x":"Hopefully, it makes design better, but just like the computer, design hasn't gotten better because of it."},{"t":1329.48,"s":"R","x":"And I suspect that, you know, artificial intelligence will be just as bad because it's only as good as the filter that is the designer himself."},{"t":1341.34,"s":"P","x":"Right. Yeah, I've described AI to our writers as, you know, good research tool, good first draft, but it's not going to replace good writing."},{"t":1355.0,"s":"P","x":"You've said that in design and architecture, I'm quoting you now, beauty should be the requisite."},{"t":1361.24,"s":"P","x":"I'm wondering now how, Richard, you define beauty, and how do you explain that saying beauty's in the eye of the beholder?"},{"t":1371.02,"s":"P","x":"I mean, is beauty subjective or not?"},{"t":1374.5,"s":"R","x":"Oh, boy, you really want to open up a can of worms here."},{"t":1379.1,"s":"P","x":"That's my job."},{"t":1381.84,"s":"R","x":"As a classical aesthetics is the belief in objective beauty, that is the seat of the beauty is in the characteristics of the object that is beheld."},{"t":1395.44,"s":"R","x":"The notion that it's in the eye of the beholder is true in many ways."},{"t":1402.66,"s":"R","x":"There is a subjective quality to everything we look at."},{"t":1406.16,"s":"R","x":"If it's familiar, we're going to be more apt to like it than if it's unfamiliar."},{"t":1412.08,"s":"R","x":"If it reminds us of something that is pleasant and beautiful, we are likely to like that."},{"t":1419.58,"s":"R","x":"When that gets to the extreme, it becomes a kitsch object when it's actually quite ugly, and yet it's there standing in the place"},{"t":1426.74,"s":"R","x":"or reminding us of something that's actually beautiful, or good."},{"t":1431.82,"s":"R","x":"The notion that beauty should be the first, I think your first prerequisite is really a matter of manners."},{"t":1440.36,"s":"R","x":"You don't want to go out in the world presenting ugliness."},{"t":1445.82,"s":"R","x":"It's just bad manners."},{"t":1452.34,"s":"R","x":"The first thing of beauty is we tend to know what it is naturally."},{"t":1463.2,"s":"R","x":"Almost everybody has similar aesthetics. If it is an un, let's do a little pause there."},{"t":1476.02,"s":"R","x":"We typically have similar understandings of beauties or agreements on what is beautiful."},{"t":1483.31,"s":"R","x":"If this is a disinterested statement, if we have an agenda such as modernism or such as anyism, we all tend to favor, and"},{"t":1496.28,"s":"R","x":"that will cloud our notion as to just what is naturally beautiful."},{"t":1503.14,"s":"R","x":"Christopher Wren aptly said that there are two components of beauty, that there's the customary and the natural beauty."},{"t":1511.42,"s":"R","x":"Natural beauty has to do with proportion and number and immutable a priori concepts."},{"t":1519.6,"s":"R","x":"The customary is our subjective, our practice, our traditions, all these things."},{"t":1530.44,"s":"R","x":"He said if it comes down between the two, you always take the natural beauty approach."},{"t":1538.78,"s":"R","x":"People will make their own associations after the fact."},{"t":1543.18,"s":"P","x":"Here's a question I like to ask for the benefit of listeners who are maybe early in their career, emerging professionals."},{"t":1555.6,"s":"P","x":"What advice can you give our listeners who were early in their architecture construction or building arts careers?"},{"t":1563.58,"s":"P","x":"What advice would you give them?"},{"t":1566.84,"s":"R","x":"I think exposure is key. That means going to the library, that means traveling, that means really looking at things, which"},{"t":1578.28,"s":"R","x":"may include sketching, but at least photography, at least clicking."},{"t":1584.76,"s":"R","x":"No photography is any good if you never look at it again, but sketching and looking hard at things, which sketching makes you do, is important."},{"t":1598.72,"s":"P","x":"This of course will require us to look up from our phones at the world around us and on our built environment."},{"t":1605.94,"s":"P","x":"Thank you Richard Sammons for your thoughtful insights."},{"t":1610.42,"s":"P","x":"If you enjoyed the content of today's episode and are an industry professional, log on to traditionalbuildingshow.com."},{"t":1619.96,"s":"P","x":"Sign up to attend our next conference. We deliver focused, relevant education for architects, contractors,"},{"t":1627.72,"s":"P","x":"craftspeople, designers, building owners and facility managers in a time efficient format at beautiful historic venues."},{"t":1635.96,"s":"P","x":"I'm Pete Miller and you're listening to Building Tradition, brought to you by Traditional Building Magazine."},{"t":1642.14,"s":"P","x":"Don't miss an episode, subscribe on Apple Podcasts or wherever you get your podcasts."},{"t":1648.8,"s":"P","x":"Building Tradition is produced by Ann White with technical assistance from Kerry Delahanty."}],"chapters":[{"t":0.0,"name":"Introduction"},{"t":126.0,"name":"Sharon Court, Newport"},{"t":284.0,"name":"Hatton Grange, Virginia"},{"t":412.0,"name":"The Bennett Hotel, Charleston"},{"t":506.0,"name":"Vista del Porto"},{"t":630.0,"name":"Golf Road"},{"t":698.0,"name":"Sponsor break"},{"t":768.0,"name":"Sustainability and wood"},{"t":901.0,"name":"Durability in construction"},{"t":1038.0,"name":"A lost generation of craft"},{"t":1116.0,"name":"Drawing by hand"},{"t":1239.0,"name":"Artificial intelligence"},{"t":1355.0,"name":"On beauty"},{"t":1543.0,"name":"Advice for young architects"},{"t":1606.0,"name":"Closing"}],"clips":[{"n":"01","title":"Most people are afraid of wood","a":835.0,"b":877.3},{"n":"02","title":"The house that lasts the longest","a":791.9,"b":824.9},{"n":"03","title":"Linseed oil paint","a":1002.1,"b":1038.3},{"n":"04","title":"Details that had a purpose","a":949.3,"b":993.2},{"n":"05","title":"We lost a generation of craft","a":1050.2,"b":1115.7},{"n":"06","title":"You think at the end of the pencil","a":1133.5,"b":1177.0},{"n":"07","title":"Drawing in scale","a":1177.8,"b":1226.6},{"n":"08","title":"Only as good as the filter","a":1307.6,"b":1341.0},{"n":"09","title":"Beauty as good manners","a":1432.1,"b":1449.3},{"n":"10","title":"Wren on natural beauty","a":1503.4,"b":1542.5},{"n":"11","title":"Exposure is key","a":1567.1,"b":1605.5},{"n":"12","title":"Creative restorations","a":673.9,"b":693.2},{"n":"13","title":"Why can't it be pretty again?","a":599.7,"b":629.6},{"n":"14","title":"A house no client would build","a":154.6,"b":191.5}],"ph":[{"t":0.0,"g":"TITLE","d":"","n":0,"of":0},{"t":33.0,"g":"RICHARD","d":"Portrait of Richard Sammons","n":1,"of":4},{"t":41.0,"g":"RICHARD","d":"Richard and Anne Fairfax together","n":2,"of":4},{"t":45.0,"g":"THE FIRM","d":"New York or Palm Beach office, team at work","n":1,"of":6},{"t":50.0,"g":"THE FIRM","d":"Project montage: houses, hotels, estates","n":2,"of":6},{"t":64.0,"g":"RICHARD","d":"Richard teaching or lecturing","n":3,"of":4},{"t":96.0,"g":"THE FIRM","d":"ICAA event or award moment","n":3,"of":6},{"t":105.0,"g":"THE FIRM","d":"Palladio Award winning project","n":4,"of":6},{"t":116.0,"g":"THE FIRM","d":"American Houses (Rizzoli, 2006) book cover","n":5,"of":6},{"t":126.0,"g":"SHARON COURT","d":"Front exterior on the street, Newport","n":1,"of":10},{"t":154.0,"g":"SHARON COURT","d":"The small lot off Thames Street","n":2,"of":10},{"t":172.0,"g":"SHARON COURT","d":"Plan or elevation drawing, 18 x 38 footprint","n":3,"of":10},{"t":180.0,"g":"SHARON COURT","d":"Timber frame going up","n":4,"of":10},{"t":192.0,"g":"SHARON COURT","d":"M roof, six gables and the projecting jetty","n":5,"of":10},{"t":212.0,"g":"SHARON COURT","d":"Wall build-up: mineral wool and battens","n":6,"of":10},{"t":232.0,"g":"SHARON COURT","d":"Interior with floor-to-ceiling boards","n":7,"of":10},{"t":237.0,"g":"SHARON COURT","d":"Clapboard side and shingle side","n":8,"of":10},{"t":245.0,"g":"SHARON COURT","d":"Single-pane windows with storms","n":9,"of":10},{"t":261.0,"g":"SHARON COURT","d":"The finished house, the hero shot","n":10,"of":10},{"t":268.0,"g":"NEWPORT","d":"Newport 18th century streetscape for context","n":1,"of":1},{"t":284.0,"g":"HATTON GRANGE","d":"Finished main elevation","n":1,"of":7},{"t":314.0,"g":"HATTON GRANGE","d":"Before: the original single-pile farmhouse","n":2,"of":7},{"t":324.0,"g":"HATTON GRANGE","d":"Before: the long train of additions","n":3,"of":7},{"t":348.0,"g":"HATTON GRANGE","d":"After: double-pile, hip roof, full entablature","n":4,"of":7},{"t":368.0,"g":"HATTON GRANGE","d":"Site plan: kitchen wing moved for balance","n":5,"of":7},{"t":384.0,"g":"HATTON GRANGE","d":"The finished Virginia villa, wide view","n":6,"of":7},{"t":392.0,"g":"HATTON GRANGE","d":"Mirador reference (historic, license)","n":7,"of":7},{"t":412.0,"g":"BENNETT HOTEL","d":"Street view, Charleston","n":1,"of":4},{"t":441.0,"g":"BENNETT HOTEL","d":"Facade in context with its neighbors","n":2,"of":4},{"t":473.0,"g":"BENNETT HOTEL","d":"The new elevations, drawings","n":3,"of":4},{"t":498.0,"g":"BENNETT HOTEL","d":"Detail or interior","n":4,"of":4},{"t":506.0,"g":"VISTA DEL PORTO","d":"Finished exterior with the cupola","n":1,"of":6},{"t":532.0,"g":"VISTA DEL PORTO","d":"Before: third story, oversized additions","n":2,"of":6},{"t":569.0,"g":"VISTA DEL PORTO","d":"The new, rescaled cupola","n":3,"of":6},{"t":581.0,"g":"VISTA DEL PORTO","d":"Site plan: footprint before and after","n":4,"of":6},{"t":599.0,"g":"VISTA DEL PORTO","d":"Before and after, side by side","n":5,"of":6},{"t":617.0,"g":"VISTA DEL PORTO","d":"Finished garden view","n":6,"of":6},{"t":630.0,"g":"GOLF ROAD","d":"Before: postwar redo, plate glass and balcony","n":1,"of":4},{"t":659.0,"g":"GOLF ROAD","d":"Before: the Spanish bones still showing","n":2,"of":4},{"t":673.0,"g":"GOLF ROAD","d":"After: the restored Spanish house","n":3,"of":4},{"t":693.0,"g":"GOLF ROAD","d":"Interior, made for modern living","n":4,"of":4},{"t":698.0,"g":"SPONSOR","d":"","n":0,"of":0},{"t":768.0,"g":"MATERIALS","d":"Natural materials on site: wood, lime, stone","n":1,"of":8},{"t":791.0,"g":"MATERIALS","d":"An old wood house still standing strong","n":2,"of":8},{"t":808.0,"g":"MATERIALS","d":"Wooden boats in Newport harbor","n":3,"of":8},{"t":835.0,"g":"MATERIALS","d":"Wood porch or trim on a southern project","n":4,"of":8},{"t":846.0,"g":"MATERIALS","d":"Peeling modern paint, the failure he describes","n":5,"of":8},{"t":878.0,"g":"MATERIALS","d":"A traditional detail that sheds water","n":6,"of":8},{"t":891.0,"g":"MATERIALS","d":"A carpenter repairing wood","n":7,"of":8},{"t":901.0,"g":"RICHARD","d":"Richard lecturing to students","n":4,"of":4},{"t":949.0,"g":"MATERIALS","d":"An American wood-frame house","n":8,"of":8},{"t":960.0,"g":"DETAILS","d":"Chamfered beam, close-up","n":1,"of":5},{"t":976.0,"g":"DETAILS","d":"Beaded edge or beaded board","n":2,"of":5},{"t":984.0,"g":"DETAILS","d":"Dormer cheeks with diagonal boards","n":3,"of":5},{"t":1002.0,"g":"DETAILS","d":"Unpainted, weathered wood house","n":4,"of":5},{"t":1012.0,"g":"DETAILS","d":"Linseed oil paint on trim","n":5,"of":5},{"t":1038.0,"g":"CRAFT","d":"Builders and carpenters on an F&S site","n":1,"of":4},{"t":1063.0,"g":"CRAFT","d":"Archival: prewar drafting room","n":2,"of":4},{"t":1099.0,"g":"CRAFT","d":"Archival: postwar tract houses","n":3,"of":4},{"t":1108.0,"g":"CRAFT","d":"Hand-built millwork in progress","n":4,"of":4},{"t":1116.0,"g":"DRAWINGS","d":"Richard drawing by hand","n":1,"of":6},{"t":1151.0,"g":"DRAWINGS","d":"A hand-drawn elevation","n":2,"of":6},{"t":1177.0,"g":"DRAWINGS","d":"Working drawing sheet at quarter inch scale","n":3,"of":6},{"t":1195.0,"g":"DRAWINGS","d":"Scale ladder graphic (we can make)","n":4,"of":6},{"t":1210.0,"g":"DRAWINGS","d":"Full-size molding profile","n":5,"of":6},{"t":1227.0,"g":"DRAWINGS","d":"The finished millwork from that drawing","n":6,"of":6},{"t":1239.0,"g":"STUDIO","d":"The studio at work","n":1,"of":4},{"t":1263.0,"g":"STUDIO","d":"Design options pinned up for review","n":2,"of":4},{"t":1307.0,"g":"STUDIO","d":"The firm's library","n":3,"of":4},{"t":1318.0,"g":"STUDIO","d":"Travel sketchbook from Rome","n":4,"of":4},{"t":1355.0,"g":"BEAUTY","d":"The most beautiful finished facade","n":1,"of":8},{"t":1382.0,"g":"BEAUTY","d":"A proportion study drawing","n":2,"of":8},{"t":1406.0,"g":"BEAUTY","d":"Familiar beauty: a traditional streetscape","n":3,"of":8},{"t":1432.0,"g":"BEAUTY","d":"An elegant street facade, good manners","n":4,"of":8},{"t":1476.0,"g":"BEAUTY","d":"A room everyone agrees is beautiful","n":5,"of":8},{"t":1503.0,"g":"BEAUTY","d":"Wren's St Paul's (public domain)","n":6,"of":8},{"t":1512.0,"g":"BEAUTY","d":"Proportion diagram (we can make)","n":7,"of":8},{"t":1530.0,"g":"BEAUTY","d":"Hatton Grange or another hero shot","n":8,"of":8},{"t":1543.0,"g":"ADVICE","d":"Young designers in the office","n":1,"of":5},{"t":1567.0,"g":"ADVICE","d":"Sketchbook pages","n":2,"of":5},{"t":1572.0,"g":"ADVICE","d":"Travel photos and the library","n":3,"of":5},{"t":1584.0,"g":"ADVICE","d":"Richard sketching on site","n":4,"of":5},{"t":1599.0,"g":"ADVICE","d":"People looking up at a building","n":5,"of":5},{"t":1606.0,"g":"THE FIRM","d":"Closing card: F&S logo and episode link","n":6,"of":6}]};
+/* ---------- helpers ---------- */
+const $ = s => document.querySelector(s);
+const mmss = x => { x = Math.max(0, Math.floor(x)); return Math.floor(x / 60) + ':' + String(x % 60).padStart(2, '0'); };
+const store = { get(k){ try { return localStorage.getItem(k) || ''; } catch(e){ return ''; } }, set(k,v){ try { localStorage.setItem(k,v); } catch(e){} } };
+const esc = s => String(s || '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const clipAt = t => DATA.clips.find(c => t >= c.a && t < c.b);
+const phAt = t => { let p = null; for (const x of DATA.ph) { if (x.t <= t + 0.01) p = x; else break; } return p; };
+const phLabel = p => !p ? '' : p.g === 'TITLE' ? 'Title card' : p.g === 'SPONSOR' ? 'Sponsor break' : `${p.g} ${p.n} of ${p.of} · ${p.d}`;
+const chunkAt = t => { let k = -1; DATA.chunks.forEach((c, i) => { if (c.t <= t + 0.05) k = i; }); return k; };
+
+/* ---------- player (MP4 or YouTube) ---------- */
+const P = { time: () => 0, seek(){}, play(){}, pause(){}, isMp4: false };
+let onPaused = () => {};
+function setupMp4(url) {
+  const v = document.createElement('video');
+  v.controls = true; v.playsInline = true; v.preload = 'metadata';
+  v.crossOrigin = 'anonymous';             // lets "Grab this frame" work when the host allows it
+  let retried = false;
+  v.addEventListener('error', () => {      // host does not allow it: load normally, hide frame grab
+    if (retried || v.readyState > 0) return;
+    retried = true; v.removeAttribute('crossorigin'); v.src = url; v.load();
+    $('#grab').style.display = 'none';
+  });
+  v.src = url;
+  $('#stage').appendChild(v);
+  Object.assign(P, { isMp4: true, el: v, time: () => v.currentTime, seek: t => { v.currentTime = t; }, play: () => v.play(), pause: () => v.pause() });
+  v.addEventListener('pause', () => { if (!v.seeking && !v.ended) onPaused(); });
+}
+function setupYouTube(id) {
+  const d = document.createElement('div'); d.id = 'yt'; $('#stage').appendChild(d);
+  $('#grab').style.display = 'none';
+  window.onYouTubeIframeAPIReady = () => {
+    const yt = new YT.Player('yt', { videoId: id, playerVars: { rel: 0, modestbranding: 1, playsinline: 1 },
+      events: { onStateChange: e => { if (e.data === YT.PlayerState.PAUSED) onPaused(); } } });
+    Object.assign(P, { time: () => (yt.getCurrentTime ? yt.getCurrentTime() : 0), seek: t => yt.seekTo(t, true), play: () => yt.playVideo(), pause: () => yt.pauseVideo() });
+  };
+  const s = document.createElement('script'); s.src = 'https://www.youtube.com/iframe_api'; document.body.appendChild(s);
+}
+if (CFG.videoUrl) setupMp4(CFG.videoUrl);
+else if (CFG.youtubeId) setupYouTube(CFG.youtubeId);
+else $('#stage').innerHTML = '<div style="color:#FBFAF7;padding:40px;font-style:italic">Add the video link (VIDEO_URL or YOUTUBE_ID) at the top of Code.gs, then redeploy.</div>';
+
+/* ---------- transcript ---------- */
+const tr = $('#tr');
+DATA.chunks.forEach((c, i) => {
+  const clip = clipAt(c.t + 0.5);
+  const el = document.createElement('div');
+  el.className = 'line ' + c.s + (clip ? ' reel' : '');
+  el.dataset.i = i;
+  const who = c.s === 'R' ? 'Richard Sammons' : c.s === 'P' ? 'Peter Miller' : 'Break';
+  el.innerHTML = `<span class="t">${mmss(c.t)}</span><span><span class="who">${who}${clip ? `<span class="tag">· Reel ${clip.n}</span>` : ''}</span><span class="x">${esc(c.x)}</span></span>`;
+  el.onclick = () => { P.seek(c.t); P.play(); };
+  tr.appendChild(el);
+});
+let lastUserScroll = 0;
+tr.addEventListener('wheel', () => lastUserScroll = Date.now());
+tr.addEventListener('touchmove', () => lastUserScroll = Date.now());
+$('#q').addEventListener('input', e => {
+  const q = e.target.value.trim().toLowerCase();
+  tr.querySelectorAll('.line').forEach(el => {
+    const c = DATA.chunks[el.dataset.i], hit = !q || c.x.toLowerCase().includes(q);
+    el.style.display = hit ? '' : 'none';
+    el.querySelector('.x').innerHTML = q && hit ? esc(c.x).replace(new RegExp(q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi'), m => `<mark>${m}</mark>`) : esc(c.x);
+  });
+});
+
+/* ---------- chapters & clips ---------- */
+DATA.chapters.forEach(c => { const b = document.createElement('button'); b.className = 'chip'; b.innerHTML = `<b>${mmss(c.t)}</b>${esc(c.name)}`; b.onclick = () => { P.seek(c.t); P.play(); }; b.dataset.t = c.t; $('#chapters').appendChild(b); });
+[...DATA.clips].sort((a, b) => a.a - b.a).forEach(c => { const b = document.createElement('button'); b.className = 'chip reel'; b.innerHTML = `<b>${c.n}</b>${esc(c.title)} · ${mmss(c.a)}`; b.onclick = () => { P.seek(c.a); P.play(); }; b.dataset.n = c.n; $('#clips').appendChild(b); });
+
+/* ---------- tick ---------- */
+let lastActive = -1;
+setInterval(() => {
+  const t = P.time();
+  $('#now').textContent = mmss(t);
+  const p = phAt(t); $('#phNow').textContent = p && p.g !== 'TITLE' && p.g !== 'SPONSOR' ? 'Placeholder: ' + phLabel(p) : '';
+  const k = chunkAt(t);
+  if (k !== lastActive) {
+    tr.querySelectorAll('.line.on').forEach(e => e.classList.remove('on'));
+    const el = tr.querySelector(`.line[data-i="${k}"]`);
+    if (el) { el.classList.add('on'); if (Date.now() - lastUserScroll > 5000 && !$('#q').value) tr.scrollTo({ top: el.offsetTop - tr.clientHeight / 2 + el.offsetHeight / 2, behavior: 'smooth' }); }
+    lastActive = k;
+  }
+  let ci = -1; DATA.chapters.forEach((c, i) => { if (c.t <= t + 0.01) ci = i; });
+  document.querySelectorAll('#chapters .chip').forEach((b, i) => b.classList.toggle('on', i === ci));
+  const cl = clipAt(t);
+  document.querySelectorAll('#clips .chip').forEach(b => b.classList.toggle('on', !!cl && b.dataset.n === cl.n));
+}, 250);
+
+/* ---------- panel & tabs ---------- */
+$('#panelBtn').onclick = () => { const c = $('#wrap').classList.toggle('closed'); $('#panelBtn').textContent = c ? 'Show transcript' : 'Hide transcript'; };
+document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => {
+  document.querySelectorAll('.tabs button').forEach(x => x.classList.toggle('on', x === b));
+  $('#tr').style.display = b.dataset.tab === 'tr' ? '' : 'none';
+  $('#nt').style.display = b.dataset.tab === 'nt' ? '' : 'none';
+  $('#q').style.display = b.dataset.tab === 'tr' ? '' : 'none';
+});
+
+/* ---------- composer ---------- */
+let noteT = 0, files = [];
+$('#who').value = store.get('fs-review-name');
+$('#who').addEventListener('change', e => store.set('fs-review-name', e.target.value));
+function openComposer(t) {
+  noteT = t;
+  $('#cStamp').textContent = mmss(t);
+  const p = phAt(t), cl = clipAt(t), k = chunkAt(t);
+  const said = k >= 0 ? DATA.chunks[k].x : '';
+  $('#cContext').innerHTML =
+    (p && p.g !== 'TITLE' && p.g !== 'SPONSOR' ? `On screen: <b>${esc(phLabel(p))}</b><br>` : '') +
+    (cl ? `Reel clip ${cl.n}: <i>${esc(cl.title)}</i><br>` : '') +
+    (said ? `Being said: <q>${esc(said.length > 180 ? said.slice(0, 180) + '…' : said)}</q>` : '');
+  $('#composer').classList.add('open');
+  $('#status').textContent = ''; $('#status').className = 'status';
+}
+onPaused = () => openComposer(P.time());
+$('#noteBtn').onclick = () => { P.pause(); openComposer(P.time()); setTimeout(() => $('#msg').focus(), 50); };
+$('#restamp').onclick = () => openComposer(P.time());
+$('#cancel').onclick = () => $('#composer').classList.remove('open');
+
+function addFile(blob, name, previewUrl) {
+  files.push({ blob, name, type: blob.type });
+  const d = document.createElement('div'); d.className = 'thumb';
+  d.innerHTML = previewUrl ? `<img src="${previewUrl}">` : esc(name);
+  const x = document.createElement('button'); x.textContent = '×';
+  const f = files[files.length - 1];
+  x.onclick = () => { files = files.filter(z => z !== f); d.remove(); };
+  d.appendChild(x); $('#thumbs').appendChild(d);
+}
+function toJpeg(file) {
+  return new Promise(resolve => {
+    if (!file.type.startsWith('image/') || file.type === 'image/gif') return resolve(null);
+    const url = URL.createObjectURL(file), img = new Image();
+    img.onload = () => {
+      const max = 3000, s = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight));
+      const c = document.createElement('canvas'); c.width = Math.round(img.naturalWidth * s); c.height = Math.round(img.naturalHeight * s);
+      const g = c.getContext('2d'); g.fillStyle = '#ffffff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(img, 0, 0, c.width, c.height);
+      c.toBlob(b => { URL.revokeObjectURL(url); resolve(b); }, 'image/jpeg', 0.9);
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); resolve(null); };   // e.g. HEIC outside Safari: keep the original
+    img.src = url;
+  });
+}
+async function takeFiles(list) {
+  for (const f of list) {
+    const j = await toJpeg(f);
+    if (j) addFile(j, f.name.replace(/\.[^.]+$/, '') + '.jpg', URL.createObjectURL(j));
+    else addFile(f, f.name, null);
+  }
+}
+$('#file').addEventListener('change', e => { takeFiles([...e.target.files]); e.target.value = ''; });
+const drop = $('#drop');
+['dragover', 'dragenter'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add('hot'); }));
+['dragleave', 'drop'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove('hot'); }));
+drop.addEventListener('drop', e => takeFiles([...e.dataTransfer.files]));
+document.addEventListener('paste', e => {
+  const fs = [...(e.clipboardData || {}).items || []].filter(i => i.kind === 'file').map(i => i.getAsFile()).filter(Boolean);
+  if (fs.length) { if (!$('#composer').classList.contains('open')) { P.pause(); openComposer(P.time()); } takeFiles(fs); }
+});
+$('#grab').onclick = () => {
+  if (!P.isMp4) return;
+  try {
+    const v = P.el, c = document.createElement('canvas'); c.width = v.videoWidth; c.height = v.videoHeight;
+    c.getContext('2d').drawImage(v, 0, 0);
+    c.toBlob(b => addFile(b, 'frame-' + mmss(noteT).replace(':', 'm') + 's.jpg', URL.createObjectURL(b)), 'image/jpeg', 0.92);
+  } catch (err) {
+    $('#grab').style.display = 'none';
+    $('#status').textContent = 'This video host does not allow frame grabs. Take a screenshot and paste it here instead.';
+  }
+};
+const b64 = blob => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(',')[1]); r.onerror = rej; r.readAsDataURL(blob); });
+
+$('#send').onclick = async () => {
+  const note = $('#msg').value.trim(), name = $('#who').value.trim();
+  if (!note && !files.length) { $('#status').textContent = 'Add a note or a file first.'; return; }
+  if (!name) { $('#status').textContent = 'Please add your name so we know who sent it.'; $('#who').focus(); return; }
+  const total = files.reduce((s, f) => s + f.blob.size, 0);
+  if (total > 30 * 1024 * 1024) { $('#status').className = 'status err'; $('#status').textContent = 'That is more than 30 MB in one go. Send fewer files at a time, or trim the video.'; return; }
+  store.set('fs-review-name', name);
+  $('#send').disabled = true; $('#status').className = 'status'; $('#status').textContent = 'Sending…';
+  const k = chunkAt(noteT), p = phAt(noteT), cl = clipAt(noteT);
+  const payload = {
+    name, note, seconds: Math.round(noteT * 10) / 10, stamp: mmss(noteT),
+    said: k >= 0 ? DATA.chunks[k].x : '',
+    placeholder: p && p.g !== 'TITLE' && p.g !== 'SPONSOR' ? `${p.g} ${p.n} of ${p.of}` : '',
+    clip: cl ? `Reel ${cl.n} · ${cl.title}` : '',
+    files: await Promise.all(files.map(async f => ({ name: f.name, type: f.type, data: await b64(f.blob) })))
+  };
+  try {
+    await api('save', payload);
+    $('#send').disabled = false; $('#status').className = 'status ok';
+    $('#status').textContent = `Saved to the review folder at ${payload.stamp}. Thank you.`;
+    $('#msg').value = ''; files = []; $('#thumbs').innerHTML = '';
+    loadNotes();
+  } catch (err) {
+    $('#send').disabled = false; $('#status').className = 'status err';
+    $('#status').textContent = 'Could not save: ' + (err && err.message ? err.message : err);
+  }
+};
+
+/* ---------- notes left ---------- */
+function loadNotes() {
+  if (!API) { $('#nt').innerHTML = '<p style="color:var(--gray);font-style:italic">Notes are not connected yet.</p>'; return; }
+  api('list').then(j => {
+    const rows = j.rows || [];
+    rows.sort((a, b) => a.seconds - b.seconds);
+    $('#nCount').textContent = rows.length ? `(${rows.length})` : '';
+    $('#nt').innerHTML = rows.length ? '' : '<p style="color:var(--gray);font-style:italic">No notes yet.</p>';
+    rows.forEach(r => {
+      const d = document.createElement('div'); d.className = 'note';
+      d.innerHTML = `<div class="meta"><button class="linkish">${esc(r.stamp)}</button> · ${esc(r.name)}${r.placeholder ? ' · ' + esc(r.placeholder) : ''}</div>` +
+        (r.note ? `<div>${esc(r.note)}</div>` : '') + r.links.map((u, i) => `<a href="${esc(u)}" target="_blank" rel="noopener">File ${i + 1}</a>`).join('');
+      d.querySelector('button').onclick = () => { P.seek(Number(r.seconds)); };
+      $('#nt').appendChild(d);
+    });
+  }).catch(() => { $('#nt').innerHTML = '<p style="color:var(--gray);font-style:italic">Could not load notes right now.</p>'; });
+}
+loadNotes();
+if (!API) { $('#send').disabled = true; $('#status').textContent = 'Watching works. Sending notes switches on once the page is connected to the Drive folder.'; }
+</script>
+</body>
+</html>
