@@ -131,7 +131,6 @@
     <div class="formats" id="formats">
       <b>Shape</b>
       <button class="pill on" data-f="portrait">Portrait 4:5</button>
-      <button class="pill" data-f="square">Square</button>
       <button class="pill" data-f="story">Story 9:16</button>
       <button class="pill" data-f="landscape">Landscape</button>
     </div>
@@ -209,6 +208,18 @@
     </div>
 
     <div class="strip" id="strip"></div>
+    <div id="phoneWrap" hidden style="position:fixed;right:16px;bottom:44px;z-index:50;background:#f4efe4;border:1px solid var(--line);border-radius:14px;padding:10px 12px;box-shadow:0 6px 24px rgba(0,0,0,.2)">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px"><span class="lab">Instagram preview: drag to swipe</span>
+        <button class="small" id="phHide" style="min-height:26px;padding:0 8px">Hide</button></div>
+      <div style="width:320px;background:#fff;border:1px solid #ccc;border-radius:18px;padding:10px 0 12px;box-shadow:0 4px 18px rgba(0,0,0,.15);font:13px system-ui,sans-serif;color:#111">
+        <div style="display:flex;align-items:center;gap:8px;padding:0 12px 8px"><span style="width:28px;height:28px;border-radius:50%;background:#264232"></span><b>fairfaxandsammons</b></div>
+        <div id="phView" style="width:320px;height:400px;overflow:hidden;position:relative;cursor:grab;touch-action:none;background:#eee">
+          <div id="phTrack" style="display:flex;height:100%;will-change:transform"></div>
+          <span id="phCount" style="position:absolute;top:8px;right:8px;background:rgba(0,0,0,.6);color:#fff;border-radius:10px;padding:2px 8px;font-size:12px"></span>
+        </div>
+        <div id="phDots" style="display:flex;justify-content:center;gap:4px;padding-top:8px"></div>
+      </div>
+    </div>
     <div id="igPrev" hidden style="padding:14px 18px;border-top:1px solid var(--line)">
       <div class="lab" style="margin-bottom:6px">Instagram check: profile grid (drag to move)</div>
       <div id="igGrid" style="display:grid;grid-template-columns:repeat(3,1fr);gap:2px;max-width:420px;cursor:grab;touch-action:none"></div>
@@ -575,7 +586,34 @@
     [0, 1, 2].forEach(i => { const t = part('swipe', i), d = document.createElement('div'); d.style.flex = '1';
       if (t) d.appendChild(tileCanvas(t, 216, 270, false)); sEl.appendChild(d); });
   }
-  function renderAll(){ renderStage(); renderStrip(); renderControls(); renderGrid(); }
+  let phI = 0, phDrag = null;
+  function phSlides(){
+    const gid = panoGroup();
+    if (gid) return [0, 1, 2].map(i => slides.find(t => t.grp && t.grp.id === gid && t.grp.kind === 'swipe' && t.grp.i === i)).filter(Boolean);
+    return slides;
+  }
+  function phMove(dx){
+    const n = $('#phTrack').children.length;
+    $('#phTrack').style.transition = dx === null ? 'transform .25s ease' : 'none';
+    $('#phTrack').style.transform = 'translateX(' + (-phI * 320 + (dx || 0)) + 'px)';
+    $('#phCount').textContent = (phI + 1) + '/' + n;
+    [...$('#phDots').children].forEach((d, i) => d.style.background = i === phI ? '#0095f6' : '#ccc');
+  }
+  function renderPhone(){
+    const list = phSlides(), wrap = $('#phoneWrap');
+    wrap.hidden = !list.length; if (!list.length) return;
+    const F = FORMATS[fmtKey], H = Math.round(320 * F.h / F.w);
+    $('#phView').style.height = H + 'px';
+    const tr = $('#phTrack'), dots = $('#phDots'); tr.innerHTML = ''; dots.innerHTML = '';
+    list.forEach(t => {
+      const c = document.createElement('canvas'); c.width = 640; c.height = H * 2;
+      c.style.cssText = 'width:320px;height:' + H + 'px;flex:none;display:block';
+      paint(c.getContext('2d'), t, 640, H * 2, true); tr.appendChild(c);
+      const d = document.createElement('span'); d.style.cssText = 'width:6px;height:6px;border-radius:50%;background:#ccc'; dots.appendChild(d);
+    });
+    phI = Math.min(phI, list.length - 1); phMove(0);
+  }
+  function renderAll(){ renderStage(); renderStrip(); renderControls(); renderGrid(); renderPhone(); }
 
   /* ---------- library ---------- */
   let thumbQ = Promise.resolve(), io = null;
@@ -767,7 +805,7 @@
     const k = pv.clientWidth / v.w;
     o.cx -= (e.clientX - drag.x) / k; o.cy -= (e.clientY - drag.y) / k;
     drag.x = e.clientX; drag.y = e.clientY;
-    clampO(o); renderStage(); renderGrid();
+    clampO(o); renderStage(); renderGrid(); renderPhone();
   });
   let gDrag = null;
   $('#igGrid').addEventListener('pointerdown', e => { const gid = panoGroup(); if (!gid) return;
@@ -775,9 +813,17 @@
   $('#igGrid').addEventListener('pointermove', e => { if (!gDrag) return;
     const o = groups[gDrag.gid], k = $('#igGrid').clientWidth / (o.w * 3 * PANO_STEP / 3);
     o.cx -= (e.clientX - gDrag.x) / k; o.cy -= (e.clientY - gDrag.y) / k;
-    gDrag.x = e.clientX; gDrag.y = e.clientY; clampO(o); renderGrid(); renderStage(); });
+    gDrag.x = e.clientX; gDrag.y = e.clientY; clampO(o); renderGrid(); renderStage(); renderPhone(); });
   const gEnd = () => { if (gDrag){ gDrag = null; renderStrip(); } };
   $('#igGrid').addEventListener('pointerup', gEnd); $('#igGrid').addEventListener('pointercancel', gEnd);
+  $('#phHide').addEventListener('click', () => { const v = $('#phView').parentElement; const h = v.style.display === 'none';
+    v.style.display = h ? '' : 'none'; $('#phHide').textContent = h ? 'Hide' : 'Show'; });
+  $('#phView').addEventListener('pointerdown', e => { $('#phView').setPointerCapture(e.pointerId); phDrag = { x:e.clientX, dx:0 }; });
+  $('#phView').addEventListener('pointermove', e => { if (!phDrag) return; phDrag.dx = e.clientX - phDrag.x; phMove(phDrag.dx); });
+  const phEnd = () => { if (!phDrag) return; const n = $('#phTrack').children.length;
+    if (phDrag.dx < -50) phI = Math.min(n - 1, phI + 1); else if (phDrag.dx > 50) phI = Math.max(0, phI - 1);
+    phDrag = null; phMove(null); };
+  $('#phView').addEventListener('pointerup', phEnd); $('#phView').addEventListener('pointercancel', phEnd);
   const endDrag = () => { if (drag){ drag = null; pv.classList.remove('grab'); renderStrip(); } };
   pv.addEventListener('pointerup', endDrag); pv.addEventListener('pointercancel', endDrag);
   pv.addEventListener('wheel', e => {
