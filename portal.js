@@ -28,6 +28,7 @@
     var here = location.href.split('#')[0].split('?')[0].replace(/index\.html$/, '');
     [['Menu'],
      ['Home', '', 'Start here'],
+     ['Map', 'map/', 'The whole building on one plan'],
      ['Take me through it', '?tour', 'A short guided walk through this site'],
      ['Presentation', 'deck/', 'ARCOM, 20 November 2026'],
      ['Full project presentation', 'deck/?d=2026-11-16', '16 November 2026, 75 slides'],
@@ -206,6 +207,7 @@
     ['Renderings', 'Every view, placed on the plan', 'navigation/#floorplan-renderings', 'plan views renderings navigation floorplan pictures', 'tool'],
     ['360 on the Plan', 'Ten spots on the floor plan', 'plan360/', 'plan spots dots', 'tool'],
     ['360 on the Elevation', 'Six spots along Worth Avenue', 'elevation360/', 'elevation street facade', 'tool'],
+    ['Map', 'The whole building on one plan', 'map/', 'map plan floor floors everything find where', 'tool'],
     ['Floorplan & Views', 'Every rendering on the plan', 'floorplan/', 'plan renderings views pin present walkthrough pdf', 'tool'],
     ['Presentation', 'ARCOM, 20 November 2026', 'deck/', 'presentation slides deck pdf pitch hearing arcom', 'tool'],
     ['Full project presentation', '16 November 2026, 75 slides', 'deck/?d=2026-11-16', 'presentation slides deck pdf pitch hearing full earlier', 'tool'],

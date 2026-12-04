@@ -384,7 +384,6 @@
   body.home main .by-lab{ margin:0 0 12px; text-align:center; font:600 10px/1 Inter,sans-serif; letter-spacing:.3em; text-transform:uppercase; color:#8A6D3B; }
   body.home main .by-grid{ display:grid; grid-template-columns:repeat(6,1fr); gap:10px; }
   body.home main .by{ grid-column:span 2; }
-  body.home main .by:nth-child(n+4){ grid-column:span 3; aspect-ratio:8/3; }   /* the same height as the top row */
   body.home main .by{ position:relative; display:flex; flex-direction:column; justify-content:flex-end; gap:3px; aspect-ratio:16/9; min-height:118px;
     overflow:hidden; padding:16px 18px; background:#161310; color:#fff; text-decoration:none; }
   body.home main .by img{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; transition:transform .6s ease; }
@@ -398,8 +397,7 @@
   body.home main .byg + .homesearch{ margin-top:16px; }
   @media (max-width:700px){
     body.home main .by-grid{ grid-template-columns:1fr 1fr; gap:8px; }
-    body.home main .by, body.home main .by:nth-child(n+4){ grid-column:auto; aspect-ratio:4/3; min-height:0; padding:12px; }
-    body.home main .by:last-child{ grid-column:1 / -1; aspect-ratio:8/3; }
+    body.home main .by{ grid-column:auto; aspect-ratio:4/3; min-height:0; padding:12px; }
     body.home main .by-t{ font-size:1.3rem; }
     body.home main .by-s{ display:none; }
   }
@@ -419,6 +417,7 @@
   <nav class="byg" aria-labelledby="byLab">
     <p class="by-lab" id="byLab">Find it by</p>
     <div class="by-grid">
+      <a class="by" href="map/"><img src="assets/plan-sheet.webp" alt=""><span class="by-t">Map</span><span class="by-s">The whole building on one plan; tap anything</span></a>
       <a class="by" href="plan360/"><img src="assets/previews/designed-464.jpg" alt=""><span class="by-t">360 Map</span><span class="by-s">Point at a spot on the plan and look inside</span></a>
       <a class="by" href="floorplan/"><img src="assets/views/v8.jpg" alt=""><span class="by-t">Renderings</span><span class="by-s">Every view, and make a PDF</span></a>
       <a class="by" href="navigation/"><img src="assets/previews/plan.jpg" alt=""><span class="by-t">Floor Plan</span><span class="by-s">Every view and 360 spot, on the plan</span></a>
@@ -522,7 +521,7 @@
       <div><h3>The presentation</h3><p>Tap ARCOM Presentations to flip through the current presentation without leaving this page. The full viewer adds a grid of every slide and the PDF.</p></div>
       <div><h3>Walking the building</h3><p>In Explore in 360, tap the picture first (until then the page simply scrolls past it), then drag to look around and tap the arrows on the floor to walk. The plan beside it shows where you stand and which way you face; tap a number or anywhere on a floor to go there.</p></div>
       <div><h3>Draft presentations</h3><p>Working versions of the deck, newest first. Use the arrows on a card to flip through it in place, or tap a slide to see it large.</p></div>
-      <div><h3>Find it by</h3><p>The big buttons at the top are the quickest way in. 360 Map: point at a spot on the plan and look inside. Renderings: every view; its Make a PDF button lets you choose views, add a cover, put the pages in order, preview, and download. Floor Plan: every view and 360 spot on the plan. ARCOM Presentations: the presentation. Elevations: the Worth Avenue front in 360.</p></div>
+      <div><h3>Find it by</h3><p>The big buttons at the top are the quickest way in. Map: the whole building on one plan you can zoom, with every rendering and 360 spot on it and a search. 360 Map: point at a spot on the plan and look inside. Renderings: every view; its Make a PDF button lets you choose views, add a cover, put the pages in order, preview, and download. Floor Plan: every view and 360 spot on the plan. ARCOM Presentations: the presentation. Elevations: the Worth Avenue front in 360.</p></div>
     </div>
     <p class="howto-go"><button type="button" class="tour-btn" data-tour>Take me through it &rarr;</button></p>
   </section>
@@ -628,7 +627,7 @@
       x:'These big buttons take you back to where you just were, and forward again. The site remembers your last ten stops. The house brings you home; the three lines open the menu with every page in it.',
       q:'Back takes you to where you just were. Home and the menu sit beside it.' },
     { sel:'.byg', t:'Find it by',
-      x:'Five ways in. 360 Map: point at a spot on the plan and look inside. Renderings: every view, and make a PDF. Floor Plan: every view and 360 spot on the plan. ARCOM Presentations: flip through the slides right here. Elevations: walk the Worth Avenue front in 360.',
+      x:'Six ways in. Map: the whole building on one plan, with everything on it. 360 Map: point at a spot on the plan and look inside. Renderings: every view, and make a PDF. Floor Plan: every view and 360 spot on the plan. ARCOM Presentations: flip through the slides right here. Elevations: walk the Worth Avenue front in 360.',
       q:'Pick how you want to find it.' },
     { sel:'#homesearch', t:'Search anything',
       x:'Type a room, a word from a slide, or a view number such as "view 8". Tap the empty bar to see suggestions.',
