@@ -162,6 +162,7 @@
         <button class="small" data-split="3">3 slides</button>
         <button class="small" data-split="4">4 slides</button>
         <button class="small" data-split="5">5 slides</button>
+        <button class="small" id="bPano" title="Three posts that join up as one picture across your profile grid">3 Pano (grid)</button>
         <button class="small" id="unlink" hidden>Unlink pieces</button>
         <span class="grow"></span>
         <button class="small" id="bLeft">&larr; Earlier</button>
@@ -183,6 +184,10 @@
   const FORMATS = { portrait:{w:1080,h:1350}, square:{w:1080,h:1080}, story:{w:1080,h:1920}, landscape:{w:1080,h:566} };
   const MAXPX = 6000, SMALL = 1400, PDFPX = 4000, MAXSLIDES = 20;
 
+  /* Profile grid shows the centre 3:4 of each 4:5 post (1012.5 of 1080 px wide).
+     Pano tiles overlap so the three visible centres join seamlessly in the grid. */
+  const PANO_STEP = 1012.5 / 1080, PANO_SPAN = 2 * PANO_STEP + 1;
+  const PANO_NAMES = ['pano-3-post-LAST-left.jpg', 'pano-2-post-SECOND-middle.jpg', 'pano-1-post-FIRST-right.jpg'];
   let fmtKey = 'portrait';
   let sources = [], assets = new Map(), slides = [], groups = {}, sel = -1, uid = 1;
   let drag = null, dragFrom = -1;
@@ -331,11 +336,15 @@
   function view(s){
     const o = ctl(s);
     if (!s.grp) return { cx:o.cx, cy:o.cy, w:o.w };
+    if (o.pano){
+      const sw = o.w / o.span;
+      return { cx: o.cx + (s.grp.i - 1) * PANO_STEP * sw, cy:o.cy, w:sw };
+    }
     const sw = o.w / o.n;
     return { cx: o.cx - o.w / 2 + (s.grp.i + 0.5) * sw, cy:o.cy, w:sw };
   }
   function bounds(o){
-    const a = assets.get(o.src), r = o.n * A();
+    const a = assets.get(o.src), r = (o.span || o.n) * A();
     return { fill: Math.min(a.w, a.h * r), fit: Math.max(a.w, a.h * r) };
   }
   function axis(c, vw, dim){
@@ -343,7 +352,7 @@
     return vw <= dim ? Math.min(dim - half, Math.max(half, c)) : Math.min(half, Math.max(dim - half, c));
   }
   function clampO(o){
-    const a = assets.get(o.src), ph = o.w / (o.n * A());
+    const a = assets.get(o.src), ph = o.w / ((o.span || o.n) * A());
     o.cx = axis(o.cx, o.w, a.w); o.cy = axis(o.cy, ph, a.h);
   }
   function applyMode(o){
@@ -447,6 +456,7 @@
     $('#zoom').value = Math.round(tOf(o) * 1000);
     document.querySelectorAll('#bgs .sw').forEach(b => b.classList.toggle('on', b.dataset.bg === s.bg));
     document.querySelectorAll('[data-split]').forEach(b => { b.disabled = !!s.grp; });
+    $('#bPano').disabled = !!s.grp;
     $('#unlink').hidden = !s.grp;
     $('#bLeft').disabled = sel === 0; $('#bRight').disabled = sel === slides.length - 1;
   }
@@ -517,6 +527,23 @@
     say('Split into ' + n + '. The pieces move together; drag to choose what shows. A wide photo splits best.');
     renderAll();
   }
+  function pano(){
+    const s = slides[sel]; if (!s || s.grp) return;
+    if (fmtKey !== 'portrait') $('[data-f="portrait"]').click();
+    const id = 'g' + (uid++);
+    const g = { src:s.src, n:3, span:PANO_SPAN, pano:true, cx:s.cx, cy:s.cy, w:1, mode:'fill' };
+    setMode(g, 'fill');
+    groups[id] = g;
+    const parts = [];
+    for (let i = 0; i < 3; i++) parts.push({ id:uid++, src:s.src, bg:s.bg, grp:{ id, i }, n:1, cx:0, cy:0, w:1, mode:'fill' });
+    slides.splice(sel, 1, ...parts);
+    say('3 Pano: three 4:5 posts that line up in the 3:4 profile grid. Post the RIGHT one first, then middle, then left.');
+    renderAll();
+  }
+  function fileName(s, i){
+    const o = s.grp && groups[s.grp.id];
+    return o && o.pano ? PANO_NAMES[s.grp.i] : 'post-slide-' + pad(i + 1) + '.jpg';
+  }
   function unlink(){
     const s = slides[sel]; if (!s || !s.grp) return;
     const id = s.grp.id;
@@ -557,7 +584,7 @@
   const pad = n => String(n).padStart(2, '0');
   async function saveOne(){
     if (!slides[sel]) return;
-    saveBlob(await slideBlob(slides[sel]), 'post-slide-' + pad(sel + 1) + '.jpg');
+    saveBlob(await slideBlob(slides[sel]), fileName(slides[sel], sel));
     say('Saved slide ' + (sel + 1) + ' to your Downloads folder.');
   }
   async function saveAll(){
@@ -566,7 +593,7 @@
     const files = [];
     for (let i = 0; i < slides.length; i++){
       const b = await slideBlob(slides[i]);
-      files.push({ name:'post-slide-' + pad(i + 1) + '.jpg', data:new Uint8Array(await b.arrayBuffer()) });
+      files.push({ name:fileName(slides[i], i), data:new Uint8Array(await b.arrayBuffer()) });
     }
     saveBlob(makeZip(files), 'post-slides.zip');
     say('Saved post-slides.zip with ' + slides.length + ' slides to your Downloads folder.');
@@ -584,6 +611,7 @@
   $('#bgs').addEventListener('click', e => { const b = e.target.closest('.sw'); if (b) setBg(b.dataset.bg); });
   document.querySelectorAll('[data-split]').forEach(b => b.addEventListener('click', () => split(+b.dataset.split)));
   $('#unlink').addEventListener('click', unlink);
+  $('#bPano').addEventListener('click', pano);
   $('#bLeft').addEventListener('click', () => move(-1));
   $('#bRight').addEventListener('click', () => move(1));
   $('#bDup').addEventListener('click', dup);
