@@ -200,6 +200,11 @@
         <div id="pPostDate" style="padding:6px 14px 0;color:#888;font-size:11px;text-transform:uppercase"></div>
       </div>
       <div class="pSide">
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px">
+          <button class="primary" id="pAddGrid">Add this post to grid</button>
+          <button id="pNextPost">Start next post</button>
+        </div>
+        <div id="pViewing" class="hint" style="margin-bottom:12px">Editing the post you are making now.</div>
         <b style="font:normal 19px Georgia,serif">Save this plan to Drive</b>
         <label for="pDate">Post date</label><input type="date" id="pDate">
         <label for="pAcctIn">Account name</label><input id="pAcctIn" value="fairfaxandsammons">
@@ -905,19 +910,41 @@
   }
   function tileSource(it){
     if (it.kind === 'new') return slides[0] ? slideCanvas(slides[0], 0.5) : null;
+    if (it.kind === 'post') return it.frames[0];
     return it.img.complete && it.img.naturalWidth ? it.img : null;
   }
   const gridAll = () => plan.items.concat(BASE);
+  /* which post the Post tab and Save use: null = the one being made now, or a planned post */
+  plan.view = null;
+  const postFrames = scale => plan.view ? plan.view.frames : slides.map(s => slideCanvas(s, scale));
+  const postFmt = () => plan.view ? plan.view.fmt : fmtKey;
+  function viewPost(it){
+    plan.view = it && it.kind === 'post' ? it : null; plan.postI = 0;
+    const v = plan.view;
+    $('#pCap').value = v ? v.caption : (plan.draft.caption || '');
+    $('#pDate').value = v ? v.date : (plan.draft.date || $('#pDate').value);
+    $('#pNotes').value = v ? v.notes : (plan.draft.notes || '');
+    $('#pViewing').textContent = v ? 'Editing a planned post. Changes save to it.' : 'Editing the post you are making now.';
+    $('#pAddGrid').textContent = v ? 'Back to the post I am making' : 'Add this post to grid';
+    renderPlanPics(); renderPlanner();
+  }
+  plan.draft = {};
   function renderPlanGrid(){
     const box = $('#pGrid'); box.innerHTML = '';
     plan.items.forEach((it, i) => {
-      const d = document.createElement('div'); d.className = 'gt' + (it.kind === 'new' ? ' new' : ''); d.draggable = true;
+      const on = (it.kind === 'new' && !plan.view) || it === plan.view;
+      const d = document.createElement('div'); d.className = 'gt' + (on ? ' new' : ''); d.draggable = true;
       const src = tileSource(it), c = document.createElement('canvas'); c.width = 240; c.height = 320;
       if (src) drawCover(c.getContext('2d'), src, 0, 0, 240, 320);
       d.appendChild(c);
-      if (it.kind === 'new'){ const t = document.createElement('span'); t.className = 'tag'; t.textContent = 'NEW'; d.appendChild(t); }
-      else { const x = document.createElement('button'); x.className = 'x'; x.textContent = '×'; x.title = 'Remove';
-        x.onclick = () => { plan.items.splice(i, 1); renderPlanGrid(); }; d.appendChild(x); }
+      if (it.kind !== 'past'){ d.style.cursor = 'pointer'; d.title = 'Click to preview and edit'; d.addEventListener('click', () => viewPost(it)); }
+      if (it.kind === 'new'){ const t = document.createElement('span'); t.className = 'tag'; t.textContent = 'MAKING'; d.appendChild(t); }
+      else {
+        if (it.kind === 'post' && it.date){ const t = document.createElement('span'); t.className = 'tag'; t.style.background = '#264232';
+          t.textContent = new Date(it.date + 'T12:00').toLocaleDateString(undefined, { month:'short', day:'numeric' }); d.appendChild(t); }
+        const x = document.createElement('button'); x.className = 'x'; x.textContent = '×'; x.title = 'Remove';
+        x.onclick = e => { e.stopPropagation(); if (it.kind === 'post' && !confirm('Remove this planned post?')) return;
+          plan.items.splice(i, 1); if (it === plan.view) viewPost(null); else renderPlanGrid(); }; d.appendChild(x); }
       d.addEventListener('dragstart', () => { plan.dragI = i; });
       d.addEventListener('dragover', e => { e.preventDefault(); d.classList.add('over'); });
       d.addEventListener('dragleave', () => d.classList.remove('over'));
@@ -935,14 +962,14 @@
     $('#pPostsN').textContent = (BASE_POSTS + plan.items.length).toLocaleString('en-US');
   }
   function renderPlanPost(){
-    const cv = $('#pPostCv'), n = slides.length;
+    const cv = $('#pPostCv'), fr = plan.view ? plan.view.frames : slides, n = fr.length;
     plan.postI = Math.max(0, Math.min(plan.postI, n - 1));
-    const F = FORMATS[fmtKey]; cv.width = 750; cv.height = Math.round(750 * F.h / F.w);
+    const F = FORMATS[postFmt()]; cv.width = 750; cv.height = Math.round(750 * F.h / F.w);
     const g = cv.getContext('2d'); g.fillStyle = '#eee'; g.fillRect(0, 0, cv.width, cv.height);
-    if (n) g.drawImage(slideCanvas(slides[plan.postI], 0.7), 0, 0, cv.width, cv.height);
+    if (n) g.drawImage(plan.view ? fr[plan.postI] : slideCanvas(fr[plan.postI], 0.7), 0, 0, cv.width, cv.height);
     $('#pPostCount').textContent = n ? (plan.postI + 1) + '/' + n : '';
     $('#pPostCount').hidden = $('#pPrev').hidden = $('#pNext').hidden = n < 2;
-    $('#pDots').innerHTML = n < 2 ? '' : slides.map((_, i) => '<i style="width:6px;height:6px;border-radius:50%;background:' + (i === plan.postI ? '#0095f6' : '#ccc') + '"></i>').join('');
+    $('#pDots').innerHTML = n < 2 ? '' : fr.map((_, i) => '<i style="width:6px;height:6px;border-radius:50%;background:' + (i === plan.postI ? '#0095f6' : '#ccc') + '"></i>').join('');
     const span = document.createElement('b'); span.textContent = $('#pAcctIn').value + ' ';
     $('#pPostCap').replaceChildren(span, document.createTextNode($('#pCap').value));
     const dv = $('#pDate').value;
@@ -950,12 +977,16 @@
   }
   function renderPlanPics(){
     const box = $('#pPics'); box.innerHTML = '';
-    slides.forEach((s, i) => {
+    const fr = plan.view ? plan.view.frames : slides;
+    fr.forEach((s, i) => {
       const l = document.createElement('label'), cb = document.createElement('input');
       cb.type = 'checkbox'; cb.checked = true; cb.dataset.i = i; cb.title = 'Slide ' + (i + 1);
-      l.append(cb, slideCanvas(s, 0.12)); box.appendChild(l);
+      let th = s;
+      if (plan.view){ th = document.createElement('canvas'); th.width = 130; th.height = Math.round(130 * s.height / s.width); th.getContext('2d').drawImage(s, 0, 0, th.width, th.height); }
+      else th = slideCanvas(s, 0.12);
+      l.append(cb, th); box.appendChild(l);
     });
-    if (!slides.length) box.innerHTML = '<span class="hint">Add photos in Post Studio first.</span>';
+    if (!fr.length) box.innerHTML = '<span class="hint">Add photos in Post Studio first.</span>';
   }
   function renderPlanner(){
     document.querySelectorAll('.pAcct').forEach(e => e.textContent = $('#pAcctIn').value || 'fairfaxandsammons');
@@ -975,7 +1006,28 @@
   $('#pTabPost').addEventListener('click', () => planTab(false));
   $('#pPrev').addEventListener('click', () => { plan.postI--; renderPlanPost(); });
   $('#pNext').addEventListener('click', () => { plan.postI++; renderPlanPost(); });
-  ['#pCap', '#pAcctIn', '#pDate'].forEach(s => $(s).addEventListener('input', renderPlanner));
+  ['#pCap', '#pAcctIn', '#pDate', '#pNotes'].forEach(s => $(s).addEventListener('input', () => {
+    const tgt = plan.view || plan.draft;
+    tgt.caption = $('#pCap').value; tgt.date = $('#pDate').value; tgt.notes = $('#pNotes').value;
+    renderPlanner();
+  }));
+  $('#pAddGrid').addEventListener('click', () => {
+    if (plan.view){ viewPost(null); return; }
+    if (!slides.length){ $('#pMsg').textContent = 'Add photos in Post Studio first, then add the post to the grid.'; return; }
+    const it = { kind:'post', frames:slides.map(s => slideCanvas(s, 1)), fmt:fmtKey,
+      caption:$('#pCap').value, date:$('#pDate').value, notes:$('#pNotes').value };
+    const at = plan.items.findIndex(x => x.kind === 'new');
+    plan.items.splice(at + 1, 0, it);
+    $('#pMsg').textContent = 'Added to the grid. Click "Start next post" to make another.';
+    renderPlanGrid();
+  });
+  $('#pNextPost').addEventListener('click', () => {
+    if (slides.length && !confirm('Clear the slides to start the next post? Posts already added to the grid stay.')) return;
+    slides.length = 0; sel = -1; for (const k in groups) delete groups[k];
+    plan.draft = {}; $('#pCap').value = ''; $('#pNotes').value = '';
+    $('#planner').hidden = true; renderAll();
+    say('Ready for the next post. Add photos, then open Planner and click "Add this post to grid".');
+  });
   $('#pAddPast').addEventListener('click', () => $('#pPastFile').click());
   $('#pPastFile').addEventListener('change', e => {
     [...e.target.files].forEach(f => {
@@ -1013,7 +1065,8 @@
     return out;
   }
   function postImage(){
-    const W = 1080, F = FORMATS[fmtKey], ih = Math.round(W * F.h / F.w), head = 130;
+    const W = 1080, F = FORMATS[postFmt()], ih = Math.round(W * F.h / F.w), head = 130;
+    const fr = plan.view ? plan.view.frames : slides;
     const m = document.createElement('canvas').getContext('2d'); m.font = '34px system-ui,sans-serif';
     const acct = $('#pAcctIn').value || 'fairfaxandsammons';
     const lines = wrap(m, acct + '  ' + $('#pCap').value, W - 80);
@@ -1021,8 +1074,8 @@
     const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, W, c.height);
     if (AVATAR.naturalWidth){ g.save(); g.beginPath(); g.arc(70, 65, 42, 0, Math.PI * 2); g.clip(); g.drawImage(AVATAR, 28, 23, 84, 84); g.restore(); }
     g.fillStyle = '#111'; g.font = '600 36px system-ui,sans-serif'; g.fillText(acct, 130, 78);
-    if (slides[0]) g.drawImage(slideCanvas(slides[0], 1), 0, head, W, ih);
-    const n = slides.length, dy = head + ih + 50;
+    if (fr[0]) g.drawImage(plan.view ? fr[0] : slideCanvas(fr[0], 1), 0, head, W, ih);
+    const n = fr.length, dy = head + ih + 50;
     for (let i = 0; i < n && n > 1; i++){ g.fillStyle = i ? '#ccc' : '#0095f6'; g.beginPath(); g.arc(W / 2 + (i - (n - 1) / 2) * 22, dy, 7, 0, Math.PI * 2); g.fill(); }
     g.fillStyle = '#111'; g.font = '600 34px system-ui,sans-serif'; g.fillText('Liked by friends and others', 40, dy + 70);
     lines.forEach((ln, i) => {
@@ -1039,9 +1092,10 @@
     const chosen = [...document.querySelectorAll('#pPics input:checked')].map(cb => +cb.dataset.i);
     const btn = $('#pSave'); btn.disabled = true; btn.textContent = 'Saving…'; $('#pMsg').textContent = 'Uploading, this can take a minute.';
     try {
-      const pics = chosen.map(i => ({ name:'slide-' + pad(i + 1) + '.jpg', data:slideCanvas(slides[i], 1).toDataURL('image/jpeg', 0.9) }));
+      const fr = plan.view ? plan.view.frames : slides;
+      const pics = chosen.map(i => ({ name:'slide-' + pad(i + 1) + '.jpg', data:(plan.view ? fr[i] : slideCanvas(fr[i], 1)).toDataURL('image/jpeg', 0.9) }));
       const text = 'Post date: ' + $('#pDate').value + '\nAccount: ' + $('#pAcctIn').value +
-        '\nShape: ' + fmtKey + '\nSlides in post: ' + slides.length + '\nPics saved: ' + pics.map(p => p.name).join(', ') +
+        '\nShape: ' + postFmt() + '\nSlides in post: ' + fr.length + '\nPics saved: ' + pics.map(p => p.name).join(', ') +
         '\n\nCAPTION\n' + $('#pCap').value + '\n\nNOTES\n' + $('#pNotes').value + '\n';
       const r = await fetch(SHARE_API, { method:'POST', headers:{ 'Content-Type':'text/plain;charset=utf-8' },
         body: JSON.stringify({ action:'plan', date:$('#pDate').value, grid:gridImage(), post:postImage(), pics, text }) });
