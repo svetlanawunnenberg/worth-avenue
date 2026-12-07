@@ -117,6 +117,7 @@
     <input id="file" type="file" accept="image/*,application/pdf,.pdf" multiple hidden>
     <button id="saveOne" disabled hidden>Save this slide</button>
     <button id="saveAll" disabled title="Download every slide as JPGs in one zip">Download</button>
+    <button id="openProj" title="See your projects, add photos to one">Projects</button>
     <button id="openPlan" class="primary" title="See the grid, plan posts, save to Drive">Planner</button>
     <button id="sendOut" disabled title="Make a phone link people can open, edit the words, and send back">Send this out</button>
   </div>
@@ -1148,7 +1149,7 @@
   async function loadProjectList(keep){
     try {
       const d = await apiGet({ action:'projects' }), sel = $('#prSel');
-      sel.innerHTML = '<option value="">Choose a project…</option><option value="+new">+ New project…</option>';
+      sel.innerHTML = '<option value="">Choose a project…</option><option value="+new">+ New project…</option><option value="*all">All my photos (every project)</option>';
       d.projects.forEach(p => { const o = document.createElement('option'); o.value = p.name; o.textContent = p.name + ' (' + p.count + ')'; sel.appendChild(o); });
       if (keep) sel.value = keep;
       if (!d.projects.length) prSay('No projects yet. Type a name and upload photos.');
@@ -1158,7 +1159,11 @@
     pr.name = name; pr.photos = []; pr.picks = []; renderProject();
     if (!name) return;
     prSay('Opening ' + name + '…');
-    try { const d = await apiGet({ action:'project', name }); pr.photos = d.project.photos; prSay(pr.photos.length + ' photos. Tap to pick. Pick 3 to make a row.'); }
+    try {
+      const names = name === '*all' ? [...$('#prSel').options].map(o => o.value).filter(v => v && v[0] !== '+' && v !== '*all') : [name];
+      for (const n of names){ const d = await apiGet({ action:'project', name:n }); d.project.photos.forEach(ph => { ph.proj = n; ph.key = n + '/' + ph.file; }); pr.photos.push(...d.project.photos); if (name === '*all') renderProject(); }
+      prSay(pr.photos.length + ' photos. Tap to pick. Pick 3 to make a row.');
+    }
     catch(e){ prSay('Could not open the project. ' + e.message); }
     renderProject();
   }
@@ -1168,13 +1173,13 @@
     $('#prPost').textContent = k === 3 ? 'One post with all 3' : 'New post';
     const box = $('#prGrid'); box.innerHTML = '';
     pr.photos.forEach(p => {
-      const d = document.createElement('div'), k = pr.picks.indexOf(p.file);
+      const d = document.createElement('div'), k = pr.picks.indexOf(p.key);
       d.style.cssText = 'position:relative;aspect-ratio:1;cursor:pointer;background:#ddd center/cover;border-radius:4px;border:3px solid ' + (k >= 0 ? 'var(--green)' : 'transparent');
       if (p.thumb) d.style.backgroundImage = 'url(' + p.thumb + ')';
-      d.title = p.file;
+      d.title = (pr.name === '*all' ? p.proj + ': ' : '') + p.file;
       if (k >= 0){ const n = document.createElement('i'); n.textContent = k + 1;
         n.style.cssText = 'position:absolute;left:3px;top:3px;background:var(--green);color:#fff;font:700 12px system-ui;font-style:normal;border-radius:9px;padding:0 6px'; d.appendChild(n); }
-      d.onclick = () => { const j = pr.picks.indexOf(p.file); if (j >= 0) pr.picks.splice(j, 1); else pr.picks.push(p.file); renderProject(); };
+      d.onclick = () => { const j = pr.picks.indexOf(p.key); if (j >= 0) pr.picks.splice(j, 1); else pr.picks.push(p.key); renderProject(); };
       box.appendChild(d);
     });
   }
@@ -1188,12 +1193,12 @@
     if (!n) return false; $('#prNew').value = n; return true;
   }
   $('#prUpload').addEventListener('click', () => {
-    if (!pr.name && !askNewProject()) return;
+    if ((!pr.name || pr.name === '*all') && !askNewProject()) return;
     $('#prFile').click();
   });
   $('#prFile').addEventListener('change', async e => {
     const files = [...e.target.files]; e.target.value = '';
-    const name = $('#prNew').value.trim() || pr.name; if (!files.length || !name) return;
+    const name = $('#prNew').value.trim() || pr.name, view = pr.name === '*all' ? '*all' : name; if (!files.length || !name) return;
     let done = 0;
     for (const f of files){
       prSay('Uploading ' + (done + 1) + ' of ' + files.length + ' to ' + name + '…');
@@ -1204,12 +1209,12 @@
       } catch(err){ prSay('Could not upload ' + f.name + '. ' + err.message); }
     }
     $('#prNew').value = '';
-    await loadProjectList(name); await openProject(name);
+    await loadProjectList(view); await openProject(view);
     prSay('Uploaded ' + done + ' of ' + files.length + ' photos to ' + name + '.');
   });
   async function picksToKeys(){
     const keys = [];
-    for (let i = 0; i < pr.picks.length; i++){ prSay('Loading photo ' + (i + 1) + ' of ' + pr.picks.length + '…'); keys.push(await loadDrivePhoto(pr.name, pr.picks[i])); }
+    for (let i = 0; i < pr.picks.length; i++){ prSay('Loading photo ' + (i + 1) + ' of ' + pr.picks.length + '…'); const k = pr.picks[i], c = k.indexOf('/'); keys.push(await loadDrivePhoto(k.slice(0, c), k.slice(c + 1))); }
     return keys;
   }
   $('#prRow').addEventListener('click', async () => {
@@ -1315,6 +1320,7 @@
   { const q = new URLSearchParams(location.search).get('session');
     if (q){ setTimeout(() => { $('#openPlan').click(); openSession(q); }, 300); } }
   $('#openPlan').addEventListener('click', () => { if (!$('#prSel').options[2]) loadProjectList(); loadSessionList(); });
+  $('#openProj').addEventListener('click', () => { $('#openPlan').click(); setTimeout(() => { const s = $('#prSel'); s.scrollIntoView({block:'center'}); s.focus(); try { s.showPicker(); } catch(e){} }, 400); });
   $('#pMove').addEventListener('click', () => {
     const on = !$('#tapMove').checked; $('#tapMove').checked = on;
     $('#pMove').classList.toggle('on', on); $('#rowLab').hidden = !on; plan.tapFrom = -1; plan.picTap = -1;
