@@ -28,6 +28,11 @@
   .wrap{display:grid;grid-template-columns:minmax(0,1fr) 420px;gap:28px;padding:12px 28px 28px;align-items:start}
   .stage{position:relative;background:#000;aspect-ratio:16/9;width:100%}
   .stage video{position:absolute;inset:0;width:100%;height:100%;background:#000}
+  .over{position:absolute;inset:0 0 54px 0;background:#000;display:none;pointer-events:none}
+  .over.on{display:block}
+  .over img{width:100%;height:100%;object-fit:contain}
+  .over span{position:absolute;left:10px;top:8px;background:rgba(0,0,0,.6);color:#fff;font-size:13px;padding:3px 8px;font-family:"Marcellus SC",serif;letter-spacing:.12em}
+  .imgtoggle{font-size:15px}
   .bar{display:flex;align-items:center;gap:16px;margin:12px 0 0}
   .now{font-weight:500;font-size:28px;min-width:80px}
   .pill{border:1px solid var(--ink);background:transparent;border-radius:999px;padding:7px 18px;font-size:17px;font-style:italic}
@@ -103,7 +108,8 @@
     <div class="bar">
       <span class="now" id="now">0:00</span>
       <button class="pill solid" id="noteBtn">Add a note here</button>
-      <span class="hint" id="hint">Pause anytime to leave a note, photo or screenshot.</span>
+      <span class="hint" id="hint">Pause anytime to leave a note, photo or screenshot. Photos show over their placeholder.</span>
+      <label class="hint imgtoggle"><input type="checkbox" id="showImgs" checked> Show placed images</label>
     </div>
 
     <section class="composer" id="composer">
@@ -181,6 +187,35 @@ async function api(action, payload) {
 const v = document.createElement('video');
 v.controls = true; v.playsInline = true; v.preload = 'metadata'; v.src = 'review.mp4';
 $('#stage').appendChild(v);
+
+/* ===== placed images: the newest photo saved for a placeholder shows over the video ===== */
+const over = document.createElement('div'); over.className = 'over';
+over.innerHTML = '<img alt="" referrerpolicy="no-referrer"><span></span>';
+$('#stage').appendChild(over);
+let placed = {};   // "SHARON COURT 2 of 10" -> thumbnail url
+const driveId = u => (String(u).match(/\/d\/([\w-]+)/) || [])[1];
+const phKey = p => p && p.g !== 'TITLE' && p.g !== 'SPONSOR' ? `${p.g} ${p.n} of ${p.of}` : '';
+function setPlaced(rows) {
+  placed = {};
+  rows.slice().sort((a, b) => String(a.when || '').localeCompare(String(b.when || ''))).forEach(r => {
+    if (!r.placeholder) return;
+    // the note text is saved first as note.txt, the photos after it
+    const imgs = (r.links || []).slice(r.note ? 1 : 0).map(driveId).filter(Boolean);
+    if (imgs.length) placed[r.placeholder] = `https://drive.google.com/thumbnail?id=${imgs[imgs.length - 1]}&sz=w2000`;
+  });
+  showOver();
+}
+let overKey = null;
+function showOver() {
+  const key = phKey(phAt(v.currentTime));
+  const url = $('#showImgs').checked && placed[key];
+  if (!url) { over.classList.remove('on'); overKey = null; return; }
+  if (overKey !== key + url) { over.querySelector('img').src = url; over.querySelector('span').textContent = key; overKey = key + url; }
+  over.classList.add('on');
+}
+$('#showImgs').addEventListener('change', showOver);
+const refreshPlaced = () => API ? api('list').then(j => setPlaced(j.rows || [])).catch(() => {}) : null;
+refreshPlaced();
 const seek = (t, play) => { v.currentTime = t; if (play) v.play(); };
 
 /* ===== chapter balls ===== */
@@ -237,6 +272,7 @@ $('#tr').addEventListener('touchmove', () => lastUserScroll = Date.now());
 setInterval(() => {
   const t = v.currentTime;
   $('#now').textContent = mmss(t);
+  showOver();
   const ci = chapterAt(t);
   document.querySelectorAll('.ball').forEach((b, k) => b.classList.toggle('played', k < ci));
   if (ci !== shown && !v.paused) showChapter(ci);
@@ -336,8 +372,11 @@ $('#send').onclick = async () => {
   };
   try {
     await api('save', payload);
-    $('#status').className = 'status ok'; $('#status').textContent = `Saved to the review folder at ${payload.stamp}. Thank you.`;
+    const hasImg = files.some(f => f.type.startsWith('image/'));
+    $('#status').className = 'status ok';
+    $('#status').textContent = `Saved to the review folder at ${payload.stamp}.` + (hasImg && payload.placeholder ? ` The photo now shows over ${payload.placeholder}.` : ' Thank you.');
     $('#msg').value = ''; files = []; $('#thumbs').innerHTML = '';
+    refreshPlaced();
   } catch (err) {
     $('#status').className = 'status err'; $('#status').textContent = 'Could not save: ' + (err && err.message ? err.message : err);
   }
@@ -350,11 +389,12 @@ function loadNotes() {
   if (!API) { nt.innerHTML = '<p class="hint">Notes appear here once the page is connected.</p>'; return; }
   nt.innerHTML = '<p class="hint">Loading…</p>';
   api('list').then(j => {
+    setPlaced(j.rows || []);
     const rows = (j.rows || []).sort((a, b) => a.seconds - b.seconds);
     nt.innerHTML = rows.length ? '' : '<p class="hint">No notes yet.</p>';
     rows.forEach(r => {
       const d = document.createElement('div'); d.className = 'note';
-      d.innerHTML = `<div class="meta"><button class="linkish">${esc(r.stamp)}</button> · ${esc(r.name)}${r.placeholder ? ' · ' + esc(r.placeholder) : ''}</div>` +
+      d.innerHTML = `<div class="meta"><button class="linkish">${mmss(Number(r.seconds))}</button> · ${esc(r.name)}${r.placeholder ? ' · ' + esc(r.placeholder) : ''}</div>` +
         (r.note ? `<div>${esc(r.note)}</div>` : '') + r.links.map((u, i) => `<a href="${esc(u)}" target="_blank" rel="noopener">File ${i + 1}</a>`).join('');
       d.querySelector('button').onclick = () => { seek(Number(r.seconds), false); showChapter(chapterAt(Number(r.seconds))); };
       nt.appendChild(d);
