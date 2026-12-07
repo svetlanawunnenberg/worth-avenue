@@ -102,6 +102,13 @@
     .work{min-height:640px}
     .stage{padding:8px;min-height:340px}
   }
+#start{position:fixed;inset:0;z-index:60;background:var(--paper,#f4efe4);display:flex;align-items:center;justify-content:center;padding:20px;overflow:auto}
+#start[hidden]{display:none}
+#start .stIn{width:min(520px,100%);display:flex;flex-direction:column;gap:10px}
+#start h2{font-family:Georgia,serif;font-weight:400;margin:0 0 6px;text-align:center}
+#start button,#start a{display:block;text-align:left;padding:16px 18px;border:1px solid var(--line,#ccc);border-radius:12px;background:#fff;color:inherit;text-decoration:none;cursor:pointer;font:inherit}
+#start button:hover,#start a:hover{border-color:var(--green)}
+#start b{display:block;font-size:17px}#start span{color:var(--muted,#777);font-size:13px}
 </style>
 </head>
 <body>
@@ -117,6 +124,7 @@
     <input id="file" type="file" accept="image/*,application/pdf,.pdf" multiple hidden>
     <button id="saveOne" disabled hidden>Save this slide</button>
     <button id="saveAll" disabled title="Download every slide as JPGs in one zip">Download</button>
+    <button id="goHome" title="Back to the start screen">Start</button>
     <button id="openProj" title="See your projects, add photos to one">Projects</button>
     <button id="openPlan" class="primary" title="See the grid, plan posts, save to Drive">Planner</button>
     <button id="sendOut" disabled title="Make a phone link people can open, edit the words, and send back">Send this out</button>
@@ -174,6 +182,16 @@
     #pPics{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:8px}
     @media (max-width:700px){ #planner .pBody{padding:10px;gap:14px} #planner .pTop{padding:8px 10px} #planner .pTop h2{display:none} .phone{width:100%;max-width:375px} .pSide{width:100%} }
   </style>
+  <div id="start">
+    <div class="stIn">
+      <h2>What do you want to do?</h2>
+      <button data-go="proj"><b>Look through projects</b><span>See every photo you have uploaded</span></button>
+      <button data-go="up"><b>Upload photos</b><span>Add a batch to a project in Drive</span></button>
+      <button data-go="grid"><b>Plan the grid</b><span>Arrange posts on the Instagram grid</span></button>
+      <button data-go="post"><b>Make one post</b><span>Crop, add text and the logo</span></button>
+      <a href="https://www.instagram.com/fairfaxandsammons/" target="_blank" rel="noopener"><b>Open our Instagram</b><span>See what is live now</span></a>
+    </div>
+  </div>
   <div id="planner" hidden>
     <div class="pTop">
       <h2>Planner</h2>
@@ -182,6 +200,7 @@
       <button class="small" id="sesNew">New</button>
       <button class="primary" id="sesSave">Save to Drive</button>
       <button class="small" id="sesLink" hidden>Copy link</button>
+      <button class="small" id="pHome">Start</button>
       <button class="small" id="pClose">Done</button>
       <input id="who" hidden>
     </div>
@@ -220,6 +239,11 @@
           <select id="prSel" class="pIn" style="flex:1"><option value="">Choose a project…</option></select>
           <button class="small" id="prUpload">Upload</button>
           <input type="file" id="prFile" accept="image/*" multiple hidden>
+        </div>
+        <div id="prStage" hidden style="border:2px dashed var(--green);border-radius:8px;padding:8px;margin:8px 0">
+          <div id="prStageHead" style="font-weight:600;margin-bottom:6px"></div>
+          <div id="prStageGrid" style="display:grid;grid-template-columns:repeat(4,1fr);gap:4px"></div>
+          <div style="display:flex;gap:6px;margin-top:8px"><button class="primary small" id="prStageGo">Save to Drive</button><button class="small" id="prStageAdd">Add more</button><button class="small" id="prStageX">Cancel</button></div>
         </div>
         <div id="prGrid" style="display:grid;grid-template-columns:repeat(4,1fr);gap:4px;max-height:280px;overflow:auto"></div>
         <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">
@@ -1196,8 +1220,25 @@
     if ((!pr.name || pr.name === '*all') && !askNewProject()) return;
     $('#prFile').click();
   });
-  $('#prFile').addEventListener('change', async e => {
-    const files = [...e.target.files]; e.target.value = '';
+  const stage = [];
+  function renderStage(){
+    $('#prStage').hidden = !stage.length;
+    $('#prStageHead').textContent = stage.length + ' photo' + (stage.length === 1 ? '' : 's') + ' ready for ' + ($('#prNew').value.trim() || pr.name) + '. Tap × to remove any.';
+    const g = $('#prStageGrid'); g.innerHTML = '';
+    stage.forEach((f, i) => {
+      const d = document.createElement('div'); d.style.cssText = 'position:relative;aspect-ratio:1;background:#ddd center/cover;border-radius:4px';
+      if (!f.url) f.url = URL.createObjectURL(f); d.style.backgroundImage = 'url(' + f.url + ')'; d.title = f.name;
+      const x = document.createElement('button'); x.textContent = '×'; x.title = 'Remove';
+      x.style.cssText = 'position:absolute;right:2px;top:2px;width:24px;height:24px;padding:0;border-radius:12px;border:0;background:#000a;color:#fff;font-size:16px;line-height:24px;cursor:pointer';
+      x.onclick = () => { URL.revokeObjectURL(f.url); stage.splice(i, 1); renderStage(); };
+      d.appendChild(x); g.appendChild(d);
+    });
+  }
+  $('#prStageAdd').addEventListener('click', () => $('#prFile').click());
+  $('#prStageX').addEventListener('click', () => { stage.forEach(f => URL.revokeObjectURL(f.url)); stage.length = 0; $('#prNew').value = ''; renderStage(); });
+  $('#prFile').addEventListener('change', e => { stage.push(...e.target.files); e.target.value = ''; renderStage(); });
+  $('#prStageGo').addEventListener('click', async () => {
+    const files = stage.splice(0); renderStage();
     const name = $('#prNew').value.trim() || pr.name, view = pr.name === '*all' ? '*all' : name; if (!files.length || !name) return;
     let done = 0;
     for (const f of files){
@@ -1320,7 +1361,20 @@
   { const q = new URLSearchParams(location.search).get('session');
     if (q){ setTimeout(() => { $('#openPlan').click(); openSession(q); }, 300); } }
   $('#openPlan').addEventListener('click', () => { if (!$('#prSel').options[2]) loadProjectList(); loadSessionList(); });
-  $('#openProj').addEventListener('click', () => { $('#openPlan').click(); setTimeout(() => { const s = $('#prSel'); s.scrollIntoView({block:'center'}); s.focus(); try { s.showPicker(); } catch(e){} }, 400); });
+  $('#openProj').addEventListener('click', () => { $('#openPlan').click(); planTab(true); setTimeout(() => { const s = $('#prSel'); s.scrollIntoView({block:'center'}); s.focus(); try { s.showPicker(); } catch(e){} }, 400); });
+  const showStart = on => { $('#start').hidden = !on; };
+  const openPicker = () => setTimeout(() => { const s = $('#prSel'); s.scrollIntoView({block:'center'}); s.focus(); try { s.showPicker(); } catch(e){} }, 400);
+  $('#goHome').addEventListener('click', () => showStart(true));
+  $('#pHome').addEventListener('click', () => { $('#pClose').click(); showStart(true); });
+  $('#start').addEventListener('click', e => {
+    const b = e.target.closest('button[data-go]'); if (!b) return;
+    const go = b.dataset.go; showStart(false);
+    if (go === 'post') return;
+    $('#openPlan').click(); planTab(true);
+    if (go === 'proj') openPicker();
+    if (go === 'up') setTimeout(() => $('#prUpload').click(), 300);
+  });
+  if (new URLSearchParams(location.search).get('session')) showStart(false);
   $('#pMove').addEventListener('click', () => {
     const on = !$('#tapMove').checked; $('#tapMove').checked = on;
     $('#pMove').classList.toggle('on', on); $('#rowLab').hidden = !on; plan.tapFrom = -1; plan.picTap = -1;
