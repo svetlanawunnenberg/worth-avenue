@@ -115,10 +115,10 @@
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 8"/></svg>
       Add photos or PDF</button>
     <input id="file" type="file" accept="image/*,application/pdf,.pdf" multiple hidden>
-    <button id="saveOne" disabled title="Save the slide on screen as a JPG">Save this slide</button>
-    <button id="saveAll" disabled title="Save every slide in one zip">Save all slides</button>
-    <button id="openPlan" title="Preview grid and post, then save the plan to Drive">Planner</button>
-    <button id="sendOut" class="primary" disabled title="Make a phone link people can open, edit the words, and send back">Send this out</button>
+    <button id="saveOne" disabled hidden>Save this slide</button>
+    <button id="saveAll" disabled title="Download every slide as JPGs in one zip">Download</button>
+    <button id="openPlan" class="primary" title="See the grid, plan posts, save to Drive">Planner</button>
+    <button id="sendOut" disabled title="Make a phone link people can open, edit the words, and send back">Send this out</button>
   </div>
   <dialog id="shareDlg" style="border:1px solid var(--line);border-radius:14px;padding:20px;max-width:440px;width:92vw;font:15px system-ui,sans-serif">
     <div id="shareForm">
@@ -162,57 +162,92 @@
     .pSide{width:340px;max-width:100%;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:16px;align-self:flex-start}
     .pSide label{display:block;font:600 12px system-ui,sans-serif;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:12px 0 4px}
     .pSide input,.pSide textarea{width:100%;padding:8px;border:1px solid var(--line);border-radius:8px;font:15px system-ui,sans-serif;background:#fff}
-    #pPics{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
     #pPics label{margin:0;position:relative;cursor:pointer;text-transform:none;letter-spacing:0}
     #pPics canvas{width:100%;display:block;border:3px solid transparent;border-radius:4px}
     #pPics input{position:absolute;left:4px;top:4px;width:18px;height:18px}
-    #pPics input:checked + canvas{border-color:var(--green)}
-    #pMsg{margin-top:10px;font-size:14px}
+    #pPics input{display:none}
+    #pMsg{margin-top:4px;font-size:14px}
+    .pIn{min-height:38px;padding:4px 8px;border:1px solid var(--line);border-radius:6px;font:15px system-ui,sans-serif;background:#fff}
+    .step{font:normal 19px Georgia,serif;display:flex;align-items:center;gap:8px}
+    .step i{font:700 13px system-ui;font-style:normal;background:var(--green);color:#fff;border-radius:50%;width:24px;height:24px;display:inline-flex;align-items:center;justify-content:center}
+    #pPics{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:8px}
+    @media (max-width:700px){ #planner .pBody{padding:10px;gap:14px} #planner .pTop{padding:8px 10px} #planner .pTop h2{display:none} .phone{width:100%;max-width:375px} .pSide{width:100%} }
   </style>
   <div id="planner" hidden>
     <div class="pTop">
       <h2>Planner</h2>
-      <button class="pill on" id="pTabGrid">Preview grid</button>
-      <button class="pill" id="pTabPost">Preview post</button>
-      <button class="small" id="pClose">Close</button>
+      <input id="sesName" placeholder="Name this plan" class="pIn" style="width:170px" title="Saved as a dated folder in Drive">
+      <select id="sesSel" class="pIn" style="max-width:150px"><option value="">Open…</option></select>
+      <button class="small" id="sesNew">New</button>
+      <button class="primary" id="sesSave">Save to Drive</button>
+      <button class="small" id="sesLink" hidden>Copy link</button>
+      <button class="small" id="pClose">Done</button>
+      <input id="who" hidden>
     </div>
     <div class="pBody">
-      <div class="phone" id="pGridPhone">
-        <div class="ph" style="gap:16px;align-items:center"><img src="planner-base/avatar.jpg" alt="" style="width:78px;height:78px;border-radius:50%;flex:none">
-          <div style="flex:1"><b class="pAcct" style="font-size:16px">fairfaxandsammons</b>
-            <div class="stats" style="border:0;padding:6px 0 0;justify-content:space-between"><div><b id="pPostsN">1,201</b>posts</div><div><b>22.5K</b>followers</div><div><b>3,574</b>following</div></div></div></div>
-        <div style="padding:0 14px 10px;font-size:13px;line-height:1.35;border-bottom:1px solid #eee"><b>Fairfax &amp; Sammons Architecture</b><br>
-          <span style="color:#737373">Architectural Designer</span><br>Full service architecture firm of <span style="color:#00376b">@fairfaxanne</span> and <span style="color:#00376b">@sammons.richard</span> with two locations, New York and Palm Beach…</div>
-        <div id="pGrid"></div>
-        <div style="padding:10px 14px 0;display:flex;gap:8px;flex-wrap:wrap;align-items:center">
-          <button class="small" id="pAddPast">Add past posts</button>
-          <input type="file" id="pPastFile" accept="image/*" multiple hidden>
-          <span class="hint">Click a post to edit it. Drag tiles to reorder.</span>
+      <div style="display:flex;flex-direction:column;align-items:center;gap:8px">
+        <div style="display:flex;gap:6px">
+          <button class="pill on" id="pTabGrid">Grid</button>
+          <button class="pill" id="pTabPost">Post</button>
+          <button class="pill" id="pMove" title="Tap a tile, then tap where it goes">Rearrange</button>
+          <label class="hint" id="rowLab" hidden style="display:flex;gap:4px;align-items:center"><input type="checkbox" id="rowMode"> rows of 3</label>
+          <input type="checkbox" id="tapMove" hidden>
         </div>
-      </div>
-      <div class="phone" id="pPostPhone" hidden>
-        <div class="ph"><img src="planner-base/avatar.jpg" alt="" style="width:34px;height:34px;border-radius:50%"><b class="pAcct">fairfaxandsammons</b><span style="margin-left:auto;font-weight:700">···</span></div>
-        <div id="pPostView"><canvas id="pPostCv"></canvas><span id="pPostCount"></span>
-          <button class="nav" id="pPrev" style="left:8px">‹</button><button class="nav" id="pNext" style="right:8px">›</button></div>
-        <div style="display:flex;gap:14px;padding:10px 14px 0;font-size:20px">♡ 💬 ➤<span id="pDots" style="flex:1;display:flex;justify-content:center;gap:4px;align-items:center;margin-right:40px"></span>🔖</div>
-        <div style="padding:6px 14px 0;font-weight:600;font-size:14px">Liked by friends and others</div>
-        <div id="pPostCap"></div>
-        <div id="pPostDate" style="padding:6px 14px 0;color:#888;font-size:11px;text-transform:uppercase"></div>
-      </div>
-      <div class="pSide">
-        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px">
-          <button class="primary" id="pAddGrid">+ New post</button>
-          <button id="pNextPost">Edit photos of this post</button>
+        <div class="phone" id="pGridPhone">
+          <div class="ph" style="gap:16px;align-items:center"><img src="planner-base/avatar.jpg" alt="" style="width:78px;height:78px;border-radius:50%;flex:none">
+            <div style="flex:1"><b class="pAcct" style="font-size:16px">fairfaxandsammons</b>
+              <div class="stats" style="border:0;padding:6px 0 0;justify-content:space-between"><div><b id="pPostsN">1,201</b>posts</div><div><b>22.5K</b>followers</div><div><b>3,574</b>following</div></div></div></div>
+          <div style="padding:0 14px 10px;font-size:13px;line-height:1.35;border-bottom:1px solid #eee"><b>Fairfax &amp; Sammons Architecture</b><br>
+            <span style="color:#737373">Architectural Designer</span><br>Full service architecture firm of <span style="color:#00376b">@fairfaxanne</span> and <span style="color:#00376b">@sammons.richard</span> with two locations, New York and Palm Beach…</div>
+          <div id="pGrid"></div>
         </div>
-        <div id="pViewing" class="hint" style="margin-bottom:12px">Click any post on the grid to switch to it. Drag the photos below to change their order.</div>
-        <b style="font:normal 19px Georgia,serif">Save this plan to Drive</b>
-        <label for="pDate">Post date</label><input type="date" id="pDate">
-        <label for="pAcctIn">Account name</label><input id="pAcctIn" value="fairfaxandsammons">
-        <label for="pCap">Caption</label><textarea id="pCap" rows="6" placeholder="Caption for this post"></textarea>
-        <label for="pNotes">Notes</label><textarea id="pNotes" rows="2" placeholder="Hashtags, tags, who approved, anything else"></textarea>
-        <label>Choose pics to save</label><div id="pPics"></div>
-        <div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap"><button class="primary" id="pSave">Save to Drive</button></div>
-        <div id="pMsg" class="hint">Saves a new folder named by the date: the grid preview, the post preview, the pics you chose and a text file.</div>
+        <div class="phone" id="pPostPhone" hidden>
+          <div class="ph"><img src="planner-base/avatar.jpg" alt="" style="width:34px;height:34px;border-radius:50%"><b class="pAcct">fairfaxandsammons</b><span style="margin-left:auto;font-weight:700">···</span></div>
+          <div id="pPostView"><canvas id="pPostCv"></canvas><span id="pPostCount"></span>
+            <button class="nav" id="pPrev" style="left:8px">‹</button><button class="nav" id="pNext" style="right:8px">›</button></div>
+          <div style="display:flex;gap:14px;padding:10px 14px 0;font-size:20px">♡ 💬 ➤<span id="pDots" style="flex:1;display:flex;justify-content:center;gap:4px;align-items:center;margin-right:40px"></span>🔖</div>
+          <div style="padding:6px 14px 0;font-weight:600;font-size:14px">Liked by friends and others</div>
+          <div id="pPostCap"></div>
+          <div id="pPostDate" style="padding:6px 14px 0;color:#888;font-size:11px;text-transform:uppercase"></div>
+        </div>
+        <div id="pMsg" class="hint" style="max-width:375px;text-align:center"></div>
+      </div>
+
+      <div class="pSide" id="prPanel">
+        <div class="step"><i>1</i> Pick photos</div>
+        <div style="display:flex;gap:6px;margin:8px 0">
+          <select id="prSel" class="pIn" style="flex:1"><option value="">Choose a project…</option></select>
+          <button class="small" id="prUpload">Upload</button>
+          <input type="file" id="prFile" accept="image/*" multiple hidden>
+        </div>
+        <div id="prGrid" style="display:grid;grid-template-columns:repeat(4,1fr);gap:4px;max-height:280px;overflow:auto"></div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">
+          <button class="small primary" id="prRow" hidden>Make a row of 3</button>
+          <button class="small" id="prPost" hidden>New post</button>
+          <button class="small" id="prAddTo" hidden>Add to this post</button>
+        </div>
+        <div id="prMsg" class="hint" style="margin-top:6px">Tap photos to pick them. Pick 3 to make a row.</div>
+        <input id="prNew" hidden><button id="prRefresh" hidden></button>
+
+        <div class="step" style="margin-top:22px"><i>2</i> This post <span class="hint" style="font:13px system-ui;text-transform:none;letter-spacing:0">(tap a post on the grid to switch)</span></div>
+        <div id="pPics"></div>
+        <label for="pCap">Caption</label><textarea id="pCap" rows="5" placeholder="Write the caption"></textarea>
+        <div style="display:flex;gap:8px">
+          <div style="flex:1"><label for="pDate">Post date</label><input type="date" id="pDate"></div>
+        </div>
+        <label for="pNotes">Notes</label><textarea id="pNotes" rows="2" placeholder="Tags, who approved…"></textarea>
+        <button class="small" id="pNextPost" style="margin-top:10px">Crop, text and logo</button>
+
+        <details style="margin-top:18px"><summary class="hint" style="cursor:pointer">More</summary>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">
+            <button class="small" id="pAddGrid">Empty new post</button>
+            <button class="small" id="pSave">Export this post</button>
+            <button class="small" id="pAddPast">Add past posts to grid</button>
+            <input type="file" id="pPastFile" accept="image/*" multiple hidden>
+          </div>
+          <label for="pAcctIn">Account name</label><input id="pAcctIn" value="fairfaxandsammons">
+          <div id="pViewing" hidden></div>
+        </details>
       </div>
     </div>
   </div>
@@ -880,7 +915,7 @@
         data.push(c.toDataURL('image/jpeg', 0.85));
       }
       const r = await fetch(SHARE_API, { method:'POST', headers:{ 'Content-Type':'text/plain;charset=utf-8' },
-        body: JSON.stringify({ action:'create', name:$('#shName').value.trim(), caption:$('#shCap').value, format:fmtKey, slides:data }) });
+        body: JSON.stringify({ action:'create', who:($('#who') && $('#who').value.trim()), name:$('#shName').value.trim(), caption:$('#shCap').value, format:fmtKey, slides:data }) });
       const d = await r.json();
       if (!d.ok) throw new Error(d.error);
       $('#shLink').value = new URL('share.html?id=' + d.id, location.href).href;
@@ -938,6 +973,20 @@
     plan.postI = 0; renderAll(); renderPlanPics(); renderPlanner();
   }
   const today = () => { const t = new Date(); return t.getFullYear() + '-' + pad(t.getMonth() + 1) + '-' + pad(t.getDate()); };
+  plan.tapFrom = -1; plan.picTap = -1;
+  function moveItems(from, to){
+    if ($('#rowMode').checked){
+      const a = Math.floor(from / 3) * 3, b = Math.floor(to / 3) * 3;
+      if (a !== b){ const block = plan.items.splice(a, 3); plan.items.splice(Math.min(b, plan.items.length), 0, ...block); }
+    } else { const [m] = plan.items.splice(from, 1); plan.items.splice(to, 0, m); }
+  }
+  /* tap to move (phones): first tap picks a tile, second tap drops it there. Returns true if it handled the tap. */
+  function tapMoveGrid(i){
+    if (!$('#tapMove').checked) return false;
+    if (plan.tapFrom < 0){ plan.tapFrom = i; $('#pMsg').textContent = 'Now tap where it should go.'; }
+    else { if (plan.tapFrom !== i) moveItems(plan.tapFrom, i); plan.tapFrom = -1; $('#pMsg').textContent = 'Moved.'; }
+    renderPlanGrid(); return true;
+  }
   function renderPlanGrid(){
     const box = $('#pGrid'); box.innerHTML = '';
     plan.items.forEach((it, i) => {
@@ -947,9 +996,11 @@
       if (src) drawCover(c.getContext('2d'), src, 0, 0, 240, 320);
       else if (it.kind === 'post'){ const g = c.getContext('2d'); g.fillStyle = '#888'; g.font = '20px system-ui'; g.textAlign = 'center'; g.fillText('Empty post', 120, 165); }
       d.appendChild(c);
+      if (plan.tapFrom === i){ d.style.outline = '4px solid #f0a500'; d.style.outlineOffset = '-4px'; }
+      if (it.kind !== 'post') d.addEventListener('click', () => tapMoveGrid(i));
       if (it.kind === 'post'){
         d.style.cursor = 'pointer'; d.title = on ? 'Editing this post' : 'Click to edit this post';
-        d.addEventListener('click', () => activate(it));
+        d.addEventListener('click', () => { if (!tapMoveGrid(i)) activate(it); });
         const t = document.createElement('span'); t.className = 'tag';
         if (!on) t.style.background = '#264232';
         t.textContent = on ? 'EDITING' : (it.date ? new Date(it.date + 'T12:00').toLocaleDateString(undefined, { month:'short', day:'numeric' }) : 'Post');
@@ -969,7 +1020,7 @@
       d.addEventListener('dragleave', () => d.classList.remove('over'));
       d.addEventListener('drop', e => { e.preventDefault(); d.classList.remove('over');
         if (plan.dragI < 0 || plan.dragI === i) return;
-        const [m] = plan.items.splice(plan.dragI, 1); plan.items.splice(i, 0, m); plan.dragI = -1; renderPlanGrid(); });
+        moveItems(plan.dragI, i); plan.dragI = -1; renderPlanGrid(); });
       box.appendChild(d);
     });
     BASE.forEach(it => {
@@ -1001,6 +1052,14 @@
       const l = document.createElement('label'), cb = document.createElement('input');
       cb.type = 'checkbox'; cb.checked = true; cb.dataset.i = i; cb.title = 'Slide ' + (i + 1);
       l.draggable = true; l.title = 'Drag to change the order';
+      if (plan.picTap === i) l.style.outline = '3px solid #f0a500';
+      l.addEventListener('click', e => {
+        if (!$('#tapMove').checked) return;
+        e.preventDefault();
+        if (plan.picTap < 0) plan.picTap = i;
+        else { const from = plan.picTap; plan.picTap = -1;
+          if (from !== i){ const [m] = slides.splice(from, 1); slides.splice(i, 0, m); sel = i; plan.postI = i; renderAll(); renderPlanner(); } }
+        renderPlanPics(); });
       l.addEventListener('dragstart', () => { plan.picDrag = i; });
       l.addEventListener('dragover', e => { e.preventDefault(); l.style.outline = '2px dashed #264232'; });
       l.addEventListener('dragleave', () => { l.style.outline = ''; });
@@ -1050,6 +1109,223 @@
       img.src = URL.createObjectURL(f);
     });
     e.target.value = '';
+  });
+
+  /* ---------- project library and saved sessions (Google Drive) ---------- */
+  const whoName = () => $('#who').value.trim() || 'Someone';
+  try { $('#who').value = localStorage.getItem('ps-who') || ''; } catch(e){}
+  $('#who').addEventListener('change', () => { try { localStorage.setItem('ps-who', $('#who').value.trim()); } catch(e){} });
+  const assetRef = new Map();   // asset key -> { project, file } when the photo lives in Drive
+  const refKey = new Map();     // 'project/file' -> asset key, so a photo loads only once
+  const pr = { name:'', photos:[], picks:[] };
+  async function apiGet(q){
+    const r = await fetch(SHARE_API + '?' + new URLSearchParams(q));
+    const d = await r.json(); if (!d.ok) throw new Error(d.error); return d;
+  }
+  async function apiPost(o){
+    o.who = whoName();
+    const r = await fetch(SHARE_API, { method:'POST', headers:{ 'Content-Type':'text/plain;charset=utf-8' }, body:JSON.stringify(o) });
+    const d = await r.json(); if (!d.ok) throw new Error(d.error); return d;
+  }
+  const prSay = m => { $('#prMsg').textContent = m; };
+  function jpegOf(src, maxPx, q){
+    const w = src.width, h = src.height, s = Math.min(1, maxPx / Math.max(w, h)), c = document.createElement('canvas');
+    c.width = Math.round(w * s); c.height = Math.round(h * s);
+    c.getContext('2d').drawImage(src, 0, 0, c.width, c.height);
+    return c.toDataURL('image/jpeg', q);
+  }
+  async function loadDrivePhoto(project, file){
+    const id = project + '/' + file;
+    if (refKey.has(id)) return refKey.get(id);
+    const d = await apiGet({ action:'photo', project, file });
+    const bmp = await createImageBitmap(await (await fetch(d.data)).blob());
+    const key = 'd' + (uid++);
+    putAsset(key, bmp, file); assetRef.set(key, { project, file }); refKey.set(id, key);
+    return key;
+  }
+  const slideFor = key => { const s = { id:uid++, src:key, bg:'#f4efe4', grp:null, n:1, cx:0, cy:0, w:1, mode:'fill' }; setMode(s, 'fill'); return s; };
+
+  async function loadProjectList(keep){
+    try {
+      const d = await apiGet({ action:'projects' }), sel = $('#prSel');
+      sel.innerHTML = '<option value="">Choose a project…</option><option value="+new">+ New project…</option>';
+      d.projects.forEach(p => { const o = document.createElement('option'); o.value = p.name; o.textContent = p.name + ' (' + p.count + ')'; sel.appendChild(o); });
+      if (keep) sel.value = keep;
+      if (!d.projects.length) prSay('No projects yet. Type a name and upload photos.');
+    } catch(e){ prSay('Could not load projects. ' + e.message); }
+  }
+  async function openProject(name){
+    pr.name = name; pr.photos = []; pr.picks = []; renderProject();
+    if (!name) return;
+    prSay('Opening ' + name + '…');
+    try { const d = await apiGet({ action:'project', name }); pr.photos = d.project.photos; prSay(pr.photos.length + ' photos. Tap to pick. Pick 3 to make a row.'); }
+    catch(e){ prSay('Could not open the project. ' + e.message); }
+    renderProject();
+  }
+  function renderProject(){
+    const k = pr.picks.length;
+    $('#prRow').hidden = k !== 3; $('#prPost').hidden = $('#prAddTo').hidden = !k;
+    $('#prPost').textContent = k === 3 ? 'One post with all 3' : 'New post';
+    const box = $('#prGrid'); box.innerHTML = '';
+    pr.photos.forEach(p => {
+      const d = document.createElement('div'), k = pr.picks.indexOf(p.file);
+      d.style.cssText = 'position:relative;aspect-ratio:1;cursor:pointer;background:#ddd center/cover;border-radius:4px;border:3px solid ' + (k >= 0 ? 'var(--green)' : 'transparent');
+      if (p.thumb) d.style.backgroundImage = 'url(' + p.thumb + ')';
+      d.title = p.file;
+      if (k >= 0){ const n = document.createElement('i'); n.textContent = k + 1;
+        n.style.cssText = 'position:absolute;left:3px;top:3px;background:var(--green);color:#fff;font:700 12px system-ui;font-style:normal;border-radius:9px;padding:0 6px'; d.appendChild(n); }
+      d.onclick = () => { const j = pr.picks.indexOf(p.file); if (j >= 0) pr.picks.splice(j, 1); else pr.picks.push(p.file); renderProject(); };
+      box.appendChild(d);
+    });
+  }
+  $('#prSel').addEventListener('change', e => {
+    if (e.target.value === '+new'){ e.target.value = pr.name; if (askNewProject()) $('#prFile').click(); return; }
+    openProject(e.target.value);
+  });
+  $('#prRefresh').addEventListener('click', () => loadProjectList(pr.name));
+  function askNewProject(){
+    const n = (prompt('Name the new project (use the published name if others will see it):') || '').trim();
+    if (!n) return false; $('#prNew').value = n; return true;
+  }
+  $('#prUpload').addEventListener('click', () => {
+    if (!pr.name && !askNewProject()) return;
+    $('#prFile').click();
+  });
+  $('#prFile').addEventListener('change', async e => {
+    const files = [...e.target.files]; e.target.value = '';
+    const name = $('#prNew').value.trim() || pr.name; if (!files.length || !name) return;
+    let done = 0;
+    for (const f of files){
+      prSay('Uploading ' + (done + 1) + ' of ' + files.length + ' to ' + name + '…');
+      try {
+        const bmp = await loadImage(f);
+        await apiPost({ action:'addPhoto', project:name, name:f.name.replace(/\.\w+$/, '') + '.jpg', data:jpegOf(bmp, 2400, 0.9), thumb:jpegOf(bmp, 300, 0.8) });
+        done++;
+      } catch(err){ prSay('Could not upload ' + f.name + '. ' + err.message); }
+    }
+    $('#prNew').value = '';
+    await loadProjectList(name); await openProject(name);
+    prSay('Uploaded ' + done + ' of ' + files.length + ' photos to ' + name + '.');
+  });
+  async function picksToKeys(){
+    const keys = [];
+    for (let i = 0; i < pr.picks.length; i++){ prSay('Loading photo ' + (i + 1) + ' of ' + pr.picks.length + '…'); keys.push(await loadDrivePhoto(pr.name, pr.picks[i])); }
+    return keys;
+  }
+  $('#prRow').addEventListener('click', async () => {
+    if (pr.picks.length !== 3){ prSay('Pick exactly 3 photos: they become the 3 covers of the row, left to right.'); return; }
+    try {
+      const keys = await picksToKeys(); storeActive();
+      const row = keys.map(k => { const it = newPost(); it.fmt = fmtKey; it.date = $('#pDate').value; it.slides = [slideFor(k)]; it.sel = 0; return it; });
+      plan.items.unshift(...row); pr.picks = []; renderProject(); activate(row[0]);
+      prSay('Row added at the top. Click a post to add more photos to it.');
+    } catch(e){ prSay('Could not make the row. ' + e.message); }
+  });
+  $('#prPost').addEventListener('click', async () => {
+    if (!pr.picks.length){ prSay('Pick at least one photo.'); return; }
+    try {
+      const keys = await picksToKeys(); storeActive();
+      const it = newPost(); it.fmt = fmtKey; it.date = $('#pDate').value; it.slides = keys.map(slideFor); it.sel = 0;
+      plan.items.unshift(it); pr.picks = []; renderProject(); activate(it);
+      prSay('New post added with ' + keys.length + ' photos.');
+    } catch(e){ prSay('Could not make the post. ' + e.message); }
+  });
+  $('#prAddTo').addEventListener('click', async () => {
+    if (!pr.picks.length){ prSay('Pick at least one photo.'); return; }
+    try {
+      const keys = await picksToKeys();
+      keys.forEach(k => slides.push(slideFor(k))); sel = slides.length - 1;
+      pr.picks = []; renderProject(); renderAll(); renderPlanPics(); renderPlanner();
+      prSay('Added ' + keys.length + ' photos to the post you are editing.');
+    } catch(e){ prSay('Could not add the photos. ' + e.message); }
+  });
+
+  /* sessions: every post on the grid, with crops, text and order, saved as one file in Drive */
+  async function loadSessionList(){
+    try {
+      const d = await apiGet({ action:'sessions' }), s = $('#sesSel');
+      s.innerHTML = '<option value="">Open a session…</option>';
+      d.sessions.forEach(x => { const o = document.createElement('option'); o.value = x.name; o.textContent = x.name; s.appendChild(o); });
+    } catch(e){}
+  }
+  $('#sesSave').addEventListener('click', async () => {
+    let name = $('#sesName').value.trim();
+    if (!name){ name = (prompt('Name this plan (for example: Gin Lane week):') || '').trim(); if (!name) return; }
+    if (!$('#who').value.trim()){ const w = (prompt('Your first name (for the activity log):') || '').trim(); $('#who').value = w; try { localStorage.setItem('ps-who', w); } catch(e){} }
+    if (!/^\d{4}-\d{2}-\d{2} /.test(name)) name = today() + ' ' + name;   // dated folder, like 2026-12-07 Gin Lane week
+    $('#sesName').value = name;
+    storeActive();
+    const btn = $('#sesSave'); btn.disabled = true;
+    try {
+      const posts = plan.items.filter(it => it.kind === 'post'), used = new Set();
+      posts.forEach(p => { p.slides.forEach(s => used.add(s.src)); Object.values(p.groups).forEach(g => used.add(g.src)); });
+      const refs = {}; let n = 0;
+      for (const key of used){
+        if (!assetRef.has(key)){
+          const a = assets.get(key); n++;
+          $('#pMsg').textContent = 'Saving photo ' + n + ' that is not in a project yet…';
+          const d = await apiPost({ action:'addPhoto', project:'Session uploads', name:(name + ' ' + (a.label || key)).replace(/\.\w+$/, '') + '.jpg',
+            data:jpegOf(a.big, 2400, 0.9), thumb:jpegOf(a.big, 300, 0.8) });
+          assetRef.set(key, { project:'Session uploads', file:d.file });
+        }
+        refs[key] = assetRef.get(key);
+      }
+      const session = { v:1, saved:new Date().toISOString(), account:$('#pAcctIn').value, assets:refs,
+        posts: posts.map(p => ({ fmt:p.fmt, caption:p.caption, date:p.date, notes:p.notes, sel:p.sel, slides:p.slides, groups:p.groups, active: p === plan.active })) };
+      const d = await apiPost({ action:'saveSession', name, session, grid:gridImage() });
+      $('#pMsg').innerHTML = 'Saved <b></b> to Drive (' + posts.length + ' posts and a grid screenshot). <a target="_blank" rel="noopener">Open folder</a>';
+      $('#pMsg b').textContent = d.name; $('#pMsg a').href = d.url;
+      plan.link = sessionLink(d.name); $('#sesLink').hidden = false;
+      loadSessionList();
+    } catch(e){ $('#pMsg').textContent = 'The session did not save. ' + e.message; }
+    btn.disabled = false;
+  });
+  /* link that opens a session straight away (goes to the tool itself, so it works on phones) */
+  const sessionLink = n => 'https://svetlanawunnenberg.github.io/worth-avenue/instagram/?session=' + encodeURIComponent(n);
+  $('#sesLink').addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(plan.link); $('#pMsg').textContent = 'Link copied. Anyone who opens it sees this session and can Save to Drive.'; }
+    catch(e){ prompt('Copy this link:', plan.link); }
+  });
+  async function openSession(name){
+    try {
+      $('#pMsg').textContent = 'Opening ' + name + '…';
+      const s = (await apiGet({ action:'session', name })).session, map = {};
+      let i = 0; const keys = Object.keys(s.assets || {});
+      for (const k of keys){ $('#pMsg').textContent = 'Loading photo ' + (++i) + ' of ' + keys.length + '…'; map[k] = await loadDrivePhoto(s.assets[k].project, s.assets[k].file); }
+      const items = (s.posts || []).map(p => {
+        const it = newPost(); Object.assign(it, { fmt:p.fmt, caption:p.caption || '', date:p.date || '', notes:p.notes || '', sel:p.sel });
+        it.slides = p.slides.map(x => Object.assign({}, x, { src:map[x.src] }));
+        it.groups = {}; Object.keys(p.groups || {}).forEach(g => { it.groups[g] = Object.assign({}, p.groups[g], { src:map[p.groups[g].src] }); });
+        it.wasActive = p.active; return it;
+      });
+      items.forEach(it => it.slides.forEach(x => { if (x.id >= uid) uid = x.id + 1; }));
+      if (!items.length) items.push(newPost());
+      plan.items = items; plan.active = null; if (s.account) $('#pAcctIn').value = s.account;
+      $('#sesName').value = name; plan.link = sessionLink(name); $('#sesLink').hidden = false;
+      activate(items.find(x => x.wasActive) || items[0]);
+      $('#pMsg').textContent = 'Opened "' + name + '": ' + items.length + ' posts. Move things around, then hit Save to Drive.';
+    } catch(err){ $('#pMsg').textContent = 'Could not open the session. ' + err.message; }
+  }
+  $('#sesSel').addEventListener('change', async e => {
+    const name = e.target.value; if (!name) return;
+    if (plan.items.some(it => it.kind === 'post' && it.slides.length) && !confirm('Open "' + name + '"? The posts on the grid now will be replaced (save them first if you need them).')){ e.target.value = ''; return; }
+    await openSession(name); e.target.value = '';
+  });
+  /* ?session=NAME opens that session in the Planner right away */
+  { const q = new URLSearchParams(location.search).get('session');
+    if (q){ setTimeout(() => { $('#openPlan').click(); openSession(q); }, 300); } }
+  $('#openPlan').addEventListener('click', () => { if (!$('#prSel').options[2]) loadProjectList(); loadSessionList(); });
+  $('#pMove').addEventListener('click', () => {
+    const on = !$('#tapMove').checked; $('#tapMove').checked = on;
+    $('#pMove').classList.toggle('on', on); $('#rowLab').hidden = !on; plan.tapFrom = -1; plan.picTap = -1;
+    $('#pMsg').textContent = on ? 'Tap a post, then tap where it goes. Same for the photos of this post.' : '';
+    if (on) planTab(true); renderPlanGrid(); renderPlanPics();
+  });
+  $('#sesNew').addEventListener('click', () => {
+    if (plan.items.some(it => it.kind === 'post' && it.slides.length) && !confirm('Start a new session? The posts on the grid now will be cleared (save the session first if you need it).')) return;
+    const it = newPost(); it.fmt = fmtKey;
+    plan.items = [it]; plan.active = null; $('#sesName').value = ''; activate(it);
+    $('#pMsg').textContent = 'New session started. Pick photos from a project, or close the Planner and add photos.';
   });
 
   /* images saved to Drive */
@@ -1112,13 +1388,13 @@
         '\nShape: ' + postFmt() + '\nSlides in post: ' + fr.length + '\nPics saved: ' + pics.map(p => p.name).join(', ') +
         '\n\nCAPTION\n' + $('#pCap').value + '\n\nNOTES\n' + $('#pNotes').value + '\n';
       const r = await fetch(SHARE_API, { method:'POST', headers:{ 'Content-Type':'text/plain;charset=utf-8' },
-        body: JSON.stringify({ action:'plan', date:$('#pDate').value, grid:gridImage(), post:postImage(), pics, text }) });
+        body: JSON.stringify({ action:'plan', who:$('#who').value.trim(), date:$('#pDate').value, grid:gridImage(), post:postImage(), pics, text }) });
       const d = await r.json();
       if (!d.ok) throw new Error(d.error);
       $('#pMsg').innerHTML = 'Saved to Drive in <b></b>. <a target="_blank" rel="noopener">Open folder</a>';
       $('#pMsg b').textContent = d.folder; $('#pMsg a').href = d.url;
     } catch(e){ $('#pMsg').textContent = 'That did not save. Please try again. ' + (e.message || ''); }
-    btn.disabled = false; btn.textContent = 'Save to Drive';
+    btn.disabled = false; btn.textContent = 'Export this post';
   });
 
   /* ---------- wiring ---------- */
