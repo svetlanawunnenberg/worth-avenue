@@ -124,6 +124,7 @@
     <input id="file" type="file" accept="image/*,application/pdf,.pdf" multiple hidden>
     <button id="saveOne" disabled hidden>Save this slide</button>
     <button id="saveAll" disabled title="Download every slide as JPGs in one zip">Download</button>
+    <button id="helpBtn" title="Quick tour">? Help</button>
     <button id="goHome" title="Back to the start screen">Start</button>
     <button id="openProj" title="See your projects, add photos to one">Projects</button>
     <button id="openPlan" class="primary" title="See the grid, plan posts, save to Drive">Planner</button>
@@ -179,6 +180,23 @@
     .pIn{min-height:38px;padding:4px 8px;border:1px solid var(--line);border-radius:6px;font:15px system-ui,sans-serif;background:#fff}
     .step{font:normal 19px Georgia,serif;display:flex;align-items:center;gap:8px}
     .step i{font:700 13px system-ui;font-style:normal;background:var(--green);color:#fff;border-radius:50%;width:24px;height:24px;display:inline-flex;align-items:center;justify-content:center}
+    #planner.postMode #pGridPhone,#planner.postMode #pMove,#planner.postMode #pNewPost,#planner.postMode #rowLab,#planner.postMode #gridMore,#planner.postMode #prRow,#planner.postMode #prPost{display:none!important}
+    #planner:not(.postMode) #postSec,#planner:not(.postMode) #pBack,#planner:not(.postMode) #prAddTo,#planner:not(.postMode) #pPostPhone{display:none!important}
+    #pPics .rm{position:absolute;right:2px;top:2px;width:22px;height:22px;min-height:0;padding:0;border-radius:50%;border:0;background:rgba(0,0,0,.65);color:#fff;font-size:14px;justify-content:center;cursor:pointer}
+    #pBack{font-size:16px;padding:8px 16px}
+    .mv{position:absolute;bottom:4px;width:30px;height:30px;min-height:0;padding:0;border-radius:50%;border:0;background:rgba(255,255,255,.92);color:#111;font-size:16px;justify-content:center;box-shadow:0 1px 4px rgba(0,0,0,.3);cursor:pointer}
+    #pPics .mv{width:22px;height:22px;font-size:12px;bottom:auto;top:2px}
+    #pPics .dup{position:absolute;left:2px;bottom:6px;width:22px;height:22px;min-height:0;padding:0;border-radius:50%;border:0;background:rgba(0,0,0,.65);color:#fff;font-size:12px;justify-content:center;cursor:pointer}
+    #sesStatus{font-size:13px;padding:6px 10px;border-radius:14px;background:#eee;color:#333;white-space:nowrap;max-width:320px;overflow:hidden;text-overflow:ellipsis}
+    #sesStatus.saved{background:#dcebdf;color:#1d3b28}#sesStatus.dirty{background:#fbe7c6;color:#6b4500}
+    #sesScreen{position:fixed;inset:0;z-index:120;background:var(--ivory);overflow:auto;padding:24px;font:15px system-ui,sans-serif}
+    #sesScreen[hidden]{display:none}
+    #sesScreen .ssIn{max-width:900px;margin:0 auto}#sesScreen h2{font:normal 26px Georgia,serif}
+    #ssGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px}
+    .ssCard{display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-end;gap:4px;min-height:130px;padding:14px;border:1px solid var(--line);border-radius:12px;background:#fff;text-align:left;cursor:pointer;font:inherit;color:inherit}
+    .ssCard:hover{border-color:var(--green)}.ssCard b{font-size:16px}.ssCard span{color:var(--muted);font-size:12px}
+    .ssCard.ssNew{background:var(--green);color:#fff;justify-content:center}.ssCard.ssNew span{color:#dfe9e2}
+    .ssCard.cur{outline:3px solid var(--green)}
     #pPics{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:8px}
     @media (max-width:700px){ #planner .pBody{padding:10px;gap:14px} #planner .pTop{padding:8px 10px} #planner .pTop h2{display:none} .phone{width:100%;max-width:375px} .pSide{width:100%} }
   </style>
@@ -187,19 +205,31 @@
       <h2>What do you want to do?</h2>
       <button data-go="proj"><b>Look through projects</b><span>See every photo you have uploaded</span></button>
       <button data-go="up"><b>Upload photos</b><span>Add a batch to a project in Drive</span></button>
-      <button data-go="grid"><b>Plan the grid</b><span>Arrange posts on the Instagram grid</span></button>
+      <button data-go="grid"><b>My sessions</b><span>Open a saved grid plan, or start a new one</span></button>
       <button data-go="post"><b>Make one post</b><span>Crop, add text and the logo</span></button>
+      <button data-go="tour"><b>Show me around</b><span>A one-minute tour of how this works</span></button>
       <a href="https://www.instagram.com/fairfaxandsammons/" target="_blank" rel="noopener"><b>Open our Instagram</b><span>See what is live now</span></a>
+    </div>
+  </div>
+  <div id="sesScreen" hidden>
+    <div class="ssIn">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px"><h2 style="margin:0 auto 0 0">My sessions</h2><button class="small" id="ssClose">Close</button></div>
+      <p class="hint" style="margin:0 0 14px">A session is one grid plan, saved as its own dated folder in Drive. Open one to keep working, or start a new one.</p>
+      <div id="ssGrid"><button class="ssCard ssNew" id="ssNew"><b>+ New session</b><span>Start a fresh grid</span></button></div>
+      <div id="ssMsg" class="hint" style="margin-top:10px"></div>
     </div>
   </div>
   <div id="planner" hidden>
     <div class="pTop">
       <h2>Planner</h2>
-      <input id="sesName" placeholder="Name this plan" class="pIn" style="width:170px" title="Saved as a dated folder in Drive">
-      <select id="sesSel" class="pIn" style="max-width:150px"><option value="">Open…</option></select>
-      <button class="small" id="sesNew">New</button>
+      <input id="sesName" placeholder="Name this session" class="pIn" style="width:170px" title="Saved as a dated folder in Drive">
+      <span id="sesStatus" title="Which session is open, and whether it is saved"></span>
+      <button class="small" id="sesOpen">My sessions</button>
+      <select id="sesSel" hidden><option value="">Open…</option></select>
+      <button class="small" id="sesNew" hidden>New</button>
       <button class="primary" id="sesSave">Save to Drive</button>
       <button class="small" id="sesLink" hidden>Copy link</button>
+      <button class="small" id="pHelp">? Help</button>
       <button class="small" id="pHome">Start</button>
       <button class="small" id="pClose">Done</button>
       <input id="who" hidden>
@@ -207,8 +237,10 @@
     <div class="pBody">
       <div style="display:flex;flex-direction:column;align-items:center;gap:8px">
         <div style="display:flex;gap:6px">
-          <button class="pill on" id="pTabGrid">Grid</button>
-          <button class="pill" id="pTabPost">Post</button>
+          <button class="primary" id="pBack">← Back to grid</button>
+          <button class="primary" id="pNewPost">+ New post</button>
+          <button class="pill on" id="pTabGrid" hidden>Grid</button>
+          <button class="pill" id="pTabPost" hidden>Post</button>
           <button class="pill" id="pMove" title="Tap a tile, then tap where it goes">Rearrange</button>
           <label class="hint" id="rowLab" hidden style="display:flex;gap:4px;align-items:center"><input type="checkbox" id="rowMode"> rows of 3</label>
           <input type="checkbox" id="tapMove" hidden>
@@ -234,7 +266,7 @@
       </div>
 
       <div class="pSide" id="prPanel">
-        <div class="step"><i>1</i> Pick photos</div>
+        <div class="step"><i>1</i> <span id="pStep1">Pick photos</span></div>
         <div style="display:flex;gap:6px;margin:8px 0">
           <select id="prSel" class="pIn" style="flex:1"><option value="">Choose a project…</option></select>
           <button class="small" id="prUpload">Upload</button>
@@ -254,16 +286,20 @@
         <div id="prMsg" class="hint" style="margin-top:6px">Tap photos to pick them. Pick 3 to make a row.</div>
         <input id="prNew" hidden><button id="prRefresh" hidden></button>
 
-        <div class="step" style="margin-top:22px"><i>2</i> This post <span class="hint" style="font:13px system-ui;text-transform:none;letter-spacing:0">(tap a post on the grid to switch)</span></div>
+        <div id="postSec">
+        <div class="step" style="margin-top:22px"><i>2</i> Photos in this post</div>
+        <div class="hint" style="margin-top:4px">Drag to change the order. × takes a photo out.</div>
         <div id="pPics"></div>
         <label for="pCap">Caption</label><textarea id="pCap" rows="5" placeholder="Write the caption"></textarea>
         <div style="display:flex;gap:8px">
           <div style="flex:1"><label for="pDate">Post date</label><input type="date" id="pDate"></div>
         </div>
         <label for="pNotes">Notes</label><textarea id="pNotes" rows="2" placeholder="Tags, who approved…"></textarea>
-        <button class="small" id="pNextPost" style="margin-top:10px">Crop, text and logo</button>
+        <button class="primary" id="pNextPost" style="margin-top:12px;width:100%">Crop, add text and logo</button>
+        <button class="small" id="pDupPost" style="margin-top:8px;width:100%">Duplicate this whole post</button>
+        </div>
 
-        <details style="margin-top:18px"><summary class="hint" style="cursor:pointer">More</summary>
+        <details id="gridMore" style="margin-top:18px"><summary class="hint" style="cursor:pointer">More</summary>
           <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">
             <button class="small" id="pAddGrid">Empty new post</button>
             <button class="small" id="pSave">Export this post</button>
@@ -954,6 +990,7 @@
   /* Every post on the grid is live: it keeps its own slides, shape and caption.
      One post is "active" at a time: the main editor works on it. Click another tile to switch. */
   const plan = { postI:0, dragI:-1, picDrag:-1, view:null };
+  const dc = v => Array.isArray(v) ? v.map(dc) : (v && Object.getPrototypeOf(v) === Object.prototype) ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, dc(x)])) : v;
   const newPost = () => ({ kind:'post', slides:[], groups:{}, fmt:fmtKey, sel:-1, caption:'', date:'', notes:'' });
   plan.active = newPost(); plan.active.slides = slides; plan.active.groups = groups;
   plan.items = [plan.active];
@@ -1025,11 +1062,19 @@
       if (it.kind !== 'post') d.addEventListener('click', () => tapMoveGrid(i));
       if (it.kind === 'post'){
         d.style.cursor = 'pointer'; d.title = on ? 'Editing this post' : 'Click to edit this post';
-        d.addEventListener('click', () => { if (!tapMoveGrid(i)) activate(it); });
+        d.addEventListener('click', () => { if (!tapMoveGrid(i)){ activate(it); setPlanMode(true); } });
         const t = document.createElement('span'); t.className = 'tag';
         if (!on) t.style.background = '#264232';
         t.textContent = on ? 'EDITING' : (it.date ? new Date(it.date + 'T12:00').toLocaleDateString(undefined, { month:'short', day:'numeric' }) : 'Post');
         d.appendChild(t);
+      }
+      if ($('#tapMove').checked){
+        [['‹', -1, 'left:4px'], ['›', 1, 'right:4px']].forEach(([t, dir, pos]) => {
+          const j = i + dir; if (j < 0 || j >= plan.items.length) return;
+          const m = document.createElement('button'); m.className = 'mv'; m.textContent = t; m.style.cssText = pos; m.title = dir < 0 ? 'Move earlier' : 'Move later';
+          m.onclick = e => { e.stopPropagation(); const [x] = plan.items.splice(i, 1); plan.items.splice(j, 0, x); plan.tapFrom = -1; renderPlanner(); };
+          d.appendChild(m);
+        });
       }
       if (plan.items.length > 1 || it.kind !== 'post'){
         const x = document.createElement('button'); x.className = 'x'; x.textContent = '×'; x.title = 'Remove';
@@ -1094,9 +1139,22 @@
         renderAll(); renderPlanPics(); renderPlanner(); });
       const n = document.createElement('i'); n.textContent = i + 1;
       n.style.cssText = 'position:absolute;right:4px;bottom:6px;background:rgba(0,0,0,.6);color:#fff;font:600 11px system-ui;font-style:normal;border-radius:8px;padding:0 5px';
-      l.append(cb, slideCanvas(s, 0.12), n); box.appendChild(l);
+      const rm = document.createElement('button'); rm.className = 'rm'; rm.textContent = '×'; rm.title = 'Take this photo out of the post';
+      rm.onclick = e => { e.preventDefault(); e.stopPropagation(); slides.splice(i, 1); sel = Math.min(sel, slides.length - 1); plan.postI = 0; renderAll(); renderPlanPics(); renderPlanner(); };
+      const mvs = [['‹', -1, 'left:2px'], ['›', 1, 'left:26px']].map(([t, dir, pos]) => {
+        const j = i + dir, m = document.createElement('button'); m.className = 'mv'; m.textContent = t; m.style.cssText = pos; m.title = dir < 0 ? 'Move earlier' : 'Move later';
+        if (j < 0 || j >= slides.length) m.style.visibility = 'hidden';
+        m.onclick = e => { e.preventDefault(); e.stopPropagation(); const [x] = slides.splice(i, 1); slides.splice(j, 0, x); sel = j; plan.postI = j; renderAll(); renderPlanPics(); renderPlanner(); };
+        return m;
+      });
+      const du = document.createElement('button'); du.className = 'dup'; du.textContent = '⧉'; du.title = 'Duplicate this photo (then crop the copy differently)';
+      du.onclick = e => { e.preventDefault(); e.stopPropagation();
+        let c = dc(s); c.id = uid++;
+        if (s.grp){ const g = groups[s.grp.id]; c = { id:uid - 1, src:g.src, bg:s.bg, grp:null, n:1, cx:0, cy:0, w:1, mode:'fill' }; setMode(c, 'fill'); }
+        slides.splice(i + 1, 0, c); sel = i + 1; plan.postI = i + 1; renderAll(); renderPlanPics(); renderPlanner(); };
+      l.append(cb, slideCanvas(s, 0.12), n, rm, du, ...mvs); box.appendChild(l);
     });
-    if (!slides.length) box.innerHTML = '<span class="hint">This post has no photos yet. Close the Planner and add some.</span>';
+    if (!slides.length) box.innerHTML = '<span class="hint" style="grid-column:1/-1">No photos yet. Pick some from a project above, then press Add to this post.</span>';
   }
   function renderPlanner(){
     document.querySelectorAll('.pAcct').forEach(e => e.textContent = $('#pAcctIn').value || 'fairfaxandsammons');
@@ -1106,10 +1164,29 @@
     $('#pTabGrid').classList.toggle('on', grid); $('#pTabPost').classList.toggle('on', !grid);
     $('#pGridPhone').hidden = !grid; $('#pPostPhone').hidden = grid;
   }
+  function setPlanMode(post){
+    storeActive(); plan.mode = post ? 'post' : 'grid';
+    $('#planner').classList.toggle('postMode', post); planTab(!post);
+    $('#pStep1').textContent = post ? 'Add photos' : 'Pick photos';
+    $('#prMsg').textContent = post ? 'Tap photos, then Add to this post.' : 'Tap photos, then New post, or pick 3 to make a row.';
+    $('#pMsg').textContent = post ? 'Swipe with the arrows to see every slide.' : 'Tap a post to open it.';
+    renderPlanPics(); renderPlanner(); $('#planner .pBody').scrollTop = 0;
+  }
+  $('#pBack').addEventListener('click', () => setPlanMode(false));
+  $('#pDupPost').addEventListener('click', () => {
+    storeActive(); const a = plan.active, c = dc({ kind:'post', slides:a.slides, groups:a.groups, fmt:a.fmt, sel:a.sel, caption:a.caption, date:a.date, notes:a.notes });
+    c.slides.forEach(x => { x.id = uid++; });
+    plan.items.splice(plan.items.indexOf(a) + 1, 0, c); activate(c); setPlanMode(true);
+    $('#pMsg').textContent = 'Copy made, right after the original. You are now editing the copy.';
+  });
+  $('#pNewPost').addEventListener('click', () => {
+    const it = newPost(); it.fmt = fmtKey; it.date = today();
+    plan.items.unshift(it); activate(it); setPlanMode(true);
+  });
   $('#openPlan').addEventListener('click', () => {
     if (!$('#pDate').value) $('#pDate').value = today();
     if (!$('#pCap').value) $('#pCap').value = (marks() && marks().txt) || '';
-    $('#planner').hidden = false; renderPlanPics(); renderPlanner();
+    $('#planner').hidden = false; setPlanMode(plan.mode === 'post');
   });
   $('#pClose').addEventListener('click', () => { storeActive(); $('#planner').hidden = true; renderAll(); });
   $('#pTabGrid').addEventListener('click', () => planTab(true));
@@ -1125,7 +1202,7 @@
     say('New post started. Add photos, then open Planner to see it on the grid. Your other posts are kept.');
   });
   $('#pNextPost').addEventListener('click', () => { storeActive(); $('#planner').hidden = true; renderAll();
-    say('Editing this post. Open Planner and click any tile to switch posts.'); });
+    say('Crop, add text and the logo here. Press Planner to go back to this post.'); });
   $('#pAddPast').addEventListener('click', () => $('#pPastFile').click());
   $('#pPastFile').addEventListener('change', e => {
     [...e.target.files].forEach(f => {
@@ -1221,7 +1298,7 @@
     $('#prFile').click();
   });
   const stage = [];
-  function renderStage(){
+  function renderUpStage(){
     $('#prStage').hidden = !stage.length;
     $('#prStageHead').textContent = stage.length + ' photo' + (stage.length === 1 ? '' : 's') + ' ready for ' + ($('#prNew').value.trim() || pr.name) + '. Tap × to remove any.';
     const g = $('#prStageGrid'); g.innerHTML = '';
@@ -1230,15 +1307,15 @@
       if (!f.url) f.url = URL.createObjectURL(f); d.style.backgroundImage = 'url(' + f.url + ')'; d.title = f.name;
       const x = document.createElement('button'); x.textContent = '×'; x.title = 'Remove';
       x.style.cssText = 'position:absolute;right:2px;top:2px;width:24px;height:24px;padding:0;border-radius:12px;border:0;background:#000a;color:#fff;font-size:16px;line-height:24px;cursor:pointer';
-      x.onclick = () => { URL.revokeObjectURL(f.url); stage.splice(i, 1); renderStage(); };
+      x.onclick = () => { URL.revokeObjectURL(f.url); stage.splice(i, 1); renderUpStage(); };
       d.appendChild(x); g.appendChild(d);
     });
   }
   $('#prStageAdd').addEventListener('click', () => $('#prFile').click());
-  $('#prStageX').addEventListener('click', () => { stage.forEach(f => URL.revokeObjectURL(f.url)); stage.length = 0; $('#prNew').value = ''; renderStage(); });
-  $('#prFile').addEventListener('change', e => { stage.push(...e.target.files); e.target.value = ''; renderStage(); });
+  $('#prStageX').addEventListener('click', () => { stage.forEach(f => URL.revokeObjectURL(f.url)); stage.length = 0; $('#prNew').value = ''; renderUpStage(); });
+  $('#prFile').addEventListener('change', e => { stage.push(...e.target.files); e.target.value = ''; renderUpStage(); });
   $('#prStageGo').addEventListener('click', async () => {
-    const files = stage.splice(0); renderStage();
+    const files = stage.splice(0); renderUpStage();
     const name = $('#prNew').value.trim() || pr.name, view = pr.name === '*all' ? '*all' : name; if (!files.length || !name) return;
     let done = 0;
     for (const f of files){
@@ -1272,8 +1349,8 @@
     try {
       const keys = await picksToKeys(); storeActive();
       const it = newPost(); it.fmt = fmtKey; it.date = $('#pDate').value; it.slides = keys.map(slideFor); it.sel = 0;
-      plan.items.unshift(it); pr.picks = []; renderProject(); activate(it);
-      prSay('New post added with ' + keys.length + ' photos.');
+      plan.items.unshift(it); pr.picks = []; renderProject(); activate(it); setPlanMode(true);
+      prSay('New post made with ' + keys.length + ' photos.');
     } catch(e){ prSay('Could not make the post. ' + e.message); }
   });
   $('#prAddTo').addEventListener('click', async () => {
@@ -1322,6 +1399,7 @@
       $('#pMsg').innerHTML = 'Saved <b></b> to Drive (' + posts.length + ' posts and a grid screenshot). <a target="_blank" rel="noopener">Open folder</a>';
       $('#pMsg b').textContent = d.name; $('#pMsg a').href = d.url;
       plan.link = sessionLink(d.name); $('#sesLink').hidden = false;
+      $('#sesName').value = d.name; markClean();
       loadSessionList();
     } catch(e){ $('#pMsg').textContent = 'The session did not save. ' + e.message; }
     btn.disabled = false;
@@ -1350,8 +1428,53 @@
       $('#sesName').value = name; plan.link = sessionLink(name); $('#sesLink').hidden = false;
       activate(items.find(x => x.wasActive) || items[0]);
       $('#pMsg').textContent = 'Opened "' + name + '": ' + items.length + ' posts. Move things around, then hit Save to Drive.';
+      markClean();
     } catch(err){ $('#pMsg').textContent = 'Could not open the session. ' + err.message; }
   }
+  plan.saved = null; plan.dirty = false;
+  function sesStatus(){
+    const el = $('#sesStatus'), n = $('#sesName').value.trim();
+    el.className = '';
+    if (!plan.saved){ el.textContent = n ? n + ' · not saved yet' : 'New session · not saved yet'; if (n || plan.items.some(i => i.kind === 'post' && i.slides.length)) el.className = 'dirty'; return; }
+    el.textContent = n + (plan.dirty ? ' · changes not saved' : ' · saved ' + plan.saved.toLocaleTimeString([], { hour:'numeric', minute:'2-digit' }));
+    el.className = plan.dirty ? 'dirty' : 'saved';
+  }
+  const markClean = () => { plan.saved = new Date(); plan.dirty = false; sesStatus(); };
+  const _rp = renderPlanner;
+  renderPlanner = function(){ _rp(); plan.dirty = true; sesStatus(); };
+  let sesList = [];
+  async function showSessions(){
+    $('#sesScreen').hidden = false; $('#ssMsg').textContent = 'Loading your sessions…';
+    try { sesList = (await apiGet({ action:'sessions' })).sessions; $('#ssMsg').textContent = sesList.length ? '' : 'No saved sessions yet. Start a new one.'; }
+    catch(e){ $('#ssMsg').textContent = 'Could not load sessions. ' + e.message; }
+    const g = $('#ssGrid'); g.querySelectorAll('.ssCard:not(.ssNew)').forEach(c => c.remove());
+    sesList.forEach(x => {
+      const c = document.createElement('button'); c.className = 'ssCard' + (x.name === $('#sesName').value.trim() ? ' cur' : '');
+      const b = document.createElement('b'), sp = document.createElement('span');
+      b.textContent = x.name.replace(/^\d{4}-\d{2}-\d{2} /, '');
+      sp.textContent = 'Started ' + (x.name.match(/^\d{4}-\d{2}-\d{2}/) || [''])[0] + (x.updated ? ' · last saved ' + new Date(x.updated).toLocaleString([], { month:'short', day:'numeric', hour:'numeric', minute:'2-digit' }) : '');
+      c.append(b, sp);
+      c.onclick = async () => {
+        if (plan.dirty && plan.items.some(it => it.kind === 'post' && it.slides.length) && !confirm('Open "' + x.name + '"? What is on the grid now has unsaved changes.')) return;
+        $('#sesScreen').hidden = true; if ($('#planner').hidden){ plan.mode = 'grid'; $('#openPlan').click(); } else setPlanMode(false);
+        await openSession(x.name);
+      };
+      g.appendChild(c);
+    });
+  }
+  $('#sesOpen').addEventListener('click', showSessions);
+  $('#ssClose').addEventListener('click', () => { $('#sesScreen').hidden = true; });
+  $('#ssNew').addEventListener('click', () => {
+    if (plan.dirty && plan.items.some(it => it.kind === 'post' && it.slides.length) && !confirm('Start a new session? What is on the grid now has unsaved changes.')) return;
+    const n = (prompt('Name the new session (for example: January grid):') || '').trim(); if (!n) return;
+    const it = newPost(); it.fmt = fmtKey;
+    plan.items = [it]; plan.active = null; activate(it);
+    $('#sesName').value = n; plan.saved = null; $('#sesLink').hidden = true;
+    $('#sesScreen').hidden = true; if ($('#planner').hidden){ plan.mode = 'grid'; $('#openPlan').click(); } else setPlanMode(false);
+    plan.dirty = false; sesStatus();
+    $('#pMsg').textContent = 'New session "' + n + '" started. Add posts, then press Save to Drive.';
+  });
+  $('#sesName').addEventListener('input', sesStatus);
   $('#sesSel').addEventListener('change', async e => {
     const name = e.target.value; if (!name) return;
     if (plan.items.some(it => it.kind === 'post' && it.slides.length) && !confirm('Open "' + name + '"? The posts on the grid now will be replaced (save them first if you need them).')){ e.target.value = ''; return; }
@@ -1361,7 +1484,7 @@
   { const q = new URLSearchParams(location.search).get('session');
     if (q){ setTimeout(() => { $('#openPlan').click(); openSession(q); }, 300); } }
   $('#openPlan').addEventListener('click', () => { if (!$('#prSel').options[2]) loadProjectList(); loadSessionList(); });
-  $('#openProj').addEventListener('click', () => { $('#openPlan').click(); planTab(true); setTimeout(() => { const s = $('#prSel'); s.scrollIntoView({block:'center'}); s.focus(); try { s.showPicker(); } catch(e){} }, 400); });
+  $('#openProj').addEventListener('click', () => { plan.mode = 'grid'; $('#openPlan').click(); setTimeout(() => { const s = $('#prSel'); s.scrollIntoView({block:'center'}); s.focus(); try { s.showPicker(); } catch(e){} }, 400); });
   const showStart = on => { $('#start').hidden = !on; };
   const openPicker = () => setTimeout(() => { const s = $('#prSel'); s.scrollIntoView({block:'center'}); s.focus(); try { s.showPicker(); } catch(e){} }, 400);
   $('#goHome').addEventListener('click', () => showStart(true));
@@ -1369,8 +1492,10 @@
   $('#start').addEventListener('click', e => {
     const b = e.target.closest('button[data-go]'); if (!b) return;
     const go = b.dataset.go; showStart(false);
-    if (go === 'post') return;
-    $('#openPlan').click(); planTab(true);
+    if (go === 'tour') return;
+    plan.mode = 'grid'; $('#openPlan').click();
+    if (go === 'post'){ $('#pNewPost').click(); return; }
+    if (go === 'grid'){ showSessions(); return; }
     if (go === 'proj') openPicker();
     if (go === 'up') setTimeout(() => $('#prUpload').click(), 300);
   });
@@ -1378,7 +1503,8 @@
   $('#pMove').addEventListener('click', () => {
     const on = !$('#tapMove').checked; $('#tapMove').checked = on;
     $('#pMove').classList.toggle('on', on); $('#rowLab').hidden = !on; plan.tapFrom = -1; plan.picTap = -1;
-    $('#pMsg').textContent = on ? 'Tap a post, then tap where it goes. Same for the photos of this post.' : '';
+    $('#pMsg').textContent = on ? 'Use the ‹ › arrows on each post, or tap a post and then tap where it goes. Press Rearrange again when done.' : '';
+    $('#pMove').textContent = on ? 'Done moving' : 'Rearrange';
     if (on) planTab(true); renderPlanGrid(); renderPlanPics();
   });
   $('#sesNew').addEventListener('click', () => {
@@ -1559,6 +1685,104 @@
 
   renderLib(); renderStrip();
   window.__studio = { slides: () => slides, groups: () => groups, sources: () => sources };
+})();
+</script>
+<div id="tip" hidden><div id="tipT"></div><div id="tipB"></div><div id="tipNav"><span id="tipN"></span><button class="small" id="tipX">Close</button><button class="small primary" id="tipNext">Next</button></div></div>
+<style>
+#tip{position:fixed;z-index:200;max-width:300px;background:#264232;color:#fff;border-radius:12px;padding:14px 16px;box-shadow:0 8px 30px rgba(0,0,0,.3);font:14px/1.45 system-ui,sans-serif}
+#tip[hidden]{display:none}#tipT{font-weight:700;font-size:15px;margin-bottom:4px}
+#tipNav{display:flex;gap:6px;align-items:center;margin-top:10px}#tipN{flex:1;opacity:.7;font-size:12px}
+#tip button{background:#fff;color:#264232;border:0}
+.tipOn{outline:4px solid #f0a500!important;outline-offset:3px;position:relative;z-index:150}
+</style>
+<script>
+(() => {
+  const $ = s => document.querySelector(s);
+  const TIPS = {
+    open:['Add photos or PDF','Brings photos or PDF pages into the post you are editing. You can also drag files anywhere onto the page.'],
+    saveAll:['Download','Saves every slide of this post to your computer as JPGs in one zip, ready to post.'],
+    helpBtn:['Help','Starts the tour. Right-click any button (or press and hold on a phone) to see what it does.'],
+    pHelp:['Help','Starts the tour. Right-click any button (or press and hold on a phone) to see what it does.'],
+    goHome:['Start','Back to the first screen with the five choices.'],
+    pHome:['Start','Back to the first screen with the five choices.'],
+    openProj:['Projects','Opens your photo library in Drive. Pick one project, or All my photos to see everything.'],
+    openPlan:['Planner','Opens the Instagram grid. If you were editing a post, it takes you back to that post.'],
+    sendOut:['Send this out','Makes a phone link of this post. People can swipe it, change the words and send them back to you. Only send cleared projects.'],
+    sesName:['Name this plan','Give the plan a short name. It saves to Drive as a dated folder, for example 2026-12-07 January grid.'],
+    sesOpen:['My sessions','Shows every saved session as a card, like Canva projects. Open one, or start a new one.'],
+    sesStatus:['Session status','Shows which session is open. Green means saved. Orange means there are changes Drive does not have yet.'],
+    sesSel:['Open a session','Reopens a plan someone saved before, with every post just as they left it.'],
+    sesNew:['New','Starts a clean plan. Save the current one first if you want to keep it.'],
+    sesSave:['Save to Drive','Saves the whole plan to Drive, with a picture of the grid. Nothing is overwritten: older saves are kept. Then use Copy link to send it.'],
+    sesLink:['Copy link','Copies a link that opens this exact plan. Send it to Anne or Richard; they can move things on their phone and press Save to Drive.'],
+    pClose:['Done','Closes the Planner and goes to the full editor.'],
+    pNewPost:['+ New post','Adds an empty post at the top of the grid and opens it.'],
+    pBack:['Back to grid','Returns to the grid. Everything in this post is kept.'],
+    pMove:['Rearrange','Turn this on, tap a post, then tap where it should go. Tick rows of 3 to move whole rows. On a computer you can also just drag.'],
+    prSel:['Projects','Choose a project to see its photos, All my photos to see everything, or + New project to start one.'],
+    prUpload:['Upload','Adds photos from your computer to a project in Drive. You can remove any with × before they save.'],
+    prStageGo:['Save to Drive','Uploads the photos in this box to the project. Remove any you do not want first.'],
+    prRow:['Make a row of 3','Turns your 3 picks into 3 posts side by side, left to right, at the top of the grid.'],
+    prPost:['New post','Makes one post from the photos you picked and opens it.'],
+    prAddTo:['Add to this post','Adds the photos you picked to the end of this post.'],
+    pNextPost:['Crop, add text and logo','Opens the full editor for this post. When you are done, press Planner to come back here.'],
+    pCap:['Caption','The words under the post. The phone preview updates as you type.'],
+    pDate:['Post date','When this should go out. It shows on the grid tile.'],
+    pDupPost:['Duplicate this whole post','Makes a copy of this post right after it, with the same photos, crops, text and caption. Good for trying a second version.'],
+    pNotes:['Notes','For the team only: tags, who approved it, anything to check.']
+  };
+  const tip = $('#tip'); let tour = null, lit = null;
+  function show(el, t, b, n){
+    if (lit) lit.classList.remove('tipOn'); lit = el; if (el) el.classList.add('tipOn');
+    $('#tipT').textContent = t; $('#tipB').textContent = b;
+    $('#tipN').textContent = n || ''; $('#tipNext').hidden = !tour; tip.hidden = false;
+    const r = el ? el.getBoundingClientRect() : { left:innerWidth/2 - 150, bottom:innerHeight/3, top:0 };
+    const w = tip.offsetWidth, h = tip.offsetHeight;
+    let x = Math.min(Math.max(8, r.left), innerWidth - w - 8), y = r.bottom + 10;
+    if (y + h > innerHeight - 8) y = Math.max(8, r.top - h - 10);
+    tip.style.left = x + 'px'; tip.style.top = y + 'px';
+  }
+  function hide(){ tip.hidden = true; tour = null; if (lit) lit.classList.remove('tipOn'); lit = null; }
+  $('#tipX').onclick = hide;
+  const visible = el => el && el.offsetParent !== null;
+  function step(){
+    while (tour && tour.i < tour.list.length){
+      const [id, t, b] = tour.list[tour.i++], el = id ? $('#' + id) : null;
+      if (id && !visible(el)) continue;
+      if (el) el.scrollIntoView({ block:'nearest' });
+      return show(el, t, b, tour.i + ' of ' + tour.list.length);
+    }
+    hide();
+  }
+  $('#tipNext').onclick = step;
+  function startTour(){
+    const inPlan = !$('#planner').hidden, post = $('#planner').classList.contains('postMode');
+    const list = !inPlan ? [
+      [null,'Welcome','This is where we plan Instagram. Photos live in Drive projects, posts are built here, and the grid shows how it all looks together.'],
+      ['openProj'].concat(TIPS.openProj), ['openPlan'].concat(TIPS.openPlan), ['open'].concat(TIPS.open), ['saveAll'].concat(TIPS.saveAll),
+      [null,'Tip','Right-click any button (or press and hold on a phone) to see what it does.']
+    ] : post ? [
+      [null,'This post','You are editing one post. The phone on the left shows it exactly as it will look.'],
+      ['prSel'].concat(TIPS.prSel), ['pPics','Photos in this post','Drag to change the order. × takes a photo out.'],
+      ['pCap'].concat(TIPS.pCap), ['pNextPost'].concat(TIPS.pNextPost), ['pBack'].concat(TIPS.pBack), ['sesSave'].concat(TIPS.sesSave)
+    ] : [
+      [null,'The grid','This is the Instagram grid. Your new posts sit above the six live ones, which never move.'],
+      ['pNewPost'].concat(TIPS.pNewPost), ['prSel'].concat(TIPS.prSel), ['prUpload'].concat(TIPS.prUpload),
+      ['pGrid','Open a post','Tap any post on the grid to open it on its own screen.'], ['pMove'].concat(TIPS.pMove),
+      ['sesName'].concat(TIPS.sesName), ['sesSave'].concat(TIPS.sesSave),
+      [null,'Tip','Right-click any button (or press and hold on a phone) to see what it does.']
+    ];
+    tour = { list, i:0 }; step();
+  }
+  $('#helpBtn').onclick = startTour; $('#pHelp').onclick = startTour;
+  $('#start').addEventListener('click', e => { if (e.target.closest('[data-go="tour"]')){ $('#start').hidden = true; startTour(); } });
+  const tipFor = el => { const t = el && el.closest('[id]'); let n = t; while (n && !TIPS[n.id]) n = n.parentElement && n.parentElement.closest('[id]'); return n; };
+  document.addEventListener('contextmenu', e => { const el = tipFor(e.target); if (!el) return; e.preventDefault(); tour = null; show(el, ...TIPS[el.id]); });
+  let hold;
+  document.addEventListener('touchstart', e => { const el = tipFor(e.target); if (!el) return; hold = setTimeout(() => { tour = null; show(el, ...TIPS[el.id]); }, 600); }, { passive:true });
+  ['touchend','touchmove'].forEach(t => document.addEventListener(t, () => clearTimeout(hold), { passive:true }));
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') hide(); });
+  document.addEventListener('click', e => { if (!tour && !tip.hidden && !tip.contains(e.target)) hide(); }, true);
 })();
 </script>
 </body>
