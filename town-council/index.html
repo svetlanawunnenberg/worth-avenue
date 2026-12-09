@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Town Council &middot; 150 Worth Avenue &middot; Fairfax &amp; Sammons</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../portal.css">
+<link rel="stylesheet" href="../menu.css">
+<style>
+  /* Town Council and ARCOM: public record only. Hearings, the live Town calendar, and a shelf for files. */
+  .tc{ max-width:1100px; margin:0 auto; padding:0 16px 60px; }
+  .tc-head{ text-align:center; padding:28px 0 4px; }
+  .tc-head .eyebrow{ font-size:10px; letter-spacing:.3em; text-transform:uppercase; color:#8A6D3B; margin:0 0 10px; }
+  .tc-head h1{ font-family:'EB Garamond',Georgia,serif; font-weight:500; font-size:clamp(1.7rem,4.4vw,2.5rem); margin:0; }
+  .tc-head p{ color:#3A342C; font-size:.92rem; margin:8px 0 0; }
+  .jump{ position:sticky; top:0; z-index:20; display:flex; justify-content:center; gap:6px; flex-wrap:wrap; padding:10px 0; background:#F4EFE4; border-bottom:1px solid #C9BFA6; margin:18px 0 0; }
+  .jump a{ font:500 10.5px/1 Inter,sans-serif; letter-spacing:.12em; text-transform:uppercase; color:#161310; text-decoration:none; padding:9px 11px; border:1px solid #161310; background:#fff; }
+  .jump a:hover,.jump a:focus-visible{ background:#161310; color:#fff; }
+  section{ scroll-margin-top:60px; }
+  .st{ display:flex; align-items:center; gap:12px; margin:34px 0 6px; font-size:10px; letter-spacing:.24em; text-transform:uppercase; color:#8A6D3B; }
+  .st::after{ content:''; flex:1; height:1px; background:#C9BFA6; }
+  h2{ font-family:'EB Garamond',Georgia,serif; font-weight:500; font-size:1.6rem; margin:0 0 6px; }
+  .lead{ margin:0 0 14px; color:#3A342C; font-size:.9rem; }
+  .card{ background:#fff; border:1px solid #C9BFA6; padding:16px 18px; margin:0 0 14px; }
+  .card h3{ font-family:'EB Garamond',Georgia,serif; font-weight:500; font-size:1.25rem; margin:0 0 4px; }
+  .card .meta{ font:500 10px/1.4 Inter,sans-serif; letter-spacing:.14em; text-transform:uppercase; color:#8A6D3B; margin:0 0 10px; }
+  .card ul{ margin:8px 0 0; padding-left:18px; } .card li{ margin:4px 0; font-size:.92rem; }
+  .pill{ display:inline-block; font:600 10px/1 Inter,sans-serif; letter-spacing:.12em; text-transform:uppercase; padding:6px 9px; border:1px solid #161310; margin:0 6px 6px 0; }
+  .pill.wait{ background:#8A6D3B; color:#fff; border-color:#8A6D3B; }
+  .vid{ position:relative; aspect-ratio:16/9; background:#161310; margin:10px 0; }
+  .vid iframe{ position:absolute; inset:0; width:100%; height:100%; border:0; }
+  .chap{ display:grid; grid-template-columns:repeat(auto-fill,minmax(230px,1fr)); gap:4px 18px; margin:8px 0 0; padding:0; list-style:none; }
+  .chap li{ font-size:.86rem; margin:0; } .chap a{ color:#161310; }
+  .chap b{ font:600 11px Inter,sans-serif; color:#8A6D3B; display:inline-block; min-width:52px; }
+  /* month calendar */
+  .cal-bar{ display:flex; align-items:center; justify-content:space-between; gap:8px; margin:0 0 8px; }
+  .cal-bar b{ font-family:'EB Garamond',Georgia,serif; font-weight:500; font-size:1.35rem; }
+  .cal-bar button{ font:500 11px Inter,sans-serif; padding:8px 12px; border:1px solid #161310; background:#fff; cursor:pointer; }
+  .cal{ display:grid; grid-template-columns:repeat(7,1fr); border-left:1px solid #C9BFA6; border-top:1px solid #C9BFA6; background:#fff; }
+  .cal .dow{ font:600 10px Inter,sans-serif; letter-spacing:.14em; text-transform:uppercase; padding:6px; color:#8A6D3B; border-right:1px solid #C9BFA6; border-bottom:1px solid #C9BFA6; }
+  .cal .d{ min-height:96px; padding:4px 5px; border-right:1px solid #C9BFA6; border-bottom:1px solid #C9BFA6; font-size:.75rem; }
+  .cal .d.out{ background:#F4EFE4; color:#aaa; } .cal .d.today{ outline:2px solid #8A6D3B; outline-offset:-2px; }
+  .cal .n{ font:600 11px Inter,sans-serif; }
+  .cal a.ev{ display:block; margin:3px 0 0; padding:3px 4px; background:#F4EFE4; color:#161310; text-decoration:none; line-height:1.25; border-left:3px solid #C9BFA6; }
+  .cal a.ev.tc{ border-left-color:#161310; } .cal a.ev.arc{ border-left-color:#8A6D3B; } .cal a.ev.live{ background:#8A6D3B; color:#fff; }
+  .cal-note{ font-size:.8rem; color:#3A342C; margin:8px 0 0; }
+  .files{ display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+  .slot{ border:1px dashed #8A6D3B; padding:12px; color:#3A342C; font-size:.85rem; margin:6px 0 0; }
+  @media (max-width:760px){ .files{ grid-template-columns:1fr; } .cal .d{ min-height:64px; font-size:.65rem; } .cal a.ev span{ display:none; } }
+</style>
+</head>
+<body>
+
+<div class="header-band">
+  <img src="../assets/burlington-header.png" alt="Burlington Arcade, Fairfax &amp; Sammons, New York ~ Palm Beach">
+</div>
+
+<div class="tc">
+  <div class="tc-head">
+    <p class="eyebrow">Public record &middot; Town of Palm Beach</p>
+    <h1>Town Council &amp; ARCOM</h1>
+    <p>Where 150 Worth Avenue stands with the Town: hearings, videos, this month&rsquo;s meetings, and the files.</p>
+  </div>
+
+  <nav class="jump" aria-label="On this page">
+    <a href="#now">Where it stands</a><a href="#tower">Water cooler</a><a href="#calendar">This month</a><a href="#hearings">Hearing videos</a><a href="#files">Files</a>
+  </nav>
+
+  <section id="now">
+    <div class="st">Where it stands &middot; 9 December 2026</div>
+    <h2>The main points</h2>
+    <div class="card">
+      <p class="meta">ARC 26-0062 &middot; The Esplanade, 150 Worth Avenue</p>
+      <span class="pill">Garage &amp; Worth Ave parapet: approved</span><span class="pill">Pergola: approved</span><span class="pill">Stair location: approved</span><span class="pill">Living wall: approved, if the easement is signed</span><span class="pill wait">Cooling tower: ARCOM 18 Dec</span><span class="pill wait">Interior style: comes back</span>
+      <ul>
+        <li><b>10 Nov 2026, Town Council</b> approved the site plan, the special exceptions for uses over 4,000 sq ft (restaurant, private club) and the parking variance. It sent two height variances to ARCOM first: the cooling tower and the parapet.</li>
+        <li><b>20 Nov 2026, ARCOM</b> approved the new garage entrance and its parapet variance on Worth Avenue, the reinstated pergola, the new stair location and the framed living wall (subject to the Garden Club easement addendum and Town sign-off).</li>
+        <li><b>Put off:</b> the cooling tower enclosure, to <b>18 December 2026</b>. The interior of the Via comes back later in one style with the exterior (railings, colors, awnings, lighting).</li>
+        <li><b>After ARCOM:</b> Town Council makes the final call on the heights.</li>
+        <li><b>19 Dec 2025, ARCOM</b> (ARC 25-0084) approved the former Saks facades 6 to 1, after Town Council had approved the parapet variance with a solid gate at the loading dock.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="tower">
+    <div class="st">The water cooler</div>
+    <h2>Cooling tower on the roof</h2>
+    <div class="card">
+      <p class="meta">Back at ARCOM &middot; Friday 18 December 2026</p>
+      <ul>
+        <li>A 45-year-old cooling tower sits on the south side of the roof over the pump room. It cannot be seen from Worth Avenue or South County Road; it can be seen from the Colony Hotel to the south and Winthrop House to the east.</li>
+        <li>The new equipment is larger. The variance asks for <b>25 feet where 10 feet is allowed</b> above the roof. Staff found no variance on record for the old unit.</li>
+        <li>The proposal enlarges the pump room and screens the equipment: clay barrel tile in a fish-scale pattern (or breeze block), with planting.</li>
+        <li>Town Council also asked whether the taller parapet should continue along the south side to keep car lights off the Colony.</li>
+        <li>In November ARCOM found the enclosure &ldquo;charming&rdquo; but still large, noted it was not in the packet, and deferred it so the design could be refined.</li>
+      </ul>
+      <p class="lead" style="margin-top:10px">Watch: <a href="https://youtu.be/49LlqhTX7rQ?t=1111" target="_blank" rel="noopener">staff on the tower (18:31)</a> &middot; <a href="https://youtu.be/49LlqhTX7rQ?t=2262" target="_blank" rel="noopener">Anne on the tower (37:42)</a> &middot; <a href="https://youtu.be/49LlqhTX7rQ?t=4326" target="_blank" rel="noopener">the deferral (1:12:06)</a></p>
+    </div>
+  </section>
+
+  <section id="calendar">
+    <div class="st">Town meetings</div>
+    <h2>This month at Town Hall</h2>
+    <p class="lead">Live from the Town&rsquo;s own meeting calendar. Tap a meeting for its agenda, packet and livestream. Black edge: Town Council. Gold edge: ARCOM.</p>
+    <div class="cal-bar"><button type="button" id="calPrev">&lsaquo; Prev</button><b id="calTitle">&nbsp;</b><button type="button" id="calNext">Next &rsaquo;</button></div>
+    <div class="cal" id="cal"></div>
+    <p class="cal-note" id="calNote">Loading the Town calendar&hellip;</p>
+    <p class="cal-note">The Town&rsquo;s site does not allow its calendar to be shown inside other pages, so this one reads the same list. <a href="https://palmbeachfl.portal.civicclerk.com/" target="_blank" rel="noopener">Open the Town&rsquo;s calendar &#8599;</a> &middot; <a href="https://www.townofpalmbeach.com/385/MayorTown-Council" target="_blank" rel="noopener">Mayor &amp; Town Council &#8599;</a></p>
+  </section>
+
+  <section id="hearings">
+    <div class="st">Hearing videos</div>
+    <h2>Both ARCOM hearings, by chapter</h2>
+
+    <div class="card">
+      <h3>20 November 2026 &middot; ARC 26-0062</h3>
+      <p class="meta">The Esplanade &middot; cooling tower put off to 18 December</p>
+      <div class="vid"><iframe src="https://www.youtube-nocookie.com/embed/49LlqhTX7rQ?start=623" title="ARCOM, 20 November 2026" loading="lazy" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>
+      <ul class="chap" data-v="49LlqhTX7rQ">
+        <li data-t="10:23">The item opens</li><li data-t="11:49">Staff report: the project</li><li data-t="13:11">Staff: what Town Council did</li><li data-t="13:54">Staff: garage, shop, parapet, stair</li><li data-t="17:12">Staff: pergola and living wall</li><li data-t="18:31">Staff: the cooling tower</li><li data-t="24:09">Anne presents the building</li><li data-t="28:26">Anne: facade changes and garage</li><li data-t="33:20">Anne: the living wall</li><li data-t="37:42">Anne: the cooling tower</li><li data-t="42:28">Anne: parapet and car lights</li><li data-t="46:05">Jorge Sanchez: plants</li><li data-t="48:44">The easement question</li><li data-t="49:46">One at a time; the style debate</li><li data-t="55:51">Mr. Karakul: the south side</li><li data-t="59:04">The garage, piece by piece</li><li data-t="1:00:35">Public comment: Susan Riley</li><li data-t="1:03:01">Public comment: the Colony</li><li data-t="1:04:18">Public comment: Garden Club</li><li data-t="1:05:26">Public comment: Winthrop House</li><li data-t="1:07:02">The garage votes</li><li data-t="1:12:06">The cooling tower is put off</li><li data-t="1:14:44">The stair and the interior</li><li data-t="1:23:48">The living wall vote</li><li data-t="1:25:57">Drawings, not renderings</li><li data-t="1:27:44">The pergola</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h3>19 December 2025 &middot; ARC 25-0084</h3>
+      <p class="meta">The former Saks facades &middot; approved 6 to 1</p>
+      <div class="vid"><iframe src="https://www.youtube-nocookie.com/embed/QfOlzXOnTcM?start=189" title="ARCOM, 19 December 2025" loading="lazy" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>
+      <ul class="chap" data-v="QfOlzXOnTcM">
+        <li data-t="3:09">The item opens</li><li data-t="5:29">Anne presents the site and plan</li><li data-t="9:21">Style, color and awnings</li><li data-t="12:31">Landscape and the west passage</li><li data-t="14:55">The living wall</li><li data-t="18:25">Mr. Phoenix</li><li data-t="24:34">Ms. Patterson</li><li data-t="27:26">Ms. Catlin</li><li data-t="29:59">Ms. Connaughton</li><li data-t="34:51">The chair</li><li data-t="38:57">Public comment: the Colony</li><li data-t="42:00">The motion</li><li data-t="42:46">The living wall easement</li><li data-t="47:40">The vote</li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="files">
+    <div class="st">Files</div>
+    <h2>Files and links</h2>
+    <div class="files">
+      <div class="card"><h3>ARCOM</h3><p class="meta">Agendas, packets, staff reports</p>
+        <ul id="filesArcom"><li><a href="https://palmbeachfl.portal.civicclerk.com/" target="_blank" rel="noopener">20 Nov 2026 agenda and packet (Town portal) &#8599;</a></li></ul>
+        <div class="slot">Space for ARCOM files. Links coming.</div></div>
+      <div class="card"><h3>Town Council</h3><p class="meta">Agendas, packets, minutes</p>
+        <ul id="filesTc"><li><a href="https://palmbeachfl.portal.civicclerk.com/" target="_blank" rel="noopener">10 Nov 2026 Development Review agenda and packet (Town portal) &#8599;</a></li></ul>
+        <div class="slot">Space for Town Council files. Links coming.</div></div>
+    </div>
+  </section>
+</div>
+
+<script>
+/* chapter links: each line becomes a link to that minute of its video */
+document.querySelectorAll('.chap').forEach(function(ul){
+  var v = ul.getAttribute('data-v');
+  ul.querySelectorAll('li').forEach(function(li){
+    var t = li.getAttribute('data-t'), s = t.split(':').reduce(function(a,b){ return a*60 + +b; }, 0);
+    li.innerHTML = '<a href="https://youtu.be/' + v + '?t=' + s + '" target="_blank" rel="noopener"><b>' + t + '</b>' + li.textContent + '</a>';
+  });
+});
+
+/* month calendar, read from the Town's public CivicClerk list */
+(function(){
+  var API = 'https://palmbeachfl.api.civicclerk.com/v1/Events', PORTAL = 'https://palmbeachfl.portal.civicclerk.com/event/';
+  var now = new Date(), y = now.getFullYear(), m = now.getMonth();
+  var MON = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+  function pad(n){ return (n < 10 ? '0' : '') + n; }
+  function draw(){
+    var cal = document.getElementById('cal'), note = document.getElementById('calNote');
+    document.getElementById('calTitle').textContent = MON[m] + ' ' + y;
+    cal.innerHTML = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map(function(d){ return '<div class="dow">' + d + '</div>'; }).join('');
+    var first = new Date(y, m, 1), start = new Date(y, m, 1 - first.getDay()), cells = {};
+    for(var i = 0; i < 42; i++){
+      var d = new Date(start); d.setDate(start.getDate() + i);
+      if(i >= 35 && d.getMonth() !== m) break;
+      var key = d.getFullYear() + '-' + pad(d.getMonth()+1) + '-' + pad(d.getDate());
+      var c = document.createElement('div');
+      c.className = 'd' + (d.getMonth() !== m ? ' out' : '') + (d.toDateString() === now.toDateString() ? ' today' : '');
+      c.innerHTML = '<div class="n">' + d.getDate() + '</div>';
+      cal.appendChild(c); cells[key] = c;
+    }
+    note.textContent = 'Loading the Town calendar…';
+    var from = y + '-' + pad(m+1) + '-01T00:00:00Z', to = (m === 11 ? (y+1) + '-01' : y + '-' + pad(m+2)) + '-01T00:00:00Z';
+    fetch(API + '?$filter=startDateTime ge ' + from + ' and startDateTime lt ' + to + '&$orderby=startDateTime&$top=100')
+      .then(function(r){ return r.json(); })
+      .then(function(j){
+        var list = j.value || [];
+        list.forEach(function(e){
+          var key = e.startDateTime.slice(0,10), c = cells[key]; if(!c) return;
+          var name = e.eventName || '', cat = e.categoryName || '';
+          var a = document.createElement('a');
+          a.className = 'ev' + (/Town Council/i.test(cat) ? ' tc' : '') + (/Architectural/i.test(name + cat) ? ' arc' : '') + (e.isLive ? ' live' : '');
+          a.href = PORTAL + e.id; a.target = '_blank'; a.rel = 'noopener';
+          var hh = e.startDateTime.slice(11,16);
+          a.innerHTML = '<b>' + hh + '</b> <span>' + name.replace(/</g,'&lt;') + '</span>' + (e.isLive ? ' · LIVE' : '');
+          a.title = name;
+          c.appendChild(a);
+        });
+        note.textContent = list.length ? list.length + ' meetings this month. Times are as the Town lists them.' : 'No meetings posted yet for this month.';
+        if(y === 2026 && m === 11 && !list.some(function(e){ return /Architectural/i.test(e.eventName); }))
+          note.textContent += ' ARCOM on 18 December is not posted on the Town calendar yet.';
+      })
+      .catch(function(){ note.innerHTML = 'Could not reach the Town calendar right now. <a href="https://palmbeachfl.portal.civicclerk.com/" target="_blank" rel="noopener">Open it on the Town site &#8599;</a>'; });
+  }
+  document.getElementById('calPrev').onclick = function(){ if(--m < 0){ m = 11; y--; } draw(); };
+  document.getElementById('calNext').onclick = function(){ if(++m > 11){ m = 0; y++; } draw(); };
+  draw();
+})();
+</script>
+<script src="../portal-data.js"></script>
+<script src="../portal.js"></script>
+</body>
+</html>
