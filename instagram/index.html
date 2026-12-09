@@ -109,6 +109,24 @@
 #start button,#start a{display:block;text-align:left;padding:16px 18px;border:1px solid var(--line,#ccc);border-radius:12px;background:#fff;color:inherit;text-decoration:none;cursor:pointer;font:inherit}
 #start button:hover,#start a:hover{border-color:var(--green)}
 #start b{display:block;font-size:17px}#start span{color:var(--muted,#777);font-size:13px}
+#dlDlg .dlO{border:1px solid var(--line);border-radius:10px;padding:10px;cursor:pointer;line-height:1.3}#dlDlg .dlO:has(input:checked){border-color:var(--green);background:#eef4ef}
+#start .social{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+#start .soc{display:flex!important;flex-direction:column;align-items:center;gap:6px;padding:12px 6px!important;text-align:center!important}
+#start .soc svg{width:30px;height:30px}#start .soc.on{color:var(--ink);border-color:var(--ink)}
+#start .soc:disabled{opacity:.4;cursor:default}#start .soc span{font-size:12px}
+#start .stSmall{display:flex;gap:10px;justify-content:center}
+#start .stSmall button,#start .stSmall a{padding:8px 12px!important;font-size:13px;border:0!important;background:none!important;text-decoration:underline}
+#start .stIn{position:relative;z-index:2}
+.feedRail{position:fixed;top:0;bottom:0;width:150px;display:flex;gap:6px;overflow:hidden;opacity:.55;pointer-events:none;z-index:1}
+.feedRail.left{left:14px}.feedRail.right{right:14px}
+.fr{flex:1;display:flex;flex-direction:column;gap:6px}
+.fr img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:4px;display:block}
+.fr.up{animation:frUp 90s linear infinite}.fr.down{animation:frDown 90s linear infinite}
+@keyframes frUp{from{transform:translateY(0)}to{transform:translateY(-50%)}}
+@keyframes frDown{from{transform:translateY(-50%)}to{transform:translateY(0)}}
+@media (max-width:900px){.feedRail{width:70px}.feedRail .fr:nth-child(2){display:none}}
+@media (max-width:600px){.feedRail{display:none}}
+@media (prefers-reduced-motion:reduce){.fr{animation:none!important}}
 </style>
 </head>
 <body>
@@ -123,13 +141,25 @@
       Add photos or PDF</button>
     <input id="file" type="file" accept="image/*,application/pdf,.pdf" multiple hidden>
     <button id="saveOne" disabled hidden>Save this slide</button>
-    <button id="saveAll" disabled title="Download every slide as JPGs in one zip">Download</button>
+    <button id="saveAll" disabled title="Download this post as JPEG, PNG, PDF or GIF">Download</button>
     <button id="helpBtn" title="Quick tour">? Help</button>
     <button id="goHome" title="Back to the start screen">Start</button>
     <button id="openProj" title="See your projects, add photos to one">Projects</button>
     <button id="openPlan" class="primary" title="See the grid, plan posts, save to Drive">Planner</button>
     <button id="sendOut" disabled title="Make a phone link people can open, edit the words, and send back">Send this out</button>
   </div>
+  <dialog id="dlDlg" style="border:1px solid var(--line);border-radius:14px;padding:20px;max-width:380px;width:92vw;font:15px system-ui,sans-serif">
+    <b style="font-size:17px">Download this post</b>
+    <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:14px 0" id="dlFmt">
+      <label class="dlO"><input type="radio" name="dlf" value="jpeg" checked> <b>JPEG</b><br><small>Best for Instagram</small></label>
+      <label class="dlO"><input type="radio" name="dlf" value="png"> <b>PNG</b><br><small>Sharpest, bigger files</small></label>
+      <label class="dlO"><input type="radio" name="dlf" value="pdf"> <b>PDF</b><br><small>All slides, one file</small></label>
+      <label class="dlO"><input type="radio" name="dlf" value="gif"> <b>GIF</b><br><small>Slides play as a loop</small></label>
+    </div>
+    <label id="dlZipL" style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="dlZip" checked> Put the slides in one zip</label>
+    <div class="hint" id="dlNote" style="margin-top:8px"></div>
+    <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:16px"><button class="small" id="dlCancel">Cancel</button><button class="primary" id="dlGo">Download</button></div>
+  </dialog>
   <dialog id="shareDlg" style="border:1px solid var(--line);border-radius:14px;padding:20px;max-width:440px;width:92vw;font:15px system-ui,sans-serif">
     <div id="shareForm">
       <b style="font-size:17px">Send this out</b>
@@ -157,12 +187,24 @@
     .phone .av{width:34px;height:34px;border-radius:50%;background:#264232;flex:none}
     .phone .stats{display:flex;justify-content:space-around;text-align:center;font-size:12px;padding:0 10px 10px;border-bottom:1px solid #eee}
     .phone .stats b{display:block;font-size:15px}
-    #pGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:2px}
+    #pGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;max-height:620px;overflow-y:auto;overscroll-behavior:contain}
+    .igHead{padding:0 14px 0;font-size:13px;line-height:1.35}
+    .igTop{display:flex;align-items:center;gap:10px;font-size:17px;margin-bottom:10px}.igTop .pAcct{font-size:17px}
+    .igMode{margin-left:auto;width:30px;height:30px;min-height:0;padding:0;border-radius:50%;justify-content:center;font-size:15px}
+    .igRow{display:flex;align-items:center;gap:18px}.igRow img{width:80px;height:80px;border-radius:50%;flex:none}
+    .igStats{flex:1;display:flex;justify-content:space-between;text-align:center;font-size:12px}.igStats b{display:block;font-size:16px}
+    .igBio{margin:10px 0}.igMuted{color:#737373}.igAt{color:#00376b}.igLink{font-weight:600}
+    .igBtns{display:flex;gap:6px;margin-bottom:10px}.igBtns span{flex:1;text-align:center;background:#efefef;border-radius:8px;padding:7px 0;font-weight:600}
+    .igTabs{display:flex;justify-content:space-around;border-top:1px solid #ddd;font-size:18px;color:#999}.igTabs span{padding:8px 0;flex:1;text-align:center}.igTabs .on{color:#111;border-top:1px solid #111;margin-top:-1px}
+    .phone.night{background:#000;color:#f5f5f5;border-color:#333}.phone.night .igMuted{color:#a8a8a8}.phone.night .igAt{color:#e0f1ff}
+    .phone.night .igBtns span{background:#262626}.phone.night .igTabs{border-color:#262626}.phone.night .igTabs .on{color:#fff;border-color:#fff}
+    .phone.night #pGrid .gt{background:#1a1a1a}
+    .phone.night .ph b,.phone.night #pPostCap{color:#f5f5f5}
     #pGrid .gt{position:relative;aspect-ratio:3/4;background:#e6e6e6;cursor:grab;overflow:hidden}
     #pGrid .gt canvas{width:100%;height:100%;display:block}
-    #pGrid .gt.new{outline:3px solid #0095f6;outline-offset:-3px}
+    #pGrid .gt.new{outline:3px solid var(--green);outline-offset:-3px}
     #pGrid .gt.over{outline:3px dashed var(--green);outline-offset:-3px}
-    #pGrid .gt .tag{position:absolute;left:6px;top:6px;background:#0095f6;color:#fff;font-size:11px;font-weight:700;border-radius:6px;padding:1px 6px}
+    #pGrid .gt .tag{position:absolute;left:6px;top:6px;background:var(--green);color:#fff;font-size:10px;font-weight:600;letter-spacing:.06em;border-radius:3px;padding:1px 6px}
     #pGrid .gt .x{position:absolute;right:4px;top:4px;width:22px;height:22px;min-height:0;padding:0;border-radius:50%;border:0;background:rgba(0,0,0,.6);color:#fff;font-size:13px;justify-content:center}
     #pPostView{position:relative;background:#eee;overflow:hidden}
     #pPostView canvas{width:100%;display:block}
@@ -201,30 +243,37 @@
     @media (max-width:700px){ #planner .pBody{padding:10px;gap:14px} #planner .pTop{padding:8px 10px} #planner .pTop h2{display:none} .phone{width:100%;max-width:375px} .pSide{width:100%} }
   </style>
   <div id="start">
+    <div class="feedRail left"><div class="fr up"></div><div class="fr down"></div></div>
+    <div class="feedRail right"><div class="fr down"></div><div class="fr up"></div></div>
     <div class="stIn">
-      <h2>What do you want to do?</h2>
-      <button data-go="proj"><b>Look through projects</b><span>See every photo you have uploaded</span></button>
-      <button data-go="up"><b>Upload photos</b><span>Add a batch to a project in Drive</span></button>
-      <button data-go="grid"><b>My sessions</b><span>Open a saved grid plan, or start a new one</span></button>
-      <button data-go="post"><b>Make one post</b><span>Crop, add text and the logo</span></button>
-      <button data-go="tour"><b>Show me around</b><span>A one-minute tour of how this works</span></button>
-      <a href="https://www.instagram.com/fairfaxandsammons/" target="_blank" rel="noopener"><b>Open our Instagram</b><span>See what is live now</span></a>
+      <p class="stKick">Fairfax &amp; Sammons</p><h2>Post Studio</h2>
+      <button data-go="draft" id="draftCard" hidden style="border:2px solid var(--green)"><b>Pick up where you left off</b><span id="draftInfo"></span></button>
+      <button data-go="proj"><b>Media</b><span>Add photos or look through everything you have uploaded</span></button>
+      <button data-go="grid"><b>Campaigns</b><span>Open a saved grid plan, or start a new one</span></button>
+      <div class="social">
+        <button data-go="ig" class="soc on" title="Instagram: plan the grid"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg><span>Instagram</span></button>
+        <button class="soc" disabled title="Coming soon"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 3a2 2 0 110 4 2 2 0 010-4zM3 9h3v12H3zM9 9h3v1.7c.5-.9 1.7-2 3.6-2 3.4 0 4.4 2.1 4.4 5.4V21h-3v-6.2c0-1.6-.3-3-2-3s-2.1 1.3-2.1 3V21H9z"/></svg><span>LinkedIn</span></button>
+        <button class="soc" disabled title="Coming soon"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 00-3.6 19.3c-.1-.8-.2-2 0-2.9l1.3-5.5s-.3-.7-.3-1.6c0-1.5.9-2.7 2-2.7.9 0 1.4.7 1.4 1.6 0 1-.6 2.4-.9 3.7-.3 1.1.6 2 1.7 2 2 0 3.5-2.1 3.5-5.2 0-2.7-2-4.6-4.8-4.6-3.3 0-5.2 2.5-5.2 5 0 1 .4 2.1.9 2.7l.1.4-.3 1.3c0 .2-.2.3-.4.2-1.4-.7-2.3-2.7-2.3-4.4 0-3.6 2.6-6.9 7.5-6.9 3.9 0 7 2.8 7 6.6 0 3.9-2.5 7.1-5.9 7.1-1.2 0-2.3-.6-2.6-1.3l-.7 2.7c-.3 1-1 2.2-1.4 2.9A10 10 0 1012 2z"/></svg><span>Pinterest</span></button>
+        <button class="soc" disabled title="Coming soon"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M22 8.2a3 3 0 00-2.1-2.1C18 5.6 12 5.6 12 5.6s-6 0-7.9.5A3 3 0 002 8.2 31 31 0 001.6 12 31 31 0 002 15.8a3 3 0 002.1 2.1c1.9.5 7.9.5 7.9.5s6 0 7.9-.5a3 3 0 002.1-2.1c.4-1.2.4-3.8.4-3.8s0-2.6-.4-3.8zM10 15V9l5.2 3z"/></svg><span>YouTube</span></button>
+      </div>
+      <button data-go="post"><b>Post editor</b><span>Crop, adjust, add text and the logo</span></button>
+      <div class="stSmall"><button data-go="tour">Show me around</button><a href="https://www.instagram.com/fairfaxandsammons/" target="_blank" rel="noopener">Open our live Instagram ↗</a></div>
     </div>
   </div>
   <div id="sesScreen" hidden>
     <div class="ssIn">
-      <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px"><h2 style="margin:0 auto 0 0">My sessions</h2><button class="small" id="ssClose">Close</button></div>
-      <p class="hint" style="margin:0 0 14px">A session is one grid plan, saved as its own dated folder in Drive. Open one to keep working, or start a new one.</p>
-      <div id="ssGrid"><button class="ssCard ssNew" id="ssNew"><b>+ New session</b><span>Start a fresh grid</span></button></div>
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px"><h2 style="margin:0 auto 0 0">Campaigns</h2><button class="small" id="ssClose">Close</button></div>
+      <p class="hint" style="margin:0 0 14px">A campaign is one grid plan, saved as its own dated folder in Drive. Open one to keep working, or start a new one.</p>
+      <div id="ssGrid"><button class="ssCard ssNew" id="ssNew"><b>+ New campaign</b><span>Start a fresh grid</span></button></div>
       <div id="ssMsg" class="hint" style="margin-top:10px"></div>
     </div>
   </div>
   <div id="planner" hidden>
     <div class="pTop">
       <h2>Planner</h2>
-      <input id="sesName" placeholder="Name this session" class="pIn" style="width:170px" title="Saved as a dated folder in Drive">
+      <input id="sesName" placeholder="Name this campaign" class="pIn" style="width:170px" title="Saved as a dated folder in Drive">
       <span id="sesStatus" title="Which session is open, and whether it is saved"></span>
-      <button class="small" id="sesOpen">My sessions</button>
+      <button class="small" id="sesOpen">Campaigns</button>
       <select id="sesSel" hidden><option value="">Open…</option></select>
       <button class="small" id="sesNew" hidden>New</button>
       <button class="primary" id="sesSave">Save to Drive</button>
@@ -246,11 +295,20 @@
           <input type="checkbox" id="tapMove" hidden>
         </div>
         <div class="phone" id="pGridPhone">
-          <div class="ph" style="gap:16px;align-items:center"><img src="planner-base/avatar.jpg" alt="" style="width:78px;height:78px;border-radius:50%;flex:none">
-            <div style="flex:1"><b class="pAcct" style="font-size:16px">fairfaxandsammons</b>
-              <div class="stats" style="border:0;padding:6px 0 0;justify-content:space-between"><div><b id="pPostsN">1,201</b>posts</div><div><b>22.5K</b>followers</div><div><b>3,574</b>following</div></div></div></div>
-          <div style="padding:0 14px 10px;font-size:13px;line-height:1.35;border-bottom:1px solid #eee"><b>Fairfax &amp; Sammons Architecture</b><br>
-            <span style="color:#737373">Architectural Designer</span><br>Full service architecture firm of <span style="color:#00376b">@fairfaxanne</span> and <span style="color:#00376b">@sammons.richard</span> with two locations, New York and Palm Beach…</div>
+          <div class="igHead">
+            <div class="igTop"><b class="pAcct">fairfaxandsammons</b><span style="font-weight:700">···</span>
+              <button class="igMode" id="igNight" title="Switch day / night look">☾</button></div>
+            <div class="igRow"><img src="planner-base/avatar.jpg" alt="">
+              <div class="igStats"><div><b id="pPostsN">1,201</b>posts</div><div><b>22.5K</b>followers</div><div><b>3,574</b>following</div></div></div>
+            <div class="igBio"><b>Fairfax &amp; Sammons Architecture</b><br>
+              <span class="igMuted">Architectural Designer</span><br>
+              Full service architecture firm of <span class="igAt">@fairfaxanne</span> and <span class="igAt">@sammons.richard</span> with two locations, New York and Palm Beach, partnering with clients worldwide<br>
+              <span class="igMuted">2 Sniffen Court, New York, New York 10016</span><br>
+              <b class="igLink">🔗 linkin.bio/timelessarchitecture and 1 more</b><br>
+              <b class="igLink">@ fairfaxandsammons</b></div>
+            <div class="igBtns"><span>Following ⌄</span><span>Message</span></div>
+            <div class="igTabs"><span class="on">▦</span><span>▶</span><span>◫</span></div>
+          </div>
           <div id="pGrid"></div>
         </div>
         <div class="phone" id="pPostPhone" hidden>
@@ -295,7 +353,18 @@
           <div style="flex:1"><label for="pDate">Post date</label><input type="date" id="pDate"></div>
         </div>
         <label for="pNotes">Notes</label><textarea id="pNotes" rows="2" placeholder="Tags, who approved…"></textarea>
-        <button class="primary" id="pNextPost" style="margin-top:12px;width:100%">Crop, add text and logo</button>
+        <div class="step" style="margin-top:18px"><i>3</i> Quick edit <span class="hint" style="font:13px system-ui">(the slide showing on the phone)</span></div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">
+          <button class="small" id="qCrop">Crop</button>
+          <button class="small" id="qFlip">Flip</button>
+          <button class="small" id="qBox">Shadow box</button>
+          <button class="small" id="qFit">Show whole photo</button>
+        </div>
+        <div id="qCropBox" hidden style="margin-top:8px">
+          <div class="zoom" style="display:flex;gap:8px;align-items:center">Show more <input type="range" id="qZoom" min="0" max="1000" style="flex:1"> Zoom in</div>
+          <div class="hint">Drag the photo on the phone to move it. Press Crop again when done.</div>
+        </div>
+        <button class="primary" id="pNextPost" style="margin-top:12px;width:100%">More editing: text, logo, eraser, colour</button>
         <button class="small" id="pDupPost" style="margin-top:8px;width:100%">Duplicate this whole post</button>
         </div>
 
@@ -324,9 +393,11 @@
   <section class="work">
     <div class="formats" id="formats">
       <b>Shape</b>
-      <button class="pill on" data-f="portrait">Portrait 4:5</button>
-      <button class="pill" data-f="story">Story 9:16</button>
-      <button class="pill" data-f="landscape">Landscape</button>
+      <button class="pill on" data-f="portrait" title="1080 x 1350, the Instagram feed size">Instagram 4:5</button>
+      <button class="pill" data-f="square" title="1080 x 1080">Square</button>
+      <button class="pill" data-f="story" title="1080 x 1920">Story 9:16</button>
+      <button class="pill" data-f="landscape" title="1080 x 566">Landscape</button>
+      <button class="pill" data-f="custom" title="Type your own width and height">Custom…</button>
     </div>
 
     <div class="stage" id="stage">
@@ -351,6 +422,24 @@
           <button class="sw" data-bg="#264232" style="background:#264232" title="Green"></button>
         </span>
         <span class="hint">Drag the picture to move it.</span>
+      </div>
+      <div class="row" id="fxRow">
+        <span class="lab">Photo</span>
+        <div class="zoom">Brightness <input type="range" id="fxB" min="-60" max="60" value="0"></div>
+        <div class="zoom">Contrast <input type="range" id="fxC" min="-60" max="60" value="0"></div>
+        <div class="zoom">Colour <input type="range" id="fxS" min="-100" max="80" value="0"></div>
+        <div class="zoom">Warmth <input type="range" id="fxT" min="-60" max="60" value="0"></div>
+        <button class="small" id="fxReset">Reset</button>
+        <button class="small" id="fxAll" title="Copy these photo settings, shadow box and border to every slide">Use on all slides</button>
+      </div>
+      <div class="row">
+        <span class="lab">Style</span>
+        <button class="small" id="bFlip" title="Mirror the photo left to right">Flip</button>
+        <button class="small" id="bBox" title="Photo floats on the border colour with a soft shadow">Shadow box</button>
+        <button class="small" id="bErase" title="Paint over spots with the border colour">Eraser</button>
+        <div class="zoom" id="eraseSz" hidden>Brush <input type="range" id="eraseR" min="1" max="12" value="4"></div>
+        <button class="small" id="bUndoErase" hidden>Undo</button>
+        <button class="small" id="bClearErase" hidden>Clear eraser</button>
       </div>
       <div class="row">
         <span class="lab">Logo</span>
@@ -619,10 +708,10 @@
   }
 
   /* ---------- slides ---------- */
-  function ctl(s){ return s.grp ? groups[s.grp.id] : s; }
+  function ctl(s){ return s.grp && groups[s.grp.id] ? groups[s.grp.id] : s; }
   function view(s){
     const o = ctl(s);
-    if (!s.grp) return { cx:o.cx, cy:o.cy, w:o.w };
+    if (!s.grp || o === s) return { cx:o.cx, cy:o.cy, w:o.w };
     if (o.pano){
       const sw = o.w / 3, off = s.grp.kind === 'cover' ? s.grp.i * PANO_STEP : s.grp.i;
       return { cx: o.cx - o.w / 2 + (off + 0.5) * sw, cy:o.cy, w:sw };
@@ -680,16 +769,41 @@
     g.imageSmoothingQuality = 'high';
     g.drawImage(cur, cx, cy, cw, ch, dx, dy, dw, dh);
   }
-  function paint(g, s, W, H, small){
+  const FX0 = { b:0, c:0, s:0, t:0 };
+  function fxFilter(f){
+    if (!f || (!f.b && !f.c && !f.s && !f.t)) return 'none';
+    return 'brightness(' + (100 + f.b) + '%) contrast(' + (100 + f.c) + '%) saturate(' + (100 + f.s) + '%)' +
+      (f.t > 0 ? ' sepia(' + (f.t * 0.35) + '%)' : f.t < 0 ? ' hue-rotate(' + (f.t * 0.25) + 'deg)' : '');
+  }
+  function paint(g, s, W, H, small, inner){
     g.fillStyle = s.bg; g.fillRect(0, 0, W, H);
     const a = assets.get(s.src);
     if (!a) return;
+    if (s.box && !inner){
+      const m = Math.round(W * 0.09), iw = W - 2 * m, ih = Math.round(iw * H / W), oy = Math.round((H - ih) / 2);
+      const c = document.createElement('canvas'); c.width = iw; c.height = ih;
+      paint(c.getContext('2d'), s, iw, ih, small, true);
+      g.save(); g.shadowColor = 'rgba(0,0,0,.35)'; g.shadowBlur = W * 0.03; g.shadowOffsetY = W * 0.012;
+      g.drawImage(c, m, oy); g.restore();
+      paintErase(g, s, W, H); paintMarks(g, s, W, H); return;
+    }
     const v = view(s), w = v.w, h = w * H / W, x = v.cx - w / 2, y = v.cy - h / 2, k = W / w;
     const sx = Math.max(0, x), sy = Math.max(0, y), ex = Math.min(a.w, x + w), ey = Math.min(a.h, y + h);
     if (ex <= sx || ey <= sy) return;
     const src = small ? a.small : a.big, r = src.width / a.w;
+    g.filter = fxFilter(s.fx);
+    if (s.flip){ g.save(); g.translate(W, 0); g.scale(-1, 1); }
     drawScaled(g, src, sx * r, sy * r, (ex - sx) * r, (ey - sy) * r, (sx - x) * k, (sy - y) * k, (ex - sx) * k, (ey - sy) * k);
-    paintMarks(g, s, W, H);
+    g.filter = 'none';
+    if (s.flip) g.restore();
+    if (inner) return;
+    paintErase(g, s, W, H); paintMarks(g, s, W, H);
+  }
+  function paintErase(g, s, W, H){
+    if (!s.erase || !s.erase.length) return;
+    g.save(); g.fillStyle = s.bg;
+    s.erase.forEach(p => { g.beginPath(); g.arc(p[0] * W, p[1] * H, p[2] * W, 0, Math.PI * 2); g.fill(); });
+    g.restore();
   }
 
   /* ---------- screen ---------- */
@@ -746,6 +860,8 @@
     document.querySelectorAll('[data-split]').forEach(b => { b.disabled = !!s.grp; });
     $('#bPano').disabled = !!s.grp;
     $('#unlink').hidden = !s.grp;
+    const f = s.fx || FX0; $('#fxB').value = f.b; $('#fxC').value = f.c; $('#fxS').value = f.s; $('#fxT').value = f.t;
+    $('#bBox').classList.toggle('on', !!s.box); $('#bBox').textContent = s.box ? 'Shadow box on' : 'Shadow box';
     const m = s.marks || newMarks();
     $('#bLogo').textContent = m.logo ? 'Remove logo' : 'Add logo';
     document.querySelectorAll('#logoC .sw').forEach(b => b.classList.toggle('on', b.dataset.c === m.logoC));
@@ -934,8 +1050,95 @@
     saveBlob(await slideBlob(slides[sel]), fileName(slides[sel], sel));
     say('Saved slide ' + (sel + 1) + ' to your Downloads folder.');
   }
+  function slideCv(s){ const F = FORMATS[fmtKey], c = document.createElement('canvas'); c.width = F.w; c.height = F.h; paint(c.getContext('2d'), s, F.w, F.h, false); return c; }
+  const cvBlob = (c, type, q) => new Promise(r => c.toBlob(r, type, q));
+  /* PDF: one page per slide, each page a JPEG at the slide size */
+  async function makePdf(cvs){
+    const enc = new TextEncoder(), parts = [], offs = []; let len = 0;
+    const push = x => { const b = typeof x === 'string' ? enc.encode(x) : x; parts.push(b); len += b.length; };
+    const obj = (n, body) => { offs[n] = len; push(n + ' 0 obj\n'); body(); push('\nendobj\n'); };
+    push('%PDF-1.4\n');
+    const n = cvs.length, kids = [];
+    for (let i = 0; i < n; i++) kids.push((3 + i * 3) + ' 0 R');
+    obj(1, () => push('<< /Type /Catalog /Pages 2 0 R >>'));
+    obj(2, () => push('<< /Type /Pages /Kids [' + kids.join(' ') + '] /Count ' + n + ' >>'));
+    for (let i = 0; i < n; i++){
+      const c = cvs[i], w = c.width, h = c.height, pw = w * 0.75, ph = h * 0.75, p = 3 + i * 3;
+      const jpg = new Uint8Array(await (await cvBlob(c, 'image/jpeg', 0.92)).arrayBuffer());
+      const cs = 'q ' + pw + ' 0 0 ' + ph + ' 0 0 cm /Im0 Do Q';
+      obj(p, () => push('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ' + pw + ' ' + ph + '] /Resources << /XObject << /Im0 ' + (p + 2) + ' 0 R >> >> /Contents ' + (p + 1) + ' 0 R >>'));
+      obj(p + 1, () => push('<< /Length ' + cs.length + ' >>\nstream\n' + cs + '\nendstream'));
+      obj(p + 2, () => { push('<< /Type /XObject /Subtype /Image /Width ' + w + ' /Height ' + h + ' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ' + jpg.length + ' >>\nstream\n'); push(jpg); push('\nendstream'); });
+    }
+    const xref = len, total = 3 + n * 3;
+    let x = 'xref\n0 ' + total + '\n0000000000 65535 f \n';
+    for (let i = 1; i < total; i++) x += String(offs[i]).padStart(10, '0') + ' 00000 n \n';
+    push(x + 'trailer\n<< /Size ' + total + ' /Root 1 0 R >>\nstartxref\n' + xref + '\n%%EOF');
+    return new Blob(parts, { type:'application/pdf' });
+  }
+  /* GIF: slides loop, 2 seconds each, 256-colour palette */
+  function makeGif(cvs, maxW){
+    const k = Math.min(1, maxW / cvs[0].width), W = Math.round(cvs[0].width * k), H = Math.round(cvs[0].height * k);
+    const out = []; const b = x => out.push(x & 255), w16 = x => { b(x); b(x >> 8); };
+    const pal = []; for (let r = 0; r < 8; r++) for (let g = 0; g < 8; g++) for (let bl = 0; bl < 4; bl++) pal.push([r * 255 / 7, g * 255 / 7, bl * 255 / 3].map(Math.round));
+    'GIF89a'.split('').forEach(ch => b(ch.charCodeAt(0))); w16(W); w16(H); b(0xF7); b(0); b(0);
+    pal.forEach(c => c.forEach(b));
+    [0x21, 0xFF, 11].forEach(b); 'NETSCAPE2.0'.split('').forEach(ch => b(ch.charCodeAt(0))); [3, 1, 0, 0, 0].forEach(b);
+    const t = document.createElement('canvas'); t.width = W; t.height = H; const tg = t.getContext('2d');
+    for (const c of cvs){
+      tg.drawImage(c, 0, 0, W, H); const d = tg.getImageData(0, 0, W, H).data, px = new Uint8Array(W * H);
+      for (let i = 0, j = 0; i < d.length; i += 4, j++){   // ordered dither into the 8-8-4 palette
+        const x = j % W, y = (j / W) | 0, th = ((x & 1) * 2 + (y & 1) * 3) % 4 / 4 - 0.375;
+        const r = Math.min(7, Math.max(0, Math.round(d[i] / 255 * 7 + th))), g = Math.min(7, Math.max(0, Math.round(d[i + 1] / 255 * 7 + th))), bl = Math.min(3, Math.max(0, Math.round(d[i + 2] / 255 * 3 + th)));
+        px[j] = r * 32 + g * 4 + bl;
+      }
+      [0x21, 0xF9, 4, 0].forEach(b); w16(200); b(0); b(0);
+      b(0x2C); w16(0); w16(0); w16(W); w16(H); b(0); b(8);
+      // LZW
+      const codes = []; let size = 9, dict = new Map(), next = 258, cur = '', bits = 0, acc = 0;
+      const emit = c => { acc |= c << bits; bits += size; while (bits >= 8){ codes.push(acc & 255); acc >>>= 8; bits -= 8; } };
+      emit(256);
+      let prefix = px[0];
+      for (let i = 1; i < px.length; i++){
+        const kx = prefix * 256 + px[i] + 1e6 * 0, key = prefix + ',' + px[i];
+        if (dict.has(key)){ prefix = dict.get(key); continue; }
+        emit(prefix);
+        if (next < 4096){ dict.set(key, next++); if (next > (1 << size) && size < 12) size++; }
+        else { emit(256); dict = new Map(); next = 258; size = 9; }
+        prefix = px[i];
+      }
+      emit(prefix); emit(257); if (bits > 0) codes.push(acc & 255);
+      for (let i = 0; i < codes.length; i += 255){ const ch = codes.slice(i, i + 255); b(ch.length); ch.forEach(b); }
+      b(0);
+    }
+    b(0x3B);
+    return new Blob([new Uint8Array(out)], { type:'image/gif' });
+  }
+  function dlNote(){
+    const f = document.querySelector('[name=dlf]:checked').value, multi = f === 'jpeg' || f === 'png';
+    $('#dlZipL').hidden = !multi || slides.length < 2;
+    $('#dlNote').textContent = f === 'gif' ? 'GIFs use fewer colours, so photos look a little grainier. Each slide shows for 2 seconds.' :
+      !$('#dlZip').checked && multi && slides.length > 1 ? 'Each slide downloads as its own file. Your browser may ask to allow several downloads.' : '';
+  }
+  $('#dlFmt').addEventListener('change', dlNote); $('#dlZip').addEventListener('change', dlNote);
+  $('#dlCancel').addEventListener('click', () => $('#dlDlg').close());
+  $('#dlGo').addEventListener('click', async () => {
+    const f = document.querySelector('[name=dlf]:checked').value; $('#dlDlg').close();
+    say('Making your ' + f.toUpperCase() + '...');
+    const cvs = slides.map(slideCv);
+    if (f === 'pdf'){ saveBlob(await makePdf(cvs), 'post.pdf'); say('Saved post.pdf to your Downloads folder.'); return; }
+    if (f === 'gif'){ await new Promise(r => setTimeout(r, 30)); saveBlob(makeGif(cvs, 720), 'post.gif'); say('Saved post.gif to your Downloads folder.'); return; }
+    const type = f === 'png' ? 'image/png' : 'image/jpeg', ext = f === 'png' ? '.png' : '.jpg';
+    const files = [];
+    for (let i = 0; i < cvs.length; i++) files.push({ name:fileName(slides[i], i).replace(/\.jpg$/, ext), blob:await cvBlob(cvs[i], type, 0.92) });
+    if ($('#dlZip').checked && files.length > 1){
+      for (const x of files) x.data = new Uint8Array(await x.blob.arrayBuffer());
+      saveBlob(makeZip(files), 'post-slides.zip'); say('Saved post-slides.zip with ' + files.length + ' slides.');
+    } else { for (const x of files){ saveBlob(x.blob, x.name); await new Promise(r => setTimeout(r, 400)); } say('Saved ' + files.length + ' file' + (files.length > 1 ? 's' : '') + ' to your Downloads folder.'); }
+  });
   async function saveAll(){
     if (!slides.length) return;
+    dlNote(); $('#dlDlg').showModal(); return;
     say('Making ' + slides.length + ' JPGs...');
     const files = [];
     for (let i = 0; i < slides.length; i++){
@@ -995,9 +1198,10 @@
   plan.active = newPost(); plan.active.slides = slides; plan.active.groups = groups;
   plan.items = [plan.active];
   /* fixed base grid: the live feed's latest six posts, always under anything added */
-  const BASE = [1, 2, 3, 4, 5, 6].map(n => { const im = new Image(); im.src = 'planner-base/base-' + pad(n) + '.jpg'; return { kind:'base', img:im }; });
+  const FEED_N = 144;   // the live feed, newest first, cut from screenshots on 2026-12-09
+  const BASE = Array.from({ length:FEED_N }, (_, i) => { const im = new Image(); im.loading = 'lazy'; im.src = 'planner-base/feed-' + String(i + 1).padStart(3, '0') + '.jpg'; return { kind:'base', img:im }; });
   const AVATAR = new Image(); AVATAR.src = 'planner-base/avatar.jpg';
-  BASE.concat([{ img:AVATAR }]).forEach(b => b.img.addEventListener('load', () => { if (!$('#planner').hidden) renderPlanGrid(); }));
+  AVATAR.addEventListener('load', () => { if (!$('#planner').hidden) renderPlanGrid(); });
   const BASE_POSTS = 1201;
   function slideCanvas(s, scale){
     const F = FORMATS[fmtKey], c = document.createElement('canvas');
@@ -1005,7 +1209,7 @@
     paint(c.getContext('2d'), s, c.width, c.height, scale < 1);
     return c;
   }
-  function withFmt(fk, fn){ const keep = fmtKey; fmtKey = fk; try { return fn(); } finally { fmtKey = keep; } }
+  function withFmt(fk, fn, gr){ const keep = fmtKey, kg = groups; fmtKey = fk; if (gr) groups = gr; try { return fn(); } finally { fmtKey = keep; groups = kg; } }
   function drawCover(g, src, x, y, w, h){
     const sw = src.naturalWidth || src.width, sh = src.naturalHeight || src.height, r = Math.max(w / sw, h / sh);
     const cw = w / r, ch = h / r;
@@ -1014,11 +1218,11 @@
   function tileSource(it){
     if (it.kind === 'post'){
       if (it === plan.active) return slides[0] ? slideCanvas(slides[0], 0.5) : null;
-      return it.slides[0] ? withFmt(it.fmt, () => slideCanvas(it.slides[0], 0.5)) : null;
+      return it.slides[0] ? withFmt(it.fmt, () => slideCanvas(it.slides[0], 0.5), it.groups) : null;
     }
     return it.img.complete && it.img.naturalWidth ? it.img : null;
   }
-  const gridAll = () => plan.items.concat(BASE);
+  const gridAll = () => plan.items.concat(BASE.slice(0, 12));   // the saved grid picture shows the new posts plus the top 4 live rows
   const postFmt = () => fmtKey;
   function storeActive(){
     const a = plan.active; if (!a) return;
@@ -1058,7 +1262,7 @@
       if (src) drawCover(c.getContext('2d'), src, 0, 0, 240, 320);
       else if (it.kind === 'post'){ const g = c.getContext('2d'); g.fillStyle = '#888'; g.font = '20px system-ui'; g.textAlign = 'center'; g.fillText('Empty post', 120, 165); }
       d.appendChild(c);
-      if (plan.tapFrom === i){ d.style.outline = '4px solid #f0a500'; d.style.outlineOffset = '-4px'; }
+      if (plan.tapFrom === i){ d.style.outline = '4px solid #a8894e'; d.style.outlineOffset = '-4px'; }
       if (it.kind !== 'post') d.addEventListener('click', () => tapMoveGrid(i));
       if (it.kind === 'post'){
         d.style.cursor = 'pointer'; d.title = on ? 'Editing this post' : 'Click to edit this post';
@@ -1095,9 +1299,8 @@
     });
     BASE.forEach(it => {
       const d = document.createElement('div'); d.className = 'gt'; d.style.cursor = 'default'; d.title = 'Live feed (fixed)';
-      const c = document.createElement('canvas'); c.width = 240; c.height = 320;
-      const src = tileSource(it); if (src) drawCover(c.getContext('2d'), src, 0, 0, 240, 320);
-      d.appendChild(c); box.appendChild(d);
+      const im = document.createElement('img'); im.src = it.img.src; im.loading = 'lazy'; im.alt = '';
+      im.style.cssText = 'width:100%;height:100%;object-fit:cover;display:block'; d.appendChild(im); box.appendChild(d);
     });
     $('#pPostsN').textContent = (BASE_POSTS + plan.items.length).toLocaleString('en-US');
   }
@@ -1122,7 +1325,7 @@
       const l = document.createElement('label'), cb = document.createElement('input');
       cb.type = 'checkbox'; cb.checked = true; cb.dataset.i = i; cb.title = 'Slide ' + (i + 1);
       l.draggable = true; l.title = 'Drag to change the order';
-      if (plan.picTap === i) l.style.outline = '3px solid #f0a500';
+      if (plan.picTap === i) l.style.outline = '3px solid #a8894e';
       l.addEventListener('click', e => {
         if (!$('#tapMove').checked) return;
         e.preventDefault();
@@ -1167,12 +1370,17 @@
   function setPlanMode(post){
     storeActive(); plan.mode = post ? 'post' : 'grid';
     $('#planner').classList.toggle('postMode', post); planTab(!post);
+    if (plan.crop) $('#qCrop').click();
     $('#pStep1').textContent = post ? 'Add photos' : 'Pick photos';
     $('#prMsg').textContent = post ? 'Tap photos, then Add to this post.' : 'Tap photos, then New post, or pick 3 to make a row.';
     $('#pMsg').textContent = post ? 'Swipe with the arrows to see every slide.' : 'Tap a post to open it.';
     renderPlanPics(); renderPlanner(); $('#planner .pBody').scrollTop = 0;
   }
   $('#pBack').addEventListener('click', () => setPlanMode(false));
+  { const setNight = on => { document.querySelectorAll('.phone').forEach(p => p.classList.toggle('night', on)); $('#igNight').textContent = on ? '☀' : '☾';
+      try { localStorage.setItem('ps-night', on ? '1' : ''); } catch(e){} };
+    let night = false; try { night = !!localStorage.getItem('ps-night'); } catch(e){}
+    setNight(night); $('#igNight').addEventListener('click', () => { night = !night; setNight(night); }); }
   $('#pDupPost').addEventListener('click', () => {
     storeActive(); const a = plan.active, c = dc({ kind:'post', slides:a.slides, groups:a.groups, fmt:a.fmt, sel:a.sel, caption:a.caption, date:a.date, notes:a.notes });
     c.slides.forEach(x => { x.id = uid++; });
@@ -1191,8 +1399,37 @@
   $('#pClose').addEventListener('click', () => { storeActive(); $('#planner').hidden = true; renderAll(); });
   $('#pTabGrid').addEventListener('click', () => planTab(true));
   $('#pTabPost').addEventListener('click', () => planTab(false));
-  $('#pPrev').addEventListener('click', () => { plan.postI--; renderPlanPost(); });
-  $('#pNext').addEventListener('click', () => { plan.postI++; renderPlanPost(); });
+  { let sx = null, cd = null; const v = $('#pPostView');
+    v.addEventListener('pointerdown', e => {
+      if (e.target.closest('button')) return;
+      if (plan.crop && slides[plan.postI]){ v.setPointerCapture(e.pointerId); cd = { x:e.clientX, y:e.clientY }; return; }
+      sx = e.clientX; });
+    v.addEventListener('pointermove', e => { if (!cd) return;
+      const s = slides[plan.postI], o = ctl(s), vw = view(s), k = v.clientWidth / vw.w;
+      o.cx -= (e.clientX - cd.x) / k; o.cy -= (e.clientY - cd.y) / k; cd.x = e.clientX; cd.y = e.clientY;
+      clampO(o); renderPlanPost(); });
+    v.addEventListener('pointerup', e => {
+      if (cd){ cd = null; sel = plan.postI; renderAll(); renderPlanPics(); renderPlanner(); return; }
+      if (sx === null) return; const dx = e.clientX - sx; sx = null;
+      if (Math.abs(dx) > 40){ plan.postI += dx < 0 ? 1 : -1; renderPlanPost(); syncQuick(); } });
+    v.style.touchAction = 'none'; }
+  /* quick edit: works on the slide showing on the phone */
+  plan.crop = false;
+  const qs = () => slides[Math.max(0, Math.min(plan.postI, slides.length - 1))];
+  function syncQuick(){ const s = qs(); if (!s) return;
+    $('#qZoom').value = Math.round(tOf(ctl(s)) * 1000);
+    $('#qBox').classList.toggle('on', !!s.box); $('#qFlip').classList.toggle('on', !!s.flip); }
+  const qDone = () => { sel = plan.postI; renderAll(); renderPlanPics(); renderPlanner(); syncQuick(); };
+  $('#qCrop').addEventListener('click', () => { if (!qs()) return; plan.crop = !plan.crop;
+    $('#qCrop').classList.toggle('on', plan.crop); $('#qCrop').textContent = plan.crop ? 'Done cropping' : 'Crop';
+    $('#qCropBox').hidden = !plan.crop; $('#pPostView').style.cursor = plan.crop ? 'move' : ''; syncQuick(); });
+  $('#qZoom').addEventListener('input', e => { const s = qs(); if (!s) return; setT(ctl(s), e.target.value / 1000); renderPlanPost(); });
+  $('#qZoom').addEventListener('change', qDone);
+  $('#qFlip').addEventListener('click', () => { const s = qs(); if (!s) return; s.flip = !s.flip; qDone(); });
+  $('#qBox').addEventListener('click', () => { const s = qs(); if (!s) return; s.box = !s.box; qDone(); });
+  $('#qFit').addEventListener('click', () => { const s = qs(); if (!s) return; const o = ctl(s); setMode(o, o.mode === 'fit' ? 'fill' : 'fit'); $('#qFit').textContent = o.mode === 'fit' ? 'Fill the frame' : 'Show whole photo'; qDone(); });
+  $('#pPrev').addEventListener('click', e => { e.stopPropagation(); plan.postI--; renderPlanPost(); syncQuick(); });
+  $('#pNext').addEventListener('click', e => { e.stopPropagation(); plan.postI++; renderPlanPost(); syncQuick(); });
   ['#pCap', '#pAcctIn', '#pDate', '#pNotes'].forEach(s => $(s).addEventListener('input', () => { storeActive(); renderPlanner(); }));
   /* + New post: a fresh empty post at the top of the grid, ready for photos */
   $('#pAddGrid').addEventListener('click', () => {
@@ -1367,7 +1604,7 @@
   async function loadSessionList(){
     try {
       const d = await apiGet({ action:'sessions' }), s = $('#sesSel');
-      s.innerHTML = '<option value="">Open a session…</option>';
+      s.innerHTML = '<option value="">Open a campaign…</option>';
       d.sessions.forEach(x => { const o = document.createElement('option'); o.value = x.name; o.textContent = x.name; s.appendChild(o); });
     } catch(e){}
   }
@@ -1378,7 +1615,10 @@
     if (!/^\d{4}-\d{2}-\d{2} /.test(name)) name = today() + ' ' + name;   // dated folder, like 2026-12-07 Gin Lane week
     $('#sesName').value = name;
     storeActive();
-    const btn = $('#sesSave'); btn.disabled = true;
+    const btn = $('#sesSave'); btn.disabled = true; btn.textContent = 'Saving…';
+    const st = $('#sesStatus'), say2 = t => { st.className = 'dirty'; st.textContent = t; $('#pMsg').textContent = t; };
+    const t0 = Date.now(), tick = setInterval(() => { btn.textContent = 'Saving… ' + Math.round((Date.now() - t0) / 1000) + 's'; }, 1000);
+    say2('Saving to Drive. This can take up to a minute; keep this page open.');
     try {
       const posts = plan.items.filter(it => it.kind === 'post'), used = new Set();
       posts.forEach(p => { p.slides.forEach(s => used.add(s.src)); Object.values(p.groups).forEach(g => used.add(g.src)); });
@@ -1386,7 +1626,7 @@
       for (const key of used){
         if (!assetRef.has(key)){
           const a = assets.get(key); n++;
-          $('#pMsg').textContent = 'Saving photo ' + n + ' that is not in a project yet…';
+          say2('Saving photo ' + n + ' (not in a project yet)…');
           const d = await apiPost({ action:'addPhoto', project:'Session uploads', name:(name + ' ' + (a.label || key)).replace(/\.\w+$/, '') + '.jpg',
             data:jpegOf(a.big, 2400, 0.9), thumb:jpegOf(a.big, 300, 0.8) });
           assetRef.set(key, { project:'Session uploads', file:d.file });
@@ -1395,19 +1635,20 @@
       }
       const session = { v:1, saved:new Date().toISOString(), account:$('#pAcctIn').value, assets:refs,
         posts: posts.map(p => ({ fmt:p.fmt, caption:p.caption, date:p.date, notes:p.notes, sel:p.sel, slides:p.slides, groups:p.groups, active: p === plan.active })) };
+      say2('Saving the plan and a grid picture…');
       const d = await apiPost({ action:'saveSession', name, session, grid:gridImage() });
       $('#pMsg').innerHTML = 'Saved <b></b> to Drive (' + posts.length + ' posts and a grid screenshot). <a target="_blank" rel="noopener">Open folder</a>';
       $('#pMsg b').textContent = d.name; $('#pMsg a').href = d.url;
       plan.link = sessionLink(d.name); $('#sesLink').hidden = false;
-      $('#sesName').value = d.name; markClean();
+      $('#sesName').value = d.name; markClean(); clearDraft();
       loadSessionList();
-    } catch(e){ $('#pMsg').textContent = 'The session did not save. ' + e.message; }
-    btn.disabled = false;
+    } catch(e){ $('#pMsg').textContent = 'The campaign did not save. ' + e.message; sesStatus(); alert('It did not save to Drive: ' + e.message + '\n\nYour work is still here and backed up in this browser. Try Save to Drive again.'); }
+    clearInterval(tick); btn.disabled = false; btn.textContent = 'Save to Drive';
   });
   /* link that opens a session straight away (goes to the tool itself, so it works on phones) */
   const sessionLink = n => 'https://svetlanawunnenberg.github.io/worth-avenue/instagram/?session=' + encodeURIComponent(n);
   $('#sesLink').addEventListener('click', async () => {
-    try { await navigator.clipboard.writeText(plan.link); $('#pMsg').textContent = 'Link copied. Anyone who opens it sees this session and can Save to Drive.'; }
+    try { await navigator.clipboard.writeText(plan.link); $('#pMsg').textContent = 'Link copied. Anyone who opens it sees this campaign and can Save to Drive.'; }
     catch(e){ prompt('Copy this link:', plan.link); }
   });
   async function openSession(name){
@@ -1429,24 +1670,26 @@
       activate(items.find(x => x.wasActive) || items[0]);
       $('#pMsg').textContent = 'Opened "' + name + '": ' + items.length + ' posts. Move things around, then hit Save to Drive.';
       markClean();
-    } catch(err){ $('#pMsg').textContent = 'Could not open the session. ' + err.message; }
+    } catch(err){ $('#pMsg').textContent = 'Could not open the campaign. ' + err.message; }
   }
   plan.saved = null; plan.dirty = false;
   function sesStatus(){
     const el = $('#sesStatus'), n = $('#sesName').value.trim();
     el.className = '';
-    if (!plan.saved){ el.textContent = n ? n + ' · not saved yet' : 'New session · not saved yet'; if (n || plan.items.some(i => i.kind === 'post' && i.slides.length)) el.className = 'dirty'; return; }
+    if (!plan.saved){ el.textContent = n ? n + ' · not saved yet' : 'New campaign · not saved yet'; if (n || plan.items.some(i => i.kind === 'post' && i.slides.length)) el.className = 'dirty'; return; }
     el.textContent = n + (plan.dirty ? ' · changes not saved' : ' · saved ' + plan.saved.toLocaleTimeString([], { hour:'numeric', minute:'2-digit' }));
     el.className = plan.dirty ? 'dirty' : 'saved';
   }
   const markClean = () => { plan.saved = new Date(); plan.dirty = false; sesStatus(); };
   const _rp = renderPlanner;
-  renderPlanner = function(){ _rp(); plan.dirty = true; sesStatus(); };
+  renderPlanner = function(){ _rp(); plan.dirty = true; sesStatus(); draftSoon(); };
+  const _ra = renderAll;
+  renderAll = function(){ _ra(); if (!$('#planner').hidden || plan.items.some(it => it.slides && it.slides.length)){ plan.dirty = true; draftSoon(); } };
   let sesList = [];
   async function showSessions(){
-    $('#sesScreen').hidden = false; $('#ssMsg').textContent = 'Loading your sessions…';
-    try { sesList = (await apiGet({ action:'sessions' })).sessions; $('#ssMsg').textContent = sesList.length ? '' : 'No saved sessions yet. Start a new one.'; }
-    catch(e){ $('#ssMsg').textContent = 'Could not load sessions. ' + e.message; }
+    $('#sesScreen').hidden = false; $('#ssMsg').textContent = 'Loading your campaigns…';
+    try { sesList = (await apiGet({ action:'sessions' })).sessions; $('#ssMsg').textContent = sesList.length ? '' : 'No saved campaigns yet. Start a new one.'; }
+    catch(e){ $('#ssMsg').textContent = 'Could not load campaigns. ' + e.message; }
     const g = $('#ssGrid'); g.querySelectorAll('.ssCard:not(.ssNew)').forEach(c => c.remove());
     sesList.forEach(x => {
       const c = document.createElement('button'); c.className = 'ssCard' + (x.name === $('#sesName').value.trim() ? ' cur' : '');
@@ -1465,16 +1708,74 @@
   $('#sesOpen').addEventListener('click', showSessions);
   $('#ssClose').addEventListener('click', () => { $('#sesScreen').hidden = true; });
   $('#ssNew').addEventListener('click', () => {
-    if (plan.dirty && plan.items.some(it => it.kind === 'post' && it.slides.length) && !confirm('Start a new session? What is on the grid now has unsaved changes.')) return;
-    const n = (prompt('Name the new session (for example: January grid):') || '').trim(); if (!n) return;
+    if (plan.dirty && plan.items.some(it => it.kind === 'post' && it.slides.length)){
+      if (confirm('The campaign open now is not saved to Drive.\n\nOK = save it to Drive first (then press + New campaign again).\nCancel = more options.')){ $('#sesScreen').hidden = true; if ($('#planner').hidden) $('#openPlan').click(); $('#sesSave').click(); return; }
+      if (!confirm('Start a new campaign WITHOUT saving? The posts on the grid now will be cleared.')) return;
+    }
+    const n = (prompt('Name the new campaign (for example: January grid):') || '').trim(); if (!n) return;
     const it = newPost(); it.fmt = fmtKey;
     plan.items = [it]; plan.active = null; activate(it);
     $('#sesName').value = n; plan.saved = null; $('#sesLink').hidden = true;
     $('#sesScreen').hidden = true; if ($('#planner').hidden){ plan.mode = 'grid'; $('#openPlan').click(); } else setPlanMode(false);
     plan.dirty = false; sesStatus();
-    $('#pMsg').textContent = 'New session "' + n + '" started. Add posts, then press Save to Drive.';
+    $('#pMsg').textContent = 'New campaign "' + n + '" started. Add posts, then press Save to Drive.';
   });
   $('#sesName').addEventListener('input', sesStatus);
+
+  /* automatic backup in this browser: every change is kept here until it is saved to Drive */
+  const idb = new Promise((ok, no) => { const r = indexedDB.open('post-studio', 1);
+    r.onupgradeneeded = () => r.result.createObjectStore('kv'); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); });
+  const kv = async (mode, fn) => { const db = await idb; return new Promise((ok, no) => { const t = db.transaction('kv', mode), st = t.objectStore('kv'); const r = fn(st); t.oncomplete = () => ok(r && r.result); t.onerror = () => no(t.error); }); };
+  const kept = new Set();
+  let draftT = 0, restoring = false;
+  function draftSoon(){ if (restoring) return; clearTimeout(draftT); draftT = setTimeout(saveDraft, 1500); }
+  async function saveDraft(){
+    try {
+      storeActive();
+      const posts = plan.items.filter(it => it.kind === 'post');
+      if (!posts.some(p => p.slides.length)) return;
+      const used = new Set(); posts.forEach(p => { p.slides.forEach(x => used.add(x.src)); Object.values(p.groups).forEach(g => used.add(g.src)); });
+      for (const key of used){
+        if (kept.has(key) || !assets.has(key)) continue;
+        const a = assets.get(key), c = document.createElement('canvas'), k = Math.min(1, 2400 / Math.max(a.w, a.h));
+        c.width = Math.round(a.w * k); c.height = Math.round(a.h * k); c.getContext('2d').drawImage(a.big, 0, 0, c.width, c.height);
+        const blob = await new Promise(r => c.toBlob(r, 'image/jpeg', 0.9));
+        await kv('readwrite', st => st.put({ blob, label:a.label, ref:assetRef.get(key) || null }, 'img:' + key)); kept.add(key);
+      }
+      const d = { at:Date.now(), name:$('#sesName').value.trim(), account:$('#pAcctIn').value, uid,
+        posts: posts.map(p => ({ fmt:p.fmt, caption:p.caption, date:p.date, notes:p.notes, sel:p.sel, slides:p.slides, groups:p.groups, active:p === plan.active })) };
+      await kv('readwrite', st => st.put(JSON.parse(JSON.stringify(d)), 'plan'));
+      $('#sesStatus').title = 'Backed up in this browser at ' + new Date().toLocaleTimeString([], { hour:'numeric', minute:'2-digit' }) + '. Save to Drive to keep it for good.';
+    } catch(e){ console.warn('backup failed', e); }
+  }
+  async function clearDraft(){ try { await kv('readwrite', st => st.clear()); kept.clear(); } catch(e){} $('#draftCard').hidden = true; }
+  async function restoreDraft(){
+    const d = await kv('readonly', st => st.get('plan')); if (!d) return;
+    restoring = true;
+    try {
+      const keys = new Set(); d.posts.forEach(p => { p.slides.forEach(x => keys.add(x.src)); Object.values(p.groups || {}).forEach(g => keys.add(g.src)); });
+      for (const key of keys){
+        if (assets.has(key)) continue;
+        const v = await kv('readonly', st => st.get('img:' + key)); if (!v) continue;
+        putAsset(key, await createImageBitmap(v.blob), v.label); kept.add(key);
+        if (v.ref){ assetRef.set(key, v.ref); refKey.set(v.ref.project + '/' + v.ref.file, key); }
+      }
+      uid = Math.max(uid, d.uid || 0) + 1;
+      const items = d.posts.map(p => { const it = newPost(); Object.assign(it, { fmt:p.fmt, caption:p.caption || '', date:p.date || '', notes:p.notes || '', sel:p.sel, slides:p.slides, groups:p.groups || {} }); it.wasActive = p.active; return it; });
+      plan.items = items; plan.active = null; if (d.account) $('#pAcctIn').value = d.account;
+      $('#sesName').value = d.name || ''; plan.saved = null;
+      plan.mode = 'grid'; $('#openPlan').click();
+      activate(items.find(x => x.wasActive) || items[0]);
+      $('#pMsg').textContent = 'Your unsaved work is back. Press Save to Drive to keep it for good.';
+    } finally { restoring = false; }
+  }
+  $('#draftCard').addEventListener('click', () => restoreDraft().catch(e => alert('Could not bring it back. ' + e.message)));
+  kv('readonly', st => st.get('plan')).then(d => {
+    if (!d || !d.posts || !d.posts.some(p => p.slides.length)) return;
+    $('#draftCard').hidden = false;
+    $('#draftInfo').textContent = (d.name || 'Unsaved campaign') + ' · ' + d.posts.length + ' post' + (d.posts.length === 1 ? '' : 's') + ' · ' + new Date(d.at).toLocaleString([], { month:'short', day:'numeric', hour:'numeric', minute:'2-digit' }) + ' · not in Drive yet';
+  }).catch(() => {});
+  window.addEventListener('beforeunload', e => { if (plan.dirty && plan.items.some(it => it.kind === 'post' && it.slides.length)) { saveDraft(); e.preventDefault(); e.returnValue = ''; } });
   $('#sesSel').addEventListener('change', async e => {
     const name = e.target.value; if (!name) return;
     if (plan.items.some(it => it.kind === 'post' && it.slides.length) && !confirm('Open "' + name + '"? The posts on the grid now will be replaced (save them first if you need them).')){ e.target.value = ''; return; }
@@ -1488,14 +1789,20 @@
   const showStart = on => { $('#start').hidden = !on; };
   const openPicker = () => setTimeout(() => { const s = $('#prSel'); s.scrollIntoView({block:'center'}); s.focus(); try { s.showPicker(); } catch(e){} }, 400);
   $('#goHome').addEventListener('click', () => showStart(true));
+  document.querySelectorAll('.feedRail .fr').forEach((col, k) => {
+    const pick = []; for (let i = k; i < FEED_N; i += 4) pick.push(i + 1);
+    const html = pick.map(n => '<img loading="lazy" alt="" src="planner-base/feed-' + String(n).padStart(3, '0') + '.jpg">').join('');
+    col.innerHTML = html + html; col.style.animationDuration = (70 + k * 12) + 's';
+  });
   $('#pHome').addEventListener('click', () => { $('#pClose').click(); showStart(true); });
   $('#start').addEventListener('click', e => {
     const b = e.target.closest('button[data-go]'); if (!b) return;
     const go = b.dataset.go; showStart(false);
-    if (go === 'tour') return;
+    if (go === 'tour' || go === 'draft') return;
     plan.mode = 'grid'; $('#openPlan').click();
     if (go === 'post'){ $('#pNewPost').click(); return; }
     if (go === 'grid'){ showSessions(); return; }
+    if (go === 'ig') return;
     if (go === 'proj') openPicker();
     if (go === 'up') setTimeout(() => $('#prUpload').click(), 300);
   });
@@ -1508,10 +1815,10 @@
     if (on) planTab(true); renderPlanGrid(); renderPlanPics();
   });
   $('#sesNew').addEventListener('click', () => {
-    if (plan.items.some(it => it.kind === 'post' && it.slides.length) && !confirm('Start a new session? The posts on the grid now will be cleared (save the session first if you need it).')) return;
+    if (plan.items.some(it => it.kind === 'post' && it.slides.length) && !confirm('Start a new campaign? The posts on the grid now will be cleared (save the campaign first if you need it).')) return;
     const it = newPost(); it.fmt = fmtKey;
     plan.items = [it]; plan.active = null; $('#sesName').value = ''; activate(it);
-    $('#pMsg').textContent = 'New session started. Pick photos from a project, or close the Planner and add photos.';
+    $('#pMsg').textContent = 'New campaign started. Pick photos from a project, or close the Planner and add photos.';
   });
 
   /* images saved to Drive */
@@ -1617,12 +1924,47 @@
   $('#bDel').addEventListener('click', remove);
   $('#formats').addEventListener('click', e => {
     const b = e.target.closest('.pill'); if (!b) return;
+    if (b.dataset.f === 'custom'){
+      const v = (prompt('Canvas size in pixels, width x height (for example 1200 x 1500):', FORMATS.custom ? FORMATS.custom.w + ' x ' + FORMATS.custom.h : '1080 x 1350') || '').match(/(\d+)\D+(\d+)/);
+      if (!v) return; const w = Math.min(4000, Math.max(200, +v[1])), h = Math.min(4000, Math.max(200, +v[2]));
+      FORMATS.custom = { w, h }; b.textContent = 'Custom ' + w + '×' + h;
+    }
     fmtKey = b.dataset.f;
-    document.querySelectorAll('.pill').forEach(p => p.classList.toggle('on', p === b));
+    document.querySelectorAll('#formats .pill').forEach(p => p.classList.toggle('on', p === b));
     Object.values(groups).forEach(applyMode);
     slides.forEach(s => { if (!s.grp) applyMode(s); });
     renderAll();
   });
+
+  /* photo adjustments, shadow box, eraser */
+  [['#fxB','b'],['#fxC','c'],['#fxS','s'],['#fxT','t']].forEach(([id, k]) => $(id).addEventListener('input', e => {
+    const s = slides[sel]; if (!s) return; s.fx = Object.assign({}, FX0, s.fx, { [k]: +e.target.value });
+    renderStage(); renderGrid(); renderPhone(); }));
+  ['#fxB','#fxC','#fxS','#fxT'].forEach(id => $(id).addEventListener('change', () => renderAll()));
+  $('#fxReset').addEventListener('click', () => { const s = slides[sel]; if (!s) return; s.fx = null; renderAll(); });
+  $('#fxAll').addEventListener('click', () => { const s = slides[sel]; if (!s) return;
+    slides.forEach(x => { x.fx = s.fx ? Object.assign({}, s.fx) : null; x.box = !!s.box; x.bg = s.bg; }); renderAll(); say('Photo settings, shadow box and border copied to every slide.'); });
+  $('#bBox').addEventListener('click', () => { const s = slides[sel]; if (!s) return; s.box = !s.box; renderAll(); });
+  $('#bFlip').addEventListener('click', () => { const s = slides[sel]; if (!s) return; s.flip = !s.flip; renderAll(); });
+  let erasing = false, eDrag = false;
+  function setErase(on){ erasing = on; $('#bErase').classList.toggle('on', on); $('#bErase').textContent = on ? 'Eraser on (tap to stop)' : 'Eraser';
+    $('#eraseSz').hidden = $('#bUndoErase').hidden = $('#bClearErase').hidden = !on; pv.style.cursor = on ? 'crosshair' : ''; }
+  $('#bErase').addEventListener('click', () => setErase(!erasing));
+  $('#bUndoErase').addEventListener('click', () => { const s = slides[sel]; if (!s || !s.erase) return; const n = s.eraseMarks && s.eraseMarks.pop(); s.erase.length = n || 0; renderAll(); });
+  $('#bClearErase').addEventListener('click', () => { const s = slides[sel]; if (!s) return; s.erase = []; s.eraseMarks = []; renderAll(); });
+  function eraseAt(e){
+    const s = slides[sel], r = pv.getBoundingClientRect();
+    s.erase.push([(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height, $('#eraseR').value / 100]);
+    renderStage();
+  }
+  pv.addEventListener('pointerdown', e => {
+    if (!erasing || !slides[sel]) return;
+    e.stopImmediatePropagation(); pv.setPointerCapture(e.pointerId);
+    const s = slides[sel]; s.erase = s.erase || []; s.eraseMarks = s.eraseMarks || []; s.eraseMarks.push(s.erase.length);
+    eDrag = true; eraseAt(e);
+  }, true);
+  pv.addEventListener('pointermove', e => { if (eDrag){ e.stopImmediatePropagation(); eraseAt(e); } }, true);
+  ['pointerup','pointercancel'].forEach(t => pv.addEventListener(t, () => { if (eDrag){ eDrag = false; renderAll(); } }, true));
 
   /* drag the picture on the stage */
   pv.addEventListener('pointerdown', e => {
@@ -1693,7 +2035,7 @@
 #tip[hidden]{display:none}#tipT{font-weight:700;font-size:15px;margin-bottom:4px}
 #tipNav{display:flex;gap:6px;align-items:center;margin-top:10px}#tipN{flex:1;opacity:.7;font-size:12px}
 #tip button{background:#fff;color:#264232;border:0}
-.tipOn{outline:4px solid #f0a500!important;outline-offset:3px;position:relative;z-index:150}
+.tipOn{outline:4px solid #a8894e!important;outline-offset:3px;position:relative;z-index:150}
 </style>
 <script>
 (() => {
@@ -1709,9 +2051,9 @@
     openPlan:['Planner','Opens the Instagram grid. If you were editing a post, it takes you back to that post.'],
     sendOut:['Send this out','Makes a phone link of this post. People can swipe it, change the words and send them back to you. Only send cleared projects.'],
     sesName:['Name this plan','Give the plan a short name. It saves to Drive as a dated folder, for example 2026-12-07 January grid.'],
-    sesOpen:['My sessions','Shows every saved session as a card, like Canva projects. Open one, or start a new one.'],
-    sesStatus:['Session status','Shows which session is open. Green means saved. Orange means there are changes Drive does not have yet.'],
-    sesSel:['Open a session','Reopens a plan someone saved before, with every post just as they left it.'],
+    sesOpen:['Campaigns','Shows every saved campaign as a card, like Canva projects. Open one, or start a new one.'],
+    sesStatus:['Campaign status','Shows which campaign is open. Green means saved. Orange means there are changes Drive does not have yet.'],
+    sesSel:['Open a campaign','Reopens a plan someone saved before, with every post just as they left it.'],
     sesNew:['New','Starts a clean plan. Save the current one first if you want to keep it.'],
     sesSave:['Save to Drive','Saves the whole plan to Drive, with a picture of the grid. Nothing is overwritten: older saves are kept. Then use Copy link to send it.'],
     sesLink:['Copy link','Copies a link that opens this exact plan. Send it to Anne or Richard; they can move things on their phone and press Save to Drive.'],
@@ -1729,6 +2071,9 @@
     pCap:['Caption','The words under the post. The phone preview updates as you type.'],
     pDate:['Post date','When this should go out. It shows on the grid tile.'],
     pDupPost:['Duplicate this whole post','Makes a copy of this post right after it, with the same photos, crops, text and caption. Good for trying a second version.'],
+    qCrop:['Crop','Turn on, then drag the photo on the phone to move it and use the slider to zoom. Works on the slide showing on the phone.'],
+    qFlip:['Flip','Mirrors the photo left to right. Text and logo stay the right way round.'],
+    qBox:['Shadow box','The photo floats on the border colour with a soft shadow.'],
     pNotes:['Notes','For the team only: tags, who approved it, anything to check.']
   };
   const tip = $('#tip'); let tour = null, lit = null;
@@ -1785,5 +2130,55 @@
   document.addEventListener('click', e => { if (!tour && !tip.hidden && !tip.contains(e.target)) hide(); }, true);
 })();
 </script>
+<style>
+/* quiet theme: ink, white, cream and green */
+:root{--ivory:#f4efe4;--paper:#fbf9f4;--ink:#161616;--muted:#6f685b;--line:#e0d8c6;--green:#264232;--green-2:#eef1ec;--hot:#264232}
+html,body{background:var(--ivory)}
+button{border:1px solid var(--ink);font-weight:500;letter-spacing:.02em;border-radius:4px;min-height:44px}
+button.small,.pill{border:1px solid var(--line);font-weight:500;border-radius:4px}
+button:hover:not(:disabled){background:var(--green-2)}
+button.primary,.pill.on,button.on{background:var(--green);border-color:var(--green);color:#fff}
+.brand h1,#start h2,#planner .pTop h2,#sesScreen h2,.step{font-family:"EB Garamond",Georgia,serif;font-weight:400;letter-spacing:.03em}
+.lab,.formats b,.lib h2,.pSide label{letter-spacing:.14em;font-weight:500;color:var(--muted)}
+.step i{background:var(--ink);font-weight:500}
+.sw.on{outline:2px solid var(--ink)}
+.tile.on{border-color:var(--green)}
+canvas#pv{box-shadow:0 1px 10px rgba(0,0,0,.12)}
+.phone{border-color:#d9d2c2;box-shadow:0 4px 22px rgba(22,22,22,.10)}
+.pSide,.card,.ssCard,#start button,#start a{border-color:var(--line);border-radius:6px;box-shadow:none}
+#sesStatus{border-radius:3px;background:#efebe2}#sesStatus.saved{background:var(--green-2);color:var(--green)}#sesStatus.dirty{background:#f3ead6;color:#6d5a2c}
+#tip{background:var(--ink);border-radius:6px}#tip button{color:var(--ink)}
+/* landing */
+#start{background:var(--ivory)}
+#start .stIn{gap:8px}
+#start .stKick{margin:0;text-align:center;font:500 11px system-ui,sans-serif;letter-spacing:.3em;text-transform:uppercase;color:var(--muted)}
+#start h2{font-size:34px;margin:0 0 14px}
+#start button,#start a{background:var(--paper);padding:15px 18px}
+#start b{font:400 20px "EB Garamond",Georgia,serif;letter-spacing:.02em}
+#start .soc svg{width:24px;height:24px}#start .soc span{font-size:11px;letter-spacing:.08em;text-transform:uppercase}
+#start .soc.on{background:#fff}
+.feedRail{opacity:.32;filter:saturate(.6)}
+/* phone friendly */
+@media (max-width:700px){
+  header{gap:8px}
+  .actions,#planner .pTop{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;width:100%}
+  .actions::-webkit-scrollbar,#planner .pTop::-webkit-scrollbar{display:none}
+  .actions button,#planner .pTop>*{flex:none}
+  #sesName{width:140px!important}
+  #start{padding:18px 14px;align-items:flex-start}
+  #start h2{font-size:28px}
+  #start .stIn{margin-top:8vh}
+  .formats{overflow-x:auto;flex-wrap:nowrap}.formats .pill{flex:none}
+  .controls .row{gap:8px}
+  .zoom input{width:100%}
+  .controls .zoom{flex:1 1 100%}
+  #planner .pBody{flex-direction:column;flex-wrap:nowrap;align-items:center}
+  #planner .pBody>*{flex:none}
+  #pPics{grid-template-columns:repeat(4,1fr)}
+  #pPics .mv,#pPics .dup,#pPics .rm{width:28px;height:28px;font-size:14px}
+  .pSide button.small{min-height:44px}
+  #ssGrid{grid-template-columns:1fr 1fr}
+}
+</style>
 </body>
 </html>
