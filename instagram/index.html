@@ -278,6 +278,7 @@
       <select id="sesSel" hidden><option value="">Open…</option></select>
       <button class="small" id="sesNew" hidden>New</button>
       <button class="primary" id="sesSave">Save to Drive</button>
+      <button class="small" id="sesView" title="Make a link that opens this grid like real Instagram: tap a post to see it, swipe, close with the X">Share view</button>
       <button class="small" id="sesLink" hidden>Copy link</button>
       <button class="small" id="pHelp">? Help</button>
       <button class="small" id="pHome">Start</button>
@@ -471,6 +472,23 @@
         <div class="zoom">Size <input type="range" id="txtSize" min="20" max="160" value="56" aria-label="Text size"></div>
         <button class="small" id="bMarksAll" title="Copy this slide's logo and text to every slide">Use on all slides</button>
       </div>
+      <div class="row" id="sigRow">
+        <span class="lab">Title</span>
+        <button class="small" id="bSig" title="Signature title: a big top line with a smaller, evenly spaced line under it, centred">Signature title</button>
+        <input type="text" id="sigA" placeholder="Top line, e.g. N. OCEAN BLVD." style="max-width:220px">
+        <input type="text" id="sigB" placeholder="Bottom line, e.g. PALM BEACH · FL" style="max-width:220px">
+        <span class="swatches" id="sigC"><button class="sw" data-c="#ffffff" style="background:#fff" title="White"></button>
+          <button class="sw" data-c="#f4efe4" style="background:#f4efe4" title="Ivory"></button>
+          <button class="sw" data-c="#111111" style="background:#111" title="Black"></button>
+          <button class="sw" data-c="#264232" style="background:#264232" title="Green"></button>
+          <button class="sw" data-c="#a8894e" style="background:#a8894e" title="Gold"></button></span>
+        <div class="zoom">Up / down <input type="range" id="sigY" min="5" max="95" value="50" aria-label="Title height"></div>
+        <div class="zoom">Size <input type="range" id="sigSize" min="30" max="200" value="96" aria-label="Title size"></div>
+        <div class="zoom">Stretch <input type="range" id="sigStr" min="70" max="140" value="100" aria-label="Title stretch"></div>
+        <select id="sigFont"><option value="garamond">Garamond</option><option value="georgia">Georgia</option><option value="copper">Copperplate</option><option value="sans">Sans serif</option></select>
+        <select id="sigFx" title="Effect behind the letters"><option value="none">No effect</option><option value="glow">Glow</option><option value="shadow">Soft shadow</option><option value="multiply">Multiply (dark haze)</option></select>
+        <div class="zoom">Blur <input type="range" id="sigBlur" min="0" max="60" value="18" aria-label="Effect blur"></div>
+      </div>
       <div class="row">
         <span class="lab">Pano</span>
         <button class="small" id="bPano" title="Three grid covers that join up, plus a swipe carousel on the left post">Make grid pano + swipe</button>
@@ -532,7 +550,8 @@
   LOGO.onload = () => renderAll();
   const FONTS = { copper:'Copperplate, "Copperplate Gothic Light", Cinzel, serif', georgia:'Georgia, serif',
                   garamond:'"EB Garamond", Garamond, serif', sans:'Lato, "Segoe UI", Arial, sans-serif' };
-  const newMarks = () => ({ logo:false, logoC:'#111111', logoPos:'bc', logoSize:28, txt:'', font:'copper', txtC:'#111111', txtPos:'tc', txtSize:56 });
+  const newMarks = () => ({ logo:false, logoC:'#111111', logoPos:'bc', logoSize:28, txt:'', font:'copper', txtC:'#111111', txtPos:'tc', txtSize:56, sig:newSig() });
+  function newSig(){ return { on:false, a:'', b:'', c:'#ffffff', y:50, size:96, str:100, fx:'none', blur:18, font:'garamond' }; }
   function place(pos, W, H, w, h, m){
     const x = pos.includes('l') ? m : pos.includes('r') ? W - m - w : (W - w) / 2;
     const y = pos[0] === 't' ? m : pos[0] === 'b' ? H - m - h : (H - h) / 2;
@@ -562,7 +581,37 @@
       const ax = g.textAlign === 'left' ? x : g.textAlign === 'right' ? x + w : x + w / 2;
       lines.forEach((t, i) => g.fillText(t, ax, y + i * lh));
     }
+    if (m.sig && m.sig.on && (m.sig.a.trim() || m.sig.b.trim())) paintSig(g, m.sig, FONTS[m.sig.font || 'garamond'] || 'Georgia, serif', W, H, k);
   }
+  function paintSig(g, q, font, W, H, k){
+    const p1 = q.size * k, p2 = p1 * 0.5, gap = p1 * 0.38, sx = q.str / 100;
+    const A = q.a.trim(), B = q.b.trim();
+    g.save(); g.textBaseline = 'top'; g.textAlign = 'left';
+    g.font = p1 + 'px ' + font; const w1 = A ? g.measureText(A).width : 0;
+    g.font = p2 + 'px ' + font; const chars = [...B], cw = chars.map(c => g.measureText(c).width), nat = cw.reduce((a, b) => a + b, 0);
+    const w = Math.max(w1, nat, 1), h = (A ? p1 : 0) + (A && B ? gap : 0) + (B ? p2 : 0);
+    const cx = W / 2, top = H * q.y / 100 - h / 2;
+    g.translate(cx, 0); g.scale(sx, 1); g.translate(-cx, 0);
+    const draw = () => {
+      let y = top;
+      if (A){ g.font = p1 + 'px ' + font; g.fillText(A, cx - w1 / 2, y); y += p1 + (B ? gap : 0); }
+      if (B){
+        g.font = p2 + 'px ' + font;
+        // spread the letters so the bottom line is as wide as the top line
+        const extra = chars.length > 1 ? Math.max(0, w - nat) / (chars.length - 1) : 0;
+        let x = cx - (nat + extra * (chars.length - 1)) / 2;
+        chars.forEach((c, i) => { g.fillText(c, x, y); x += cw[i] + extra; });
+      }
+    };
+    const bl = q.blur * k;
+    if (q.fx === 'glow'){ g.shadowColor = q.c; g.shadowBlur = bl; g.fillStyle = q.c; g.globalAlpha = .8; draw(); draw(); g.globalAlpha = 1; g.shadowBlur = 0; }
+    if (q.fx === 'shadow'){ g.shadowColor = 'rgba(0,0,0,.35)'; g.shadowBlur = bl; g.shadowOffsetY = bl * .15; g.fillStyle = q.c; draw(); g.shadowColor = 'transparent'; g.shadowBlur = 0; g.shadowOffsetY = 0; }
+    if (q.fx === 'multiply'){ g.save(); g.globalCompositeOperation = 'multiply'; g.filter = 'blur(' + Math.max(1, bl) + 'px)'; g.fillStyle = 'rgba(40,36,30,.7)'; draw(); g.restore(); }
+    g.fillStyle = q.c; draw();
+    g.restore();
+  }
+  function sig(){ const m = marks(); if (!m) return null; return m.sig || (m.sig = newSig()); }
+  function setSig(key, v){ const q = sig(); if (!q) return; q[key] = v; if (key !== 'on' && !q.on) q.on = true; renderAll(); }
   function marks(){ const s = slides[sel]; if (!s) return null; return s.marks || (s.marks = newMarks()); }
   function setMark(k, v){ const m = marks(); if (!m) return; m[k] = v; renderAll(); }
   let fmtKey = 'portrait';
@@ -870,6 +919,12 @@
     $('#logoPos').value = m.logoPos; $('#logoSize').value = m.logoSize;
     $('#txtFont').value = m.font; $('#txtPos').value = m.txtPos; $('#txtSize').value = m.txtSize;
     if (document.activeElement !== $('#txt')) $('#txt').value = m.txt;
+    { const q = m.sig || newSig();
+      $('#bSig').textContent = q.on ? 'Hide signature title' : 'Signature title';
+      if (document.activeElement !== $('#sigA')) $('#sigA').value = q.a;
+      if (document.activeElement !== $('#sigB')) $('#sigB').value = q.b;
+      $('#sigY').value = q.y; $('#sigSize').value = q.size; $('#sigStr').value = q.str; $('#sigFx').value = q.fx; $('#sigFont').value = q.font || 'garamond'; $('#sigBlur').value = q.blur;
+      document.querySelectorAll('#sigC .sw').forEach(b => b.classList.toggle('on', b.dataset.c === q.c)); }
     $('#bLeft').disabled = sel === 0; $('#bRight').disabled = sel === slides.length - 1;
   }
   function panoGroup(){
@@ -1222,6 +1277,41 @@
       return it.slides[0] ? withFmt(it.fmt, () => slideCanvas(it.slides[0], 0.5), it.groups) : null;
     }
     return it.img.complete && it.img.naturalWidth ? it.img : null;
+  }
+  async function shareView(){
+    storeActive();
+    const items = plan.items.filter(it => it.kind === 'past' || (it.kind === 'post' && it.slides.length));
+    if (!items.length){ alert('Add a post to the grid first.'); return; }
+    const btn = $('#sesView'); btn.disabled = true;
+    try {
+      const MAX = 20, posts = [], data = [];
+      let left = MAX;
+      bar(3, 'Drawing the posts…');
+      for (let i = 0; i < items.length && left > 0; i++){
+        const it = items[i];
+        if (it.kind === 'past'){ data.push(jpegOf(it.img, 1080, .82)); posts.push({ n:1, fmt:'portrait', caption:'', date:'' }); left--; continue; }
+        const keepRoom = Math.max(0, items.length - i - 1);                // save one image for each later post's cover
+        const n = Math.max(1, Math.min(it.slides.length, left - keepRoom));
+        withFmt(it.fmt, () => {
+          const F = FORMATS[it.fmt] || FORMATS.portrait, sc = Math.min(1, 1080 / F.w);
+          for (let k = 0; k < n; k++){
+            const c = document.createElement('canvas'); c.width = Math.round(F.w * sc); c.height = Math.round(F.h * sc);
+            paint(c.getContext('2d'), it.slides[k], c.width, c.height, false);
+            data.push(c.toDataURL('image/jpeg', .82));
+          }
+        }, it.groups);
+        posts.push({ n, fmt:it.fmt, caption:it.caption || '', date:it.date || '' }); left -= n;
+        bar(3 + 25 * (i + 1) / items.length, 'Drawing post ' + (i + 1) + ' of ' + items.length + '…');
+      }
+      bar(30, 'Uploading ' + data.length + ' pictures to Drive…'); creep(92, 40);
+      const d = await apiPost({ action:'create', name:'fairfaxandsammons', caption:'', format:{ grid:true, posts }, slides:data });
+      const url = new URL('share.html?id=' + d.id, location.href).href;
+      try { await navigator.clipboard.writeText(url); } catch(e){}
+      bar(100, 'View link made and copied ✓', 'done');
+      prompt('Your Instagram-style view link (already copied). Anyone with it can look, so only share cleared projects:', url);
+      window.open(url, '_blank');
+    } catch(e){ bar(100, 'The view link could not be made: ' + (e.message || 'try again'), 'bad'); }
+    btn.disabled = false;
   }
   const gridAll = () => plan.items.concat(BASE.slice(0, 12));   // the saved grid picture shows the new posts plus the top 4 live rows
   const postFmt = () => fmtKey;
@@ -1947,10 +2037,18 @@
   $('#txtFont').addEventListener('change', e => setMark('font', e.target.value));
   $('#logoSize').addEventListener('input', e => setMark('logoSize', +e.target.value));
   $('#txtSize').addEventListener('input', e => setMark('txtSize', +e.target.value));
+  $('#sesView').addEventListener('click', shareView);
   $('#txt').addEventListener('input', e => setMark('txt', e.target.value));
+  $('#bSig').addEventListener('click', () => { const q = sig(); if (!q) return; if (!q.on && !q.a && !q.b){ q.a = 'N. OCEAN BLVD.'; q.b = 'PALM BEACH · FL'; } q.on = !q.on; renderAll(); });
+  $('#sigA').addEventListener('input', e => setSig('a', e.target.value));
+  $('#sigB').addEventListener('input', e => setSig('b', e.target.value));
+  $('#sigC').addEventListener('click', e => { const b = e.target.closest('.sw'); if (b) setSig('c', b.dataset.c); });
+  [['#sigY','y'],['#sigSize','size'],['#sigStr','str'],['#sigBlur','blur']].forEach(([id, key]) => $(id).addEventListener('input', e => setSig(key, +e.target.value)));
+  $('#sigFx').addEventListener('change', e => setSig('fx', e.target.value));
+  $('#sigFont').addEventListener('change', e => setSig('font', e.target.value));
   $('#bMarksAll').addEventListener('click', () => {
     const m = marks(); if (!m) return;
-    slides.forEach(t => { t.marks = Object.assign({}, m); });
+    slides.forEach(t => { t.marks = JSON.parse(JSON.stringify(m)); });
     say('Logo and text copied to all ' + slides.length + ' slides.'); renderAll();
   });
   if (document.fonts) Promise.all(['EB Garamond','Cinzel','Lato'].map(f => document.fonts.load('40px "' + f + '"'))).then(() => renderAll(), () => {});

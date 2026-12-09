@@ -57,6 +57,38 @@
   .history{padding:0 14px 14px;font-size:13px;color:var(--muted)}
   .history summary{cursor:pointer;margin-bottom:6px}
   .history div{border-left:2px solid var(--line);padding:4px 0 4px 10px;margin:6px 0;white-space:pre-wrap;color:#000}
+/* Instagram-style grid view */
+#gv{position:fixed;inset:0;background:#fff;color:#111;overflow-y:auto;z-index:50;font:14px/1.35 -apple-system,"Segoe UI",Helvetica,Arial,sans-serif}
+#gv .wrap{max-width:470px;margin:0 auto;padding-bottom:40px}
+#gv .gtop{display:flex;align-items:center;gap:8px;padding:12px 14px;font-weight:700;font-size:20px;position:sticky;top:0;background:#fff;z-index:2}
+#gv .x{margin-left:auto;width:36px;height:36px;border-radius:50%;border:1px solid #ddd;background:#fff;font-size:22px;line-height:1;cursor:pointer}
+#gv .row{display:flex;align-items:center;gap:18px;padding:4px 14px}
+#gv .row img{width:86px;height:86px;border-radius:50%;object-fit:cover}
+#gv .st{display:flex;flex:1;justify-content:space-around;text-align:center}
+#gv .st b{display:block;font-size:17px}
+#gv .bio{padding:10px 14px}
+#gv .mut{color:#737373}
+#gv .at{color:#00376b}
+#gv .btns{display:flex;gap:6px;padding:4px 14px 10px}
+#gv .btns span{flex:1;text-align:center;background:#efefef;border-radius:8px;padding:7px;font-weight:600}
+#gv .tabs{display:flex;border-top:1px solid #dbdbdb}
+#gv .tabs span{flex:1;text-align:center;padding:10px;color:#999}
+#gv .tabs .on{color:#111;border-top:1px solid #111;margin-top:-1px}
+#gv .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:2px}
+#gv .grid div{aspect-ratio:3/4;background:#eee center/cover no-repeat;cursor:pointer;position:relative}
+#gv .grid div.multi::after{content:"";position:absolute;top:7px;right:7px;width:13px;height:13px;border:2px solid #fff;border-radius:3px;box-shadow:2px -2px 0 -0px rgba(255,255,255,.0),0 0 3px rgba(0,0,0,.4)}
+#pm{position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:60;display:flex;align-items:center;justify-content:center}
+#pm .card{background:#fff;width:min(470px,100vw);max-height:100vh;overflow-y:auto;border-radius:10px}
+#pm .ph{display:flex;align-items:center;gap:8px;padding:10px 12px;font-weight:600}
+#pm .ph img{width:32px;height:32px;border-radius:50%}
+#pm .px{margin-left:auto;background:none;border:0;font-size:28px;line-height:1;cursor:pointer}
+#pm .tr{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+#pm .tr img{flex:0 0 100%;width:100%;scroll-snap-align:start;display:block;object-fit:cover}
+#pm .dt{text-align:center;padding:6px}
+#pm .dt i{display:inline-block;width:6px;height:6px;border-radius:50%;background:#ccc;margin:0 2px}
+#pm .dt i.on{background:#0095f6}
+#pm .cp{padding:4px 12px 14px;white-space:pre-wrap}
+#pm .ic{padding:6px 12px;font-size:20px;letter-spacing:8px}
 </style>
 </head>
 <body>
@@ -126,6 +158,7 @@ async function load(){
 }
 
 function show(d){
+  if (d.post && d.post.format && d.post.format.grid) return showGrid(d);
   post = d.post;
   const last = d.edits && d.edits.length ? d.edits[d.edits.length - 1] : null;
   original = last ? last.caption : (post.caption || '');
@@ -195,6 +228,39 @@ $('bSend').onclick = async () => {
   }catch(e){ alert('That did not send. Please try again.\n' + (e.message || '')); }
   btn.disabled = false; btn.textContent = 'Send back';
 };
+
+function showGrid(d){
+  const P = d.post.format.posts || [], posts = []; let k = 0;
+  P.forEach(p => { posts.push({ imgs:d.slides.slice(k, k + p.n), caption:p.caption || '', date:p.date || '', fmt:p.fmt }); k += p.n; });
+  for (let i = 1; i <= 36; i++){ const u = 'planner-base/feed-' + String(i).padStart(3, '0') + '.jpg'; posts.push({ imgs:[u], caption:'', live:true }); }
+  const gv = document.createElement('div'); gv.id = 'gv';
+  gv.innerHTML = '<div class="wrap"><div class="gtop">fairfaxandsammons<button class="x" id="gvX" title="Close" aria-label="Close">×</button></div>' +
+    '<div class="row"><img src="planner-base/avatar.jpg" alt=""><div class="st"><div><b>' + (1201 + P.length).toLocaleString() + '</b>posts</div><div><b>22.5K</b>followers</div><div><b>3,574</b>following</div></div></div>' +
+    '<div class="bio"><b>Fairfax &amp; Sammons Architecture</b><br><span class="mut">Architectural Designer</span><br>Full service architecture firm of <span class="at">@fairfaxanne</span> and <span class="at">@sammons.richard</span> with two locations, New York and Palm Beach, partnering with clients worldwide</div>' +
+    '<div class="btns"><span>Follow</span><span>Message</span></div><div class="tabs"><span class="on">▦</span><span>▶</span><span>◫</span></div><div class="grid" id="gvGrid"></div></div>';
+  document.body.appendChild(gv);
+  const g = gv.querySelector('#gvGrid');
+  posts.forEach(p => { const c = document.createElement('div'); c.style.backgroundImage = 'url("' + p.imgs[0] + '")'; if (p.imgs.length > 1) c.className = 'multi'; c.onclick = () => openPost(p); g.appendChild(c); });
+  gv.querySelector('#gvX').onclick = () => { if (history.length > 1) history.back(); else window.close(); setTimeout(() => { gv.innerHTML = '<div class="wrap" style="padding:60px 20px;text-align:center">You can close this tab now.</div>'; }, 300); };
+  document.title = 'fairfaxandsammons';
+}
+function openPost(p){
+  const m = document.createElement('div'); m.id = 'pm';
+  const when = p.date ? new Date(p.date + 'T12:00').toLocaleDateString(undefined, { month:'long', day:'numeric' }) : '';
+  m.innerHTML = '<div class="card"><div class="ph"><img src="planner-base/avatar.jpg" alt="">fairfaxandsammons<button class="px" aria-label="Close">×</button></div>' +
+    '<div class="tr"></div><div class="dt"></div><div class="ic">♡ 💬 ➤</div><div class="cp"><b>fairfaxandsammons</b> <span></span></div>' + (when ? '<div class="cp mut" style="color:#737373;font-size:12px">' + when + '</div>' : '') + '</div>';
+  const tr = m.querySelector('.tr'), dt = m.querySelector('.dt');
+  p.imgs.forEach(src => { const im = new Image(); im.src = src; im.style.aspectRatio = RATIO[p.fmt] || '4/5'; tr.appendChild(im); dt.appendChild(document.createElement('i')); });
+  if (p.imgs.length < 2) dt.style.visibility = 'hidden';
+  const mk = () => { const i = Math.round(tr.scrollLeft / Math.max(1, tr.clientWidth)); [...dt.children].forEach((d, k) => d.classList.toggle('on', k === i)); };
+  tr.addEventListener('scroll', mk, { passive:true }); mk();
+  m.querySelector('.cp span').textContent = p.caption;
+  const close = () => { m.remove(); document.removeEventListener('keydown', esc); };
+  const esc = e => { if (e.key === 'Escape') close(); };
+  m.querySelector('.px').onclick = close; m.onclick = e => { if (e.target === m) close(); };
+  document.addEventListener('keydown', esc);
+  document.body.appendChild(m);
+}
 
 load();
 </script>
