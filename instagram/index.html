@@ -242,6 +242,7 @@
     #pPics{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:8px}
     @media (max-width:700px){ #planner .pBody{padding:10px;gap:14px} #planner .pTop{padding:8px 10px} #planner .pTop h2{display:none} .phone{width:100%;max-width:375px} .pSide{width:100%} }
   </style>
+  <div id="pbar" hidden><div id="pbarFill"></div><span id="pbarTxt"></span></div>
   <div id="start">
     <div class="feedRail left"><div class="fr up"></div><div class="fr down"></div></div>
     <div class="feedRail right"><div class="fr down"></div><div class="fr up"></div></div>
@@ -1557,6 +1558,7 @@
     let done = 0;
     for (const f of files){
       prSay('Uploading ' + (done + 1) + ' of ' + files.length + ' to ' + name + '…');
+      bar(done / files.length, 'Uploading photo ' + (done + 1) + ' of ' + files.length + ' to ' + name + '…'); creep((done + 0.9) / files.length, 10);
       try {
         const bmp = await loadImage(f);
         await apiPost({ action:'addPhoto', project:name, name:f.name.replace(/\.\w+$/, '') + '.jpg', data:jpegOf(bmp, 2400, 0.9), thumb:jpegOf(bmp, 300, 0.8) });
@@ -1566,6 +1568,7 @@
     $('#prNew').value = '';
     await loadProjectList(view); await openProject(view);
     prSay('Uploaded ' + done + ' of ' + files.length + ' photos to ' + name + '.');
+    bar(1, 'Uploaded ' + done + ' of ' + files.length + ' photos to ' + name + (done === files.length ? ' ✓' : ''), done === files.length ? 'done' : 'bad');
   });
   async function picksToKeys(){
     const keys = [];
@@ -1608,17 +1611,38 @@
       d.sessions.forEach(x => { const o = document.createElement('option'); o.value = x.name; o.textContent = x.name; s.appendChild(o); });
     } catch(e){}
   }
-  $('#sesSave').addEventListener('click', async () => {
+  /* loading bar: bar(0..1, text); creep() eases toward a target while waiting on Google */
+  let creepT = 0, barPct = 0, barHideT = 0;
+  function bar(p, t, kind){
+    clearTimeout(barHideT); clearInterval(creepT); barPct = p;
+    $('#pbar').hidden = false; $('#pbar').className = kind || ''; $('#pbarFill').style.width = Math.round(p * 100) + '%'; if (t) $('#pbarTxt').textContent = t;
+    if (kind) barHideT = setTimeout(() => { $('#pbar').hidden = true; }, kind === 'bad' ? 8000 : 3000);
+  }
+  function creep(to, secs){ clearInterval(creepT); const from = barPct, t0 = Date.now();
+    creepT = setInterval(() => { const k = Math.min(1, (Date.now() - t0) / (secs * 1000)); barPct = from + (to - from) * (1 - Math.pow(1 - k, 2)); $('#pbarFill').style.width = Math.round(barPct * 100) + '%'; }, 300); }
+  /* Drive saving: Save to Drive by hand, and automatically about a minute after any change */
+  plan.ver = 0; let saving = null, autoT = 0;
+  function autoSoon(){ clearTimeout(autoT); autoT = setTimeout(() => saveToDrive(true), 60000); }
+  $('#sesSave').addEventListener('click', () => saveToDrive(false));
+  async function saveToDrive(auto){
+    if (saving){ if (auto) return autoSoon(); await saving; }
+    if (auto && !plan.items.some(it => it.kind === 'post' && it.slides.length)) return;
+    let run; saving = new Promise(r => run = r);
+    try { await saveNow(auto); } finally { saving = null; run(); }
+  }
+  async function saveNow(auto){
     let name = $('#sesName').value.trim();
-    if (!name){ name = (prompt('Name this plan (for example: Gin Lane week):') || '').trim(); if (!name) return; }
-    if (!$('#who').value.trim()){ const w = (prompt('Your first name (for the activity log):') || '').trim(); $('#who').value = w; try { localStorage.setItem('ps-who', w); } catch(e){} }
+    if (!name){ name = auto ? 'Untitled campaign' : (prompt('Name this campaign (for example: Gin Lane week):') || '').trim(); if (!name) return; }
+    if (!$('#who').value.trim() && !auto){ const w = (prompt('Your first name (for the activity log):') || '').trim(); $('#who').value = w; try { localStorage.setItem('ps-who', w); } catch(e){} }
+    const ver = plan.ver;
     if (!/^\d{4}-\d{2}-\d{2} /.test(name)) name = today() + ' ' + name;   // dated folder, like 2026-12-07 Gin Lane week
     $('#sesName').value = name;
     storeActive();
-    const btn = $('#sesSave'); btn.disabled = true; btn.textContent = 'Saving…';
-    const st = $('#sesStatus'), say2 = t => { st.className = 'dirty'; st.textContent = t; $('#pMsg').textContent = t; };
-    const t0 = Date.now(), tick = setInterval(() => { btn.textContent = 'Saving… ' + Math.round((Date.now() - t0) / 1000) + 's'; }, 1000);
-    say2('Saving to Drive. This can take up to a minute; keep this page open.');
+    const btn = $('#sesSave'); btn.disabled = true; btn.textContent = auto ? 'Auto-saving…' : 'Saving…';
+    const st = $('#sesStatus'), say2 = t => { st.className = 'dirty'; st.textContent = t; if (!auto) $('#pMsg').textContent = t; };
+    const t0 = Date.now(), tick = setInterval(() => { btn.textContent = (auto ? 'Auto-saving… ' : 'Saving… ') + Math.round((Date.now() - t0) / 1000) + 's'; }, 1000);
+    say2(auto ? 'Auto-saving to Drive…' : 'Saving to Drive. This can take up to a minute; keep this page open.');
+    bar(0.03, (auto ? 'Auto-saving ' : 'Saving ') + 'to Drive…');
     try {
       const posts = plan.items.filter(it => it.kind === 'post'), used = new Set();
       posts.forEach(p => { p.slides.forEach(s => used.add(s.src)); Object.values(p.groups).forEach(g => used.add(g.src)); });
@@ -1627,6 +1651,7 @@
         if (!assetRef.has(key)){
           const a = assets.get(key); n++;
           say2('Saving photo ' + n + ' (not in a project yet)…');
+          bar(0.05 + 0.55 * (n - 1) / Math.max(1, [...used].filter(k => !assetRef.has(k)).length + n - 1), 'Uploading photo ' + n + '…'); creep(Math.min(0.6, barPct + 0.15), 12);
           const d = await apiPost({ action:'addPhoto', project:'Session uploads', name:(name + ' ' + (a.label || key)).replace(/\.\w+$/, '') + '.jpg',
             data:jpegOf(a.big, 2400, 0.9), thumb:jpegOf(a.big, 300, 0.8) });
           assetRef.set(key, { project:'Session uploads', file:d.file });
@@ -1635,16 +1660,26 @@
       }
       const session = { v:1, saved:new Date().toISOString(), account:$('#pAcctIn').value, assets:refs,
         posts: posts.map(p => ({ fmt:p.fmt, caption:p.caption, date:p.date, notes:p.notes, sel:p.sel, slides:p.slides, groups:p.groups, active: p === plan.active })) };
-      say2('Saving the plan and a grid picture…');
-      const d = await apiPost({ action:'saveSession', name, session, grid:gridImage() });
-      $('#pMsg').innerHTML = 'Saved <b></b> to Drive (' + posts.length + ' posts and a grid screenshot). <a target="_blank" rel="noopener">Open folder</a>';
-      $('#pMsg b').textContent = d.name; $('#pMsg a').href = d.url;
+      say2(auto ? 'Auto-saving to Drive…' : 'Saving the plan and a grid picture…');
+      bar(Math.max(barPct, 0.6), auto ? 'Auto-saving to Drive…' : 'Saving the plan and grid picture to Drive…'); creep(0.95, 30);
+      const d = await apiPost(auto ? { action:'saveSession', name, session } : { action:'saveSession', name, session, grid:gridImage() });
+      if (!auto){
+        $('#pMsg').innerHTML = 'Saved <b></b> to Drive (' + posts.length + ' posts and a grid screenshot). <a target="_blank" rel="noopener">Open folder</a>';
+        $('#pMsg b').textContent = d.name; $('#pMsg a').href = d.url;
+      }
       plan.link = sessionLink(d.name); $('#sesLink').hidden = false;
-      $('#sesName').value = d.name; markClean(); clearDraft();
+      $('#sesName').value = d.name;
+      if (plan.ver === ver){ markClean(); clearDraft(); } else { plan.saved = new Date(); sesStatus(); autoSoon(); }
+      bar(1, (auto ? 'Auto-saved ' : 'Saved ') + d.name + ' to Drive ✓', 'done');
+      if (auto) $('#sesStatus').textContent = d.name + ' · auto-saved to Drive ' + new Date().toLocaleTimeString([], { hour:'numeric', minute:'2-digit' });
       loadSessionList();
-    } catch(e){ $('#pMsg').textContent = 'The campaign did not save. ' + e.message; sesStatus(); alert('It did not save to Drive: ' + e.message + '\n\nYour work is still here and backed up in this browser. Try Save to Drive again.'); }
+    } catch(e){
+      bar(1, 'Did not save: ' + e.message + (auto ? '. Trying again in a minute.' : ''), 'bad');
+      if (auto){ sesStatus(); $('#sesStatus').textContent += ' · auto-save failed, will retry'; autoSoon(); }
+      else { $('#pMsg').textContent = 'The campaign did not save. ' + e.message; sesStatus(); alert('It did not save to Drive: ' + e.message + '\n\nYour work is still here and backed up in this browser. Try Save to Drive again.'); }
+    }
     clearInterval(tick); btn.disabled = false; btn.textContent = 'Save to Drive';
-  });
+  }
   /* link that opens a session straight away (goes to the tool itself, so it works on phones) */
   const sessionLink = n => 'https://svetlanawunnenberg.github.io/worth-avenue/instagram/?session=' + encodeURIComponent(n);
   $('#sesLink').addEventListener('click', async () => {
@@ -1656,7 +1691,8 @@
       $('#pMsg').textContent = 'Opening ' + name + '…';
       const s = (await apiGet({ action:'session', name })).session, map = {};
       let i = 0; const keys = Object.keys(s.assets || {});
-      for (const k of keys){ $('#pMsg').textContent = 'Loading photo ' + (++i) + ' of ' + keys.length + '…'; map[k] = await loadDrivePhoto(s.assets[k].project, s.assets[k].file); }
+      bar(0.05, 'Opening ' + name + '…');
+      for (const k of keys){ $('#pMsg').textContent = 'Loading photo ' + (++i) + ' of ' + keys.length + '…'; bar(i / (keys.length + 1), 'Loading photo ' + i + ' of ' + keys.length + '…'); map[k] = await loadDrivePhoto(s.assets[k].project, s.assets[k].file); }
       const items = (s.posts || []).map(p => {
         const it = newPost(); Object.assign(it, { fmt:p.fmt, caption:p.caption || '', date:p.date || '', notes:p.notes || '', sel:p.sel });
         it.slides = p.slides.map(x => Object.assign({}, x, { src:map[x.src] }));
@@ -1669,8 +1705,8 @@
       $('#sesName').value = name; plan.link = sessionLink(name); $('#sesLink').hidden = false;
       activate(items.find(x => x.wasActive) || items[0]);
       $('#pMsg').textContent = 'Opened "' + name + '": ' + items.length + ' posts. Move things around, then hit Save to Drive.';
-      markClean();
-    } catch(err){ $('#pMsg').textContent = 'Could not open the campaign. ' + err.message; }
+      markClean(); bar(1, 'Opened ' + name + ' ✓', 'done');
+    } catch(err){ $('#pMsg').textContent = 'Could not open the campaign. ' + err.message; bar(1, 'Could not open: ' + err.message, 'bad'); }
   }
   plan.saved = null; plan.dirty = false;
   function sesStatus(){
@@ -1682,9 +1718,9 @@
   }
   const markClean = () => { plan.saved = new Date(); plan.dirty = false; sesStatus(); };
   const _rp = renderPlanner;
-  renderPlanner = function(){ _rp(); plan.dirty = true; sesStatus(); draftSoon(); };
+  renderPlanner = function(){ _rp(); plan.dirty = true; plan.ver++; sesStatus(); draftSoon(); autoSoon(); };
   const _ra = renderAll;
-  renderAll = function(){ _ra(); if (!$('#planner').hidden || plan.items.some(it => it.slides && it.slides.length)){ plan.dirty = true; draftSoon(); } };
+  renderAll = function(){ _ra(); if (!$('#planner').hidden || plan.items.some(it => it.slides && it.slides.length)){ plan.dirty = true; plan.ver++; draftSoon(); autoSoon(); } };
   let sesList = [];
   async function showSessions(){
     $('#sesScreen').hidden = false; $('#ssMsg').textContent = 'Loading your campaigns…';
@@ -2131,6 +2167,12 @@
 })();
 </script>
 <style>
+/* progress bar */
+#pbar{position:fixed;left:50%;top:12px;transform:translateX(-50%);z-index:300;width:min(460px,92vw);height:34px;background:#fff;border:1px solid var(--line);border-radius:6px;overflow:hidden;box-shadow:0 4px 18px rgba(0,0,0,.12)}
+#pbar[hidden]{display:none}
+#pbarFill{position:absolute;left:0;top:0;bottom:0;width:0;background:#dfe7e0;transition:width .4s ease}
+#pbar.done #pbarFill{background:#cfe0d2}#pbar.bad #pbarFill{background:#f1dccc}
+#pbarTxt{position:relative;display:block;line-height:32px;padding:0 12px;font:13px system-ui,sans-serif;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 /* quiet theme: ink, white, cream and green */
 :root{--ivory:#f4efe4;--paper:#fbf9f4;--ink:#161616;--muted:#6f685b;--line:#e0d8c6;--green:#264232;--green-2:#eef1ec;--hot:#264232}
 html,body{background:var(--ivory)}
