@@ -118,6 +118,17 @@
 #gv .bye{padding:80px 24px;text-align:center}
 #gv .bye b{display:block;font:600 28px Georgia,serif;margin-bottom:8px}
 #gv .bye p{color:#666;margin:0 0 24px}
+#gv .rbar{margin:0 12px 12px}
+#gv .rbar>.gb{width:100%;min-height:50px;border-radius:12px;font-size:16px}
+#gv .rnote{color:#555;font-size:14px;margin:8px 2px}
+#gv .rrow{display:flex;gap:8px}
+#gv .rrow .gb{flex:1;min-height:50px;border-radius:12px;font-size:16px}
+#gv .gb:disabled{opacity:.45}
+#gv .tile.mv{cursor:pointer}
+#gv .tile.mv::before{border-color:#a8894e}
+#gv .tile.pk::before{border-width:7px;border-color:#a8894e;background:rgba(168,137,78,.25)}
+#gv .mvb{position:absolute;top:50%;transform:translateY(-50%);width:40px;height:40px;border-radius:50%;border:0;background:#fff;color:#264232;font:700 22px/1 -apple-system,sans-serif;box-shadow:0 2px 8px rgba(0,0,0,.35);cursor:pointer;-webkit-tap-highlight-color:transparent}
+#gv .mvb.l{left:6px} #gv .mvb.r{right:6px}
 #gv [hidden]{display:none!important}
 </style>
 </head>
@@ -266,6 +277,12 @@ function showGrid(d){
   P.forEach((p, i) => { posts.push({ n:i + 1, imgs:d.slides.slice(k, k + p.n), caption:p.caption || '', date:p.date || '', fmt:p.fmt }); k += p.n; });
   /* the newest words sent back for each post win */
   (d.edits || []).forEach(e => { const m = /^Post (\d+)/.exec(e.note || ''); const p = m && posts[+m[1] - 1]; if (p){ p.caption = e.caption; p.editedBy = e.by; } });
+  let orderBy = '';
+  (d.edits || []).forEach(e => { const m = /^New order: ([\d, ]+)/.exec(e.note || ''); if (!m) return;
+    const ids = m[1].split(',').map(x => +x.trim()), got = ids.map(n => posts.find(p => p.n === n)).filter(Boolean);
+    if (got.length === posts.length && new Set(got).size === posts.length){ posts.splice(0, posts.length, ...got); orderBy = e.by; } });
+  let moving = false, picked = null, saved = posts.map(p => p.n).join(',');
+  const pos = p => posts.indexOf(p) + 1;
   const live = []; for (let i = 1; i <= 24; i++) live.push('planner-base/feed-' + String(i).padStart(3, '0') + '.jpg');
   document.title = 'fairfaxandsammons · posts to review';
   $('app').hidden = true; $('bar').hidden = true; $('ld').hidden = true;
@@ -284,19 +301,54 @@ function showGrid(d){
     row.append(av, st); w.append(row);
     const bio = el('div', 'bio'); bio.innerHTML = '<b>Fairfax &amp; Sammons Architecture</b><br><span class="mut">Architectural Designer</span>'; w.append(bio);
     const nw = el('div', 'news'); nw.append(el('b', '', posts.length + (posts.length === 1 ? ' new post to review' : ' new posts to review')), el('span', '', 'They have a green frame. Tap one to look closer and change the words.')); w.append(nw);
+    const rb = el('div', 'rbar'); w.append(rb);
+    const changed = () => posts.map(p => p.n).join(',') !== saved;
+    if (!moving){
+      rb.append(btn('⇄ Rearrange the new posts', '', () => { moving = true; grid(); }));
+      if (orderBy) rb.append(el('div', 'rnote', 'Order last changed by ' + orderBy + '.'));
+    } else {
+      rb.append(el('div', 'rnote', picked ? 'Now tap the picture to switch it with.' : 'Tap two pictures to switch them, or use the ‹ › arrows to move one a step. Then send the new order.'));
+      const row2 = el('div', 'rrow'); rb.append(row2);
+      const send = btn('Send this order', 'dark', () => sendOrder(send));
+      send.disabled = !changed();
+      row2.append(btn('Done', '', () => { moving = false; picked = null; grid(); }), send);
+    }
     const tabs = el('div', 'tabs'); tabs.innerHTML = '<span class="on">▦</span><span>▶</span><span>◫</span>'; w.append(tabs);
     const g = el('div', 'grid'); w.append(g);
     posts.forEach(p => { const t = el('div', 'tile new'); t.style.backgroundImage = 'url("' + p.imgs[0] + '")';
-      t.append(el('span', 'nb', 'NEW ' + p.n)); if (p.imgs.length > 1) t.insertAdjacentHTML('beforeend', multi); if (p.editedBy) t.append(el('span', 'ed', '✎ ' + p.editedBy));
-      t.onclick = () => { gridY = scrollY; post(p); }; g.append(t); });
+      t.append(el('span', 'nb', 'NEW ' + pos(p))); if (p.imgs.length > 1) t.insertAdjacentHTML('beforeend', multi); if (p.editedBy) t.append(el('span', 'ed', '✎ ' + p.editedBy));
+      if (moving){ t.classList.add('mv');
+        const i = posts.indexOf(p);
+        if (i > 0){ const a = btn('‹', 'mvb l', e => { e.stopPropagation(); swap(i, i - 1); }); a.className = 'mvb l'; a.setAttribute('aria-label', 'Move earlier'); t.append(a); }
+        if (i < posts.length - 1){ const a = btn('›', 'mvb r', e => { e.stopPropagation(); swap(i, i + 1); }); a.className = 'mvb r'; a.setAttribute('aria-label', 'Move later'); t.append(a); }
+        if (picked === p) t.classList.add('pk');
+        t.onclick = () => { if (!picked){ picked = p; gridY = scrollY; grid(); return; }
+          if (picked === p){ picked = null; gridY = scrollY; grid(); return; }
+          const a = posts.indexOf(picked), b = posts.indexOf(p); picked = null; swap(a, b); }; }
+      else t.onclick = () => { gridY = scrollY; post(p); };
+      g.append(t); });
     live.forEach(u => { const t = el('div', 'tile live'); t.style.backgroundImage = 'url("' + u + '")'; g.append(t); });
     w.append(el('div', 'liveNote', 'The faded pictures are already on Instagram.'));
     scrollTo(0, gridY);
   }
 
+  function swap(i, j){ const y = scrollY; [posts[i], posts[j]] = [posts[j], posts[i]]; gridY = y; grid(); }
+  async function sendOrder(b){
+    let by = ''; try { by = localStorage.getItem('ps-by') || ''; } catch(e){}
+    by = (prompt('Your name, so Svetlana knows who sent the new order:', by) || '').trim(); if (!by) return;
+    try { localStorage.setItem('ps-by', by); } catch(e){}
+    b.disabled = true; b.textContent = 'Sending…';
+    const order = posts.map(p => p.n).join(', ');
+    try {
+      const r = await fetch(SHARE_API, { method:'POST', headers:{ 'Content-Type':'text/plain;charset=utf-8' }, body:JSON.stringify({ action:'edit', id, by, caption:'', note:'New order: ' + order + '  (the numbers are the original post numbers, first one = top left)' }) });
+      const x = await r.json(); if (!x.ok) throw new Error(x.error);
+      saved = posts.map(p => p.n).join(','); orderBy = by; moving = false; gridY = scrollY; grid();
+      const ok = el('div', 'ok', 'Sent ✓ Svetlana has your new order.'); ok.style.margin = '0 12px 12px'; gv.querySelector('.rbar').append(ok);
+    } catch(e){ b.disabled = false; b.textContent = 'Send this order'; alert('That did not send. Please try again.'); }
+  }
   function post(p){
     gv.innerHTML = ''; const w = el('div', 'wrap pv'); gv.append(w); scrollTo(0, 0);
-    w.append(top(btn('‹ Grid', '', grid), 'New post ' + p.n + ' of ' + posts.length, btn('×', '', grid)));
+    w.append(top(btn('‹ Grid', '', grid), 'New post ' + pos(p) + ' of ' + posts.length, btn('×', '', grid)));
     const ph = el('div', 'ph'); const av = new Image(); av.src = 'planner-base/avatar.jpg'; av.alt = ''; ph.append(av, el('span', '', 'fairfaxandsammons')); w.append(ph);
     const box = el('div', 'box'), tr = el('div', 'tr'), dt = el('div', 'dt'), cnt = el('span', 'cnt');
     p.imgs.forEach((src, i) => { const im = new Image(); im.src = src; im.alt = 'Picture ' + (i + 1); im.style.aspectRatio = RATIO[p.fmt] || '4/5'; tr.append(im); dt.append(el('i')); });
@@ -333,8 +385,9 @@ function showGrid(d){
     }
     idle();
     const nav = el('div', 'nav'); w.append(nav);
-    if (p.n > 1) nav.append(btn('‹ Post ' + (p.n - 1), '', () => post(posts[p.n - 2])));
-    nav.append(p.n < posts.length ? btn('Post ' + (p.n + 1) + ' ›', 'dark', () => post(posts[p.n])) : btn('Back to the grid', 'dark', grid));
+    const k = pos(p);
+    if (k > 1) nav.append(btn('‹ Post ' + (k - 1), '', () => post(posts[k - 2])));
+    nav.append(k < posts.length ? btn('Post ' + (k + 1) + ' ›', 'dark', () => post(posts[k])) : btn('Back to the grid', 'dark', grid));
   }
 
   function bye(){
