@@ -187,7 +187,8 @@
     .phone .av{width:34px;height:34px;border-radius:50%;background:#264232;flex:none}
     .phone .stats{display:flex;justify-content:space-around;text-align:center;font-size:12px;padding:0 10px 10px;border-bottom:1px solid #eee}
     .phone .stats b{display:block;font-size:15px}
-    #pGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;max-height:620px;overflow-y:auto;overscroll-behavior:contain}
+    #pGrid{display:grid;grid-template-columns:repeat(3,1fr);grid-auto-rows:max-content;align-content:start;gap:2px;max-height:620px;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+    #pGrid .gMore{grid-column:1/-1;margin:8px;min-height:44px}
     .igHead{padding:0 14px 0;font-size:13px;line-height:1.35}
     .igTop{display:flex;align-items:center;gap:10px;font-size:17px;margin-bottom:10px}.igTop .pAcct{font-size:17px}
     .igMode{margin-left:auto;width:30px;height:30px;min-height:0;padding:0;border-radius:50%;justify-content:center;font-size:15px}
@@ -200,8 +201,8 @@
     .phone.night .igBtns span{background:#262626}.phone.night .igTabs{border-color:#262626}.phone.night .igTabs .on{color:#fff;border-color:#fff}
     .phone.night #pGrid .gt{background:#1a1a1a}
     .phone.night .ph b,.phone.night #pPostCap{color:#f5f5f5}
-    #pGrid .gt{position:relative;aspect-ratio:3/4;background:#e6e6e6;cursor:grab;overflow:hidden}
-    #pGrid .gt canvas{width:100%;height:100%;display:block}
+    #pGrid .gt{position:relative;height:0;padding-top:133.333%;background:#e6e6e6;cursor:grab;overflow:hidden}
+    #pGrid .gt canvas{position:absolute;left:0;top:0;width:100%;height:100%;display:block}
     #pGrid .gt.new{outline:3px solid var(--green);outline-offset:-3px}
     #pGrid .gt.over{outline:3px dashed var(--green);outline-offset:-3px}
     .ssActs{display:flex;gap:6px;margin-top:8px}
@@ -1421,11 +1422,13 @@
         moveItems(plan.dragI, i); plan.dragI = -1; renderPlanGrid(); });
       box.appendChild(d);
     });
-    BASE.forEach(it => {
+    plan.feedN = plan.feedN || 12;                     // four rows of the live feed are enough to judge the grid
+    BASE.slice(0, plan.feedN).forEach(it => {
       const d = document.createElement('div'); d.className = 'gt'; d.style.cursor = 'default'; d.title = 'Live feed (fixed)';
       const im = document.createElement('img'); im.src = it.img.src; im.loading = 'lazy'; im.alt = '';
-      im.style.cssText = 'width:100%;height:100%;object-fit:cover;display:block'; d.appendChild(im); box.appendChild(d);
+      im.style.cssText = 'position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover;display:block'; d.appendChild(im); box.appendChild(d);
     });
+    if (plan.feedN < BASE.length){ const m = document.createElement('button'); m.className = 'small gMore'; m.textContent = 'Show more of the live feed'; m.onclick = () => { plan.feedN += 24; const t = box.scrollTop; renderPlanGrid(); box.scrollTop = t; }; box.appendChild(m); }
     $('#pPostsN').textContent = (BASE_POSTS + plan.items.length).toLocaleString('en-US');
   }
   function renderPlanPost(){
@@ -2085,7 +2088,7 @@
 #rv .rvRow{display:flex;gap:10px;margin-top:12px}
 #rv .rvRow button{flex:1;white-space:nowrap;padding:10px 6px}
 #rv .rvGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;background:#fff;border-radius:12px;overflow:hidden}
-#rv .rvGrid div{position:relative;aspect-ratio:3/4;background:#e6e1d6 center/cover no-repeat}
+#rv .rvGrid div{position:relative;height:0;padding-top:133.333%;background:#e6e1d6 center/cover no-repeat}
 #rv .rvGrid div.tap{cursor:pointer}
 #rv .rvGrid div span{position:absolute;left:6px;top:6px;background:#264232;color:#fff;border-radius:12px;font-size:13px;font-weight:700;padding:2px 9px}
 #rv .rvGrid div em{position:absolute;right:6px;bottom:6px;color:#fff;font-style:normal;font-size:20px;text-shadow:0 1px 4px rgba(0,0,0,.7)}
@@ -2284,6 +2287,27 @@
       add('Every post in one booklet', 'PDF', async () => rvGive([{ name:'fairfax-sammons-posts.pdf', blob:await makePdf(RV.posts.flatMap(rvCanvases)) }]));
       add('All the captions', 'TXT', async () => saveBlob(new Blob([RV.posts.map(it => rvTag(it).toUpperCase() + (it.title ? ' · ' + it.title : '') + '\n' + (it.caption || '')).join('\n\n')], { type:'text/plain' }), 'fairfax-sammons-captions.txt'));
     });
+  }
+  /* ---------- fewer buttons: one More menu in the planner, four tabs in the post editor ---------- */
+  { const top = document.querySelector('#planner .pTop'), more = document.createElement('button'), menu = document.createElement('div');
+    more.className = 'small'; more.id = 'pMore'; more.textContent = '⋯ More'; more.title = 'Campaigns, Drive, share links, help'; menu.id = 'pMoreMenu'; menu.hidden = true;
+    ['#sesOpen', 'a[href*="drive.google.com/drive/folders"]', '#sesView', '#sesLink', '#pHelp', '#pHome'].forEach(q => { const e = top.querySelector(q); if (e) menu.append(e); });
+    const rv = document.createElement('button'); rv.className = 'small'; rv.textContent = 'Review (Anne and Richard)'; rv.onclick = () => { $('#pClose').click(); rvOpen(''); };
+    menu.insertBefore(rv, menu.children[1] || null);
+    top.insertBefore(more, $('#pClose')); top.append(menu);
+    $('#sesView').textContent = 'Share view link'; $('#pHome').textContent = 'Start screen'; $('#pHelp').textContent = 'Help';
+    more.onclick = e => { e.stopPropagation(); menu.hidden = !menu.hidden; };
+    menu.addEventListener('click', () => { menu.hidden = true; });
+    document.addEventListener('click', e => { if (!menu.contains(e.target)) menu.hidden = true; });
+  }
+  { const box = $('#controls'), rows = [...box.children].filter(r => r.classList.contains('row'));
+    const map = { Border:'crop', Style:'crop', Photo:'light', Logo:'text', Text:'text', Title:'text', Pano:'layout', 'Split across':'layout' };
+    const acts = document.createElement('div'); acts.className = 'row ctAlways'; ['#bLeft', '#bRight', '#bDup', '#bDel'].forEach(q => acts.append($(q)));
+    const tabs = document.createElement('div'); tabs.className = 'ctTabs';
+    rows.forEach(r => { const l = r.querySelector('.lab'); r.dataset.tab = map[l ? l.textContent.trim() : ''] || 'crop'; });
+    const show = t => { rows.forEach(r => { r.style.display = r.dataset.tab === t ? '' : 'none'; }); [...tabs.children].forEach(b => b.classList.toggle('on', b.dataset.t === t)); };
+    [['crop', 'Crop'], ['light', 'Light'], ['text', 'Text'], ['layout', 'Layout']].forEach(([k, t]) => { const b = document.createElement('button'); b.className = 'small'; b.dataset.t = k; b.textContent = t; b.onclick = () => show(k); tabs.append(b); });
+    box.prepend(tabs); box.append(acts); show('crop');
   }
   { const q = new URLSearchParams(location.search); if (q.has('view')) setTimeout(() => rvOpen(q.get('view') || ''), 200); }
   if (new URLSearchParams(location.search).get('session')) showStart(false);
@@ -2630,6 +2654,15 @@
 </script>
 <style>
 /* progress bar */
+#planner .pTop{position:relative}
+#pMoreMenu{position:absolute;right:10px;top:100%;z-index:50;background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px;display:flex;flex-direction:column;gap:6px;min-width:230px;box-shadow:0 10px 30px rgba(0,0,0,.16)}
+#pMoreMenu[hidden]{display:none}
+#pMoreMenu>*{width:100%;justify-content:flex-start;min-height:44px;box-sizing:border-box}
+#pMoreMenu>[hidden]{display:none!important}
+.ctTabs{display:flex;gap:6px;margin:6px 0 12px}
+.ctTabs button{flex:1;min-height:44px}
+.ctTabs button.on{background:var(--green);color:#fff;border-color:var(--green)}
+.ctAlways{justify-content:flex-end;border-top:1px solid var(--line);padding-top:8px}
 #pbar{position:fixed;left:50%;top:12px;transform:translateX(-50%);z-index:300;width:min(460px,92vw);height:34px;background:#fff;border:1px solid var(--line);border-radius:6px;overflow:hidden;box-shadow:0 4px 18px rgba(0,0,0,.12)}
 #pbar[hidden]{display:none}
 #pbarFill{position:absolute;left:0;top:0;bottom:0;width:0;background:#dfe7e0;transition:width .4s ease}
