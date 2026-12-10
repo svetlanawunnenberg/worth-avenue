@@ -1602,11 +1602,22 @@
     c.getContext('2d').drawImage(src, 0, 0, c.width, c.height);
     return c.toDataURL('image/jpeg', q);
   }
+  /* a copy of every Drive photo is kept on this device, so a campaign opens instantly the second time */
+  let photoDB = null;
+  function photoCache(op, id, blob){
+    try {
+      photoDB = photoDB || new Promise((res, rej) => { const q = indexedDB.open('post-studio-photos', 1); q.onupgradeneeded = () => q.result.createObjectStore('p'); q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error); });
+      return photoDB.then(db => new Promise(res => { const t = db.transaction('p', op === 'get' ? 'readonly' : 'readwrite'), st = t.objectStore('p');
+        const q = op === 'get' ? st.get(id) : st.put(blob, id); q.onsuccess = () => res(op === 'get' ? q.result : true); q.onerror = () => res(null); })).catch(() => null);
+    } catch(e){ return Promise.resolve(null); }
+  }
   async function loadDrivePhoto(project, file){
     const id = project + '/' + file;
     if (refKey.has(id)) return refKey.get(id);
-    const d = await apiGet({ action:'photo', project, file });
-    const bmp = await createImageBitmap(await (await fetch(d.data)).blob());
+    let blob = await photoCache('get', id);
+    if (!blob){ const d = await apiGet({ action:'photo', project, file }); blob = await (await fetch(d.data)).blob(); photoCache('put', id, blob); }
+    if (refKey.has(id)) return refKey.get(id);
+    const bmp = await createImageBitmap(blob);
     const key = 'd' + (uid++);
     putAsset(key, bmp, file); assetRef.set(key, { project, file }); refKey.set(id, key);
     return key;
@@ -1863,7 +1874,9 @@
       const s = (await apiGet({ action:'session', name })).session, map = {};
       let i = 0; const keys = Object.keys(s.assets || {});
       bar(0.05, 'Opening ' + name + '…');
-      for (const k of keys){ $('#pMsg').textContent = 'Loading photo ' + (++i) + ' of ' + keys.length + '…'; bar(i / (keys.length + 1), 'Loading photo ' + i + ' of ' + keys.length + '…'); map[k] = await loadDrivePhoto(s.assets[k].project, s.assets[k].file); }
+      const tick = () => { $('#pMsg').textContent = 'Loading photos: ' + i + ' of ' + keys.length; bar(0.1 + 0.85 * i / Math.max(1, keys.length), 'Loading photos: ' + i + ' of ' + keys.length + '…'); };
+      tick();
+      await Promise.all(keys.map(async k => { map[k] = await loadDrivePhoto(s.assets[k].project, s.assets[k].file); i++; tick(); }));   // all at once, not one by one
       const items = (s.posts || []).map(p => {
         const it = newPost(); Object.assign(it, { fmt:p.fmt, title:p.title || '', cleared:!!p.cleared, url:p.url || '', likes:p.likes || [], vg:p.vg || '', pid:p.pid || '', caption:p.caption || '', date:p.date || '', notes:p.notes || '', sel:p.sel });
         it.slides = p.slides.map(x => Object.assign({}, x, { src:map[x.src] }));
