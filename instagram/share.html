@@ -57,41 +57,72 @@
   .history{padding:0 14px 14px;font-size:13px;color:var(--muted)}
   .history summary{cursor:pointer;margin-bottom:6px}
   .history div{border-left:2px solid var(--line);padding:4px 0 4px 10px;margin:6px 0;white-space:pre-wrap;color:#000}
-/* Instagram-style grid view */
-#gv{position:fixed;inset:0;background:#fff;color:#111;overflow-y:auto;z-index:50;font:14px/1.35 -apple-system,"Segoe UI",Helvetica,Arial,sans-serif}
-#gv .wrap{max-width:470px;margin:0 auto;padding-bottom:40px}
-#gv .gtop{display:flex;align-items:center;gap:8px;padding:12px 14px;font-weight:700;font-size:20px;position:sticky;top:0;background:#fff;z-index:2}
-#gv .x{margin-left:auto;width:36px;height:36px;border-radius:50%;border:1px solid #ddd;background:#fff;font-size:22px;line-height:1;cursor:pointer}
-#gv .row{display:flex;align-items:center;gap:18px;padding:4px 14px}
-#gv .row img{width:86px;height:86px;border-radius:50%;object-fit:cover}
-#gv .st{display:flex;flex:1;justify-content:space-around;text-align:center}
+/* Instagram-style grid view: plain pages (grid, one post, goodbye), never layers on top of each other */
+#ld{position:fixed;inset:0;z-index:90;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;font:16px -apple-system,"Segoe UI",sans-serif;color:#555}
+#ld i{width:180px;height:4px;border-radius:2px;background:#eee;overflow:hidden;position:relative}
+#ld i::after{content:"";position:absolute;left:-40%;top:0;bottom:0;width:40%;background:#264232;animation:ldm 1.1s ease-in-out infinite}
+@keyframes ldm{to{left:100%}}
+#ld[hidden],#app[hidden],#bar[hidden]{display:none!important}
+#gv{background:#fff;color:#111;font:15px/1.4 -apple-system,"Segoe UI",Helvetica,Arial,sans-serif;min-height:100vh}
+#gv .wrap{max-width:470px;margin:0 auto;padding-bottom:60px}
+#gv .gtop{display:flex;align-items:center;gap:8px;padding:10px 12px;font-weight:700;font-size:19px;position:sticky;top:0;background:#fff;z-index:2;border-bottom:1px solid #efefef;min-height:56px;box-sizing:border-box}
+#gv .gtop .sp{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#gv .gb{min-height:44px;min-width:44px;border-radius:22px;border:1px solid #d8d8d8;background:#fff;font:600 15px -apple-system,"Segoe UI",sans-serif;color:#111;padding:0 14px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;-webkit-tap-highlight-color:transparent}
+#gv .gb.dark{background:#264232;border-color:#264232;color:#fff}
+#gv .row{display:flex;align-items:center;gap:18px;padding:14px 14px 4px}
+#gv .row img{width:80px;height:80px;border-radius:50%;object-fit:cover}
+#gv .st{display:flex;flex:1;justify-content:space-around;text-align:center;font-size:13px}
 #gv .st b{display:block;font-size:17px}
-#gv .bio{padding:10px 14px}
+#gv .bio{padding:8px 14px 4px;font-size:14px}
 #gv .mut{color:#737373}
 #gv .at{color:#00376b}
-#gv .btns{display:flex;gap:6px;padding:4px 14px 10px}
-#gv .btns span{flex:1;text-align:center;background:#efefef;border-radius:8px;padding:7px;font-weight:600}
+#gv .news{margin:12px 12px 14px;background:#264232;color:#fff;border-radius:14px;padding:14px 16px}
+#gv .news b{display:block;font:600 21px Georgia,serif;margin-bottom:2px}
+#gv .news span{font-size:14px;opacity:.92}
 #gv .tabs{display:flex;border-top:1px solid #dbdbdb}
 #gv .tabs span{flex:1;text-align:center;padding:10px;color:#999}
 #gv .tabs .on{color:#111;border-top:1px solid #111;margin-top:-1px}
 #gv .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:2px}
-#gv .grid div{height:0;padding-top:133.333%;background:#eee center/cover no-repeat;cursor:pointer;position:relative}
-#gv .grid div.multi::after{content:"";position:absolute;top:7px;right:7px;width:13px;height:13px;border:2px solid #fff;border-radius:3px;box-shadow:2px -2px 0 -0px rgba(255,255,255,.0),0 0 3px rgba(0,0,0,.4)}
-#pm{position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:60;display:flex;align-items:center;justify-content:center}
-#pm .card{background:#fff;width:min(470px,100vw);max-height:100vh;overflow-y:auto;border-radius:10px}
-#pm .ph{display:flex;align-items:center;gap:8px;padding:10px 12px;font-weight:600}
-#pm .ph img{width:32px;height:32px;border-radius:50%}
-#pm .px{margin-left:auto;background:none;border:0;font-size:28px;line-height:1;cursor:pointer}
-#pm .tr{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
-#pm .tr img{flex:0 0 100%;width:100%;scroll-snap-align:start;display:block;object-fit:cover}
-#pm .dt{text-align:center;padding:6px}
-#pm .dt i{display:inline-block;width:6px;height:6px;border-radius:50%;background:#ccc;margin:0 2px}
-#pm .dt i.on{background:#0095f6}
-#pm .cp{padding:4px 12px 14px;white-space:pre-wrap}
-#pm .ic{padding:6px 12px;font-size:20px;letter-spacing:8px}
+#gv .tile{position:relative;height:0;padding-top:133.333%;background:#eee center/cover no-repeat;overflow:hidden}
+#gv .tile.new{cursor:pointer;-webkit-tap-highlight-color:transparent}
+#gv .tile.new::before{content:"";position:absolute;inset:0;border:4px solid #264232;pointer-events:none}
+#gv .tile .nb{position:absolute;left:6px;top:6px;background:#264232;color:#fff;border-radius:12px;font:700 12px -apple-system,"Segoe UI",sans-serif;padding:3px 9px;letter-spacing:.04em}
+#gv .tile .ed{position:absolute;left:6px;bottom:6px;background:#fff;color:#264232;border-radius:12px;font:700 11px -apple-system,"Segoe UI",sans-serif;padding:3px 8px}
+#gv .tile svg{position:absolute;right:7px;top:7px;width:18px;height:18px;filter:drop-shadow(0 0 2px rgba(0,0,0,.5))}
+#gv .tile.live{opacity:.45}
+#gv .liveNote{text-align:center;color:#8a8a8a;font-size:13px;padding:12px}
+#gv .pv .ph{display:flex;align-items:center;gap:8px;padding:10px 12px;font-weight:600}
+#gv .pv .ph img{width:32px;height:32px;border-radius:50%}
+#gv .pv .box{position:relative}
+#gv .pv .tr{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+#gv .pv .tr::-webkit-scrollbar{display:none}
+#gv .pv .tr img{flex:0 0 100%;width:100%;scroll-snap-align:start;display:block;object-fit:cover;background:#f3f3f3}
+#gv .pv .ar{position:absolute;top:50%;transform:translateY(-50%);width:36px;height:36px;border-radius:50%;border:0;background:rgba(255,255,255,.9);font-size:22px;line-height:1;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.25)}
+#gv .pv .ar.l{left:8px} #gv .pv .ar.r{right:8px}
+#gv .pv .ar[hidden]{display:none}
+#gv .pv .cnt{position:absolute;right:10px;top:10px;background:rgba(0,0,0,.6);color:#fff;border-radius:12px;font-size:12px;padding:3px 9px}
+#gv .pv .dt{text-align:center;padding:8px 0 2px;min-height:14px}
+#gv .pv .dt i{display:inline-block;width:6px;height:6px;border-radius:50%;background:#ccc;margin:0 2px}
+#gv .pv .dt i.on{background:#0095f6}
+#gv .pv .ic{padding:4px 12px;font-size:22px;letter-spacing:10px}
+#gv .pv .cp{padding:2px 12px 6px;white-space:pre-wrap;word-break:break-word}
+#gv .pv .when{padding:0 12px 10px;color:#8e8e8e;font-size:12px;text-transform:uppercase}
+#gv .pv .edit{margin:6px 12px 0;border-top:1px solid #efefef;padding-top:14px}
+#gv .pv .edit .gb{width:100%;min-height:52px;border-radius:12px;font-size:16px}
+#gv .pv textarea,#gv .pv input{width:100%;box-sizing:border-box;font:16px/1.45 -apple-system,"Segoe UI",sans-serif;border:1.5px solid #264232;border-radius:12px;padding:12px;margin:0 0 10px;background:#fff;color:#111}
+#gv .pv textarea{min-height:200px}
+#gv .pv .lab{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:#777;margin:0 0 6px}
+#gv .pv .ok{background:#eaf2ec;color:#264232;border-radius:12px;padding:12px 14px;margin:10px 0;font-weight:600}
+#gv .pv .nav{display:flex;gap:8px;margin:14px 12px 0}
+#gv .pv .nav .gb{flex:1;min-height:50px;border-radius:12px}
+#gv .bye{padding:80px 24px;text-align:center}
+#gv .bye b{display:block;font:600 28px Georgia,serif;margin-bottom:8px}
+#gv .bye p{color:#666;margin:0 0 24px}
+#gv [hidden]{display:none!important}
 </style>
 </head>
 <body>
+<div id="ld"><span>Loading the posts…</span><i></i></div>
 <div class="app" id="app">
   <div class="top"><b>Post preview</b><span id="topNote">Swipe the photos</span></div>
   <div class="msg" id="msg">Loading the post…</div>
@@ -144,7 +175,7 @@ const id = new URLSearchParams(location.search).get('id');
 const RATIO = { portrait:'4/5', square:'1/1', story:'9/16', landscape:'1080/566' };
 let post = null, original = '';
 
-function fail(t){ $('msg').textContent = t; $('msg').hidden = false; $('post').hidden = true; $('bar').hidden = true; }
+function fail(t){ $('ld').hidden = true; $('msg').textContent = t; $('msg').hidden = false; $('post').hidden = true; $('bar').hidden = true; }
 
 async function load(){
   if (!id) return fail('This link is missing its post. Ask the sender for the full link.');
@@ -159,6 +190,7 @@ async function load(){
 
 function show(d){
   if (d.post && d.post.format && d.post.format.grid) return showGrid(d);
+  $('ld').hidden = true;
   post = d.post;
   const last = d.edits && d.edits.length ? d.edits[d.edits.length - 1] : null;
   original = last ? last.caption : (post.caption || '');
@@ -231,35 +263,85 @@ $('bSend').onclick = async () => {
 
 function showGrid(d){
   const P = d.post.format.posts || [], posts = []; let k = 0;
-  P.forEach(p => { posts.push({ imgs:d.slides.slice(k, k + p.n), caption:p.caption || '', date:p.date || '', fmt:p.fmt }); k += p.n; });
-  for (let i = 1; i <= 36; i++){ const u = 'planner-base/feed-' + String(i).padStart(3, '0') + '.jpg'; posts.push({ imgs:[u], caption:'', live:true }); }
-  const gv = document.createElement('div'); gv.id = 'gv';
-  gv.innerHTML = '<div class="wrap"><div class="gtop">fairfaxandsammons<button class="x" id="gvX" title="Close" aria-label="Close">×</button></div>' +
-    '<div class="row"><img src="planner-base/avatar.jpg" alt=""><div class="st"><div><b>' + (1201 + P.length).toLocaleString() + '</b>posts</div><div><b>22.5K</b>followers</div><div><b>3,574</b>following</div></div></div>' +
-    '<div class="bio"><b>Fairfax &amp; Sammons Architecture</b><br><span class="mut">Architectural Designer</span><br>Full service architecture firm of <span class="at">@fairfaxanne</span> and <span class="at">@sammons.richard</span> with two locations, New York and Palm Beach, partnering with clients worldwide</div>' +
-    '<div class="btns"><span>Follow</span><span>Message</span></div><div class="tabs"><span class="on">▦</span><span>▶</span><span>◫</span></div><div class="grid" id="gvGrid"></div></div>';
-  document.body.appendChild(gv);
-  const g = gv.querySelector('#gvGrid');
-  posts.forEach(p => { const c = document.createElement('div'); c.style.backgroundImage = 'url("' + p.imgs[0] + '")'; if (p.imgs.length > 1) c.className = 'multi'; c.onclick = () => openPost(p); g.appendChild(c); });
-  gv.querySelector('#gvX').onclick = () => { if (history.length > 1) history.back(); else window.close(); setTimeout(() => { gv.innerHTML = '<div class="wrap" style="padding:60px 20px;text-align:center">You can close this tab now.</div>'; }, 300); };
-  document.title = 'fairfaxandsammons';
-}
-function openPost(p){
-  const m = document.createElement('div'); m.id = 'pm';
-  const when = p.date ? new Date(p.date + 'T12:00').toLocaleDateString(undefined, { month:'long', day:'numeric' }) : '';
-  m.innerHTML = '<div class="card"><div class="ph"><img src="planner-base/avatar.jpg" alt="">fairfaxandsammons<button class="px" aria-label="Close">×</button></div>' +
-    '<div class="tr"></div><div class="dt"></div><div class="ic">♡ 💬 ➤</div><div class="cp"><b>fairfaxandsammons</b> <span></span></div>' + (when ? '<div class="cp mut" style="color:#737373;font-size:12px">' + when + '</div>' : '') + '</div>';
-  const tr = m.querySelector('.tr'), dt = m.querySelector('.dt');
-  p.imgs.forEach(src => { const im = new Image(); im.src = src; im.style.aspectRatio = RATIO[p.fmt] || '4/5'; tr.appendChild(im); dt.appendChild(document.createElement('i')); });
-  if (p.imgs.length < 2) dt.style.visibility = 'hidden';
-  const mk = () => { const i = Math.round(tr.scrollLeft / Math.max(1, tr.clientWidth)); [...dt.children].forEach((d, k) => d.classList.toggle('on', k === i)); };
-  tr.addEventListener('scroll', mk, { passive:true }); mk();
-  m.querySelector('.cp span').textContent = p.caption;
-  const close = () => { m.remove(); document.removeEventListener('keydown', esc); };
-  const esc = e => { if (e.key === 'Escape') close(); };
-  m.querySelector('.px').onclick = close; m.onclick = e => { if (e.target === m) close(); };
-  document.addEventListener('keydown', esc);
-  document.body.appendChild(m);
+  P.forEach((p, i) => { posts.push({ n:i + 1, imgs:d.slides.slice(k, k + p.n), caption:p.caption || '', date:p.date || '', fmt:p.fmt }); k += p.n; });
+  /* the newest words sent back for each post win */
+  (d.edits || []).forEach(e => { const m = /^Post (\d+)/.exec(e.note || ''); const p = m && posts[+m[1] - 1]; if (p){ p.caption = e.caption; p.editedBy = e.by; } });
+  const live = []; for (let i = 1; i <= 24; i++) live.push('planner-base/feed-' + String(i).padStart(3, '0') + '.jpg');
+  document.title = 'fairfaxandsammons · posts to review';
+  $('app').hidden = true; $('bar').hidden = true; $('ld').hidden = true;
+  const gv = document.createElement('div'); gv.id = 'gv'; document.body.appendChild(gv);
+  const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
+  const btn = (t, c, fn) => { const b = el('button', 'gb' + (c ? ' ' + c : ''), t); b.type = 'button'; b.onclick = fn; return b; };
+  const multi = '<svg viewBox="0 0 24 24" fill="#fff"><path d="M7 3h12a2 2 0 012 2v12a2 2 0 01-2 2H7a2 2 0 01-2-2V5a2 2 0 012-2zm-4 4v13a1 1 0 001 1h13v-2H5V7H3z"/></svg>';
+  let gridY = 0;
+  const top = (left, title, right) => { const t = el('div', 'gtop'); if (left) t.append(left); t.append(el('span', 'sp', title)); if (right) t.append(right); return t; };
+
+  function grid(){
+    gv.innerHTML = ''; const w = el('div', 'wrap'); gv.append(w);
+    w.append(top(null, 'fairfaxandsammons', btn('Done ×', '', bye)));
+    const row = el('div', 'row'); const av = new Image(); av.src = 'planner-base/avatar.jpg'; av.alt = '';
+    const st = el('div', 'st'); [[(1201 + posts.length).toLocaleString(), 'posts'], ['22.5K', 'followers'], ['3,574', 'following']].forEach(([a, b]) => { const x = el('div'); x.append(el('b', '', a), document.createTextNode(b)); st.append(x); });
+    row.append(av, st); w.append(row);
+    const bio = el('div', 'bio'); bio.innerHTML = '<b>Fairfax &amp; Sammons Architecture</b><br><span class="mut">Architectural Designer</span>'; w.append(bio);
+    const nw = el('div', 'news'); nw.append(el('b', '', posts.length + (posts.length === 1 ? ' new post to review' : ' new posts to review')), el('span', '', 'They have a green frame. Tap one to look closer and change the words.')); w.append(nw);
+    const tabs = el('div', 'tabs'); tabs.innerHTML = '<span class="on">▦</span><span>▶</span><span>◫</span>'; w.append(tabs);
+    const g = el('div', 'grid'); w.append(g);
+    posts.forEach(p => { const t = el('div', 'tile new'); t.style.backgroundImage = 'url("' + p.imgs[0] + '")';
+      t.append(el('span', 'nb', 'NEW ' + p.n)); if (p.imgs.length > 1) t.insertAdjacentHTML('beforeend', multi); if (p.editedBy) t.append(el('span', 'ed', '✎ ' + p.editedBy));
+      t.onclick = () => { gridY = scrollY; post(p); }; g.append(t); });
+    live.forEach(u => { const t = el('div', 'tile live'); t.style.backgroundImage = 'url("' + u + '")'; g.append(t); });
+    w.append(el('div', 'liveNote', 'The faded pictures are already on Instagram.'));
+    scrollTo(0, gridY);
+  }
+
+  function post(p){
+    gv.innerHTML = ''; const w = el('div', 'wrap pv'); gv.append(w); scrollTo(0, 0);
+    w.append(top(btn('‹ Grid', '', grid), 'New post ' + p.n + ' of ' + posts.length, btn('×', '', grid)));
+    const ph = el('div', 'ph'); const av = new Image(); av.src = 'planner-base/avatar.jpg'; av.alt = ''; ph.append(av, el('span', '', 'fairfaxandsammons')); w.append(ph);
+    const box = el('div', 'box'), tr = el('div', 'tr'), dt = el('div', 'dt'), cnt = el('span', 'cnt');
+    p.imgs.forEach((src, i) => { const im = new Image(); im.src = src; im.alt = 'Picture ' + (i + 1); im.style.aspectRatio = RATIO[p.fmt] || '4/5'; tr.append(im); dt.append(el('i')); });
+    const L = btn('‹', 'ar l', () => tr.scrollBy({ left:-tr.clientWidth, behavior:'smooth' })), R = btn('›', 'ar r', () => tr.scrollBy({ left:tr.clientWidth, behavior:'smooth' }));
+    L.className = 'ar l'; R.className = 'ar r';
+    box.append(tr, L, R, cnt); w.append(box, dt);
+    const mark = () => { const i = Math.round(tr.scrollLeft / Math.max(1, tr.clientWidth)), n = p.imgs.length;
+      [...dt.children].forEach((d, k) => d.classList.toggle('on', k === i)); cnt.textContent = (i + 1) + '/' + n; L.hidden = i === 0; R.hidden = i >= n - 1; };
+    tr.addEventListener('scroll', mark, { passive:true }); mark();
+    if (p.imgs.length < 2){ dt.style.visibility = 'hidden'; cnt.hidden = true; }
+    w.append(el('div', 'ic', '♡ 💬 ➤'));
+    const cp = el('div', 'cp'); const nm = el('b', '', 'fairfaxandsammons '); const ct = el('span', '', p.caption || '(no caption yet)'); cp.append(nm, ct); w.append(cp);
+    if (p.date) w.append(el('div', 'when', new Date(p.date + 'T12:00').toLocaleDateString(undefined, { month:'long', day:'numeric' })));
+    const ed = el('div', 'edit'); w.append(ed);
+    const idle = () => { ed.innerHTML = ''; ed.append(btn('✎ Change the words', 'dark', form)); if (p.editedBy){ ed.append(el('div', 'ok', 'Last changed by ' + p.editedBy + '.')); } };
+    function form(){
+      ed.innerHTML = '';
+      ed.append(el('div', 'lab', 'The words'));
+      const ta = el('textarea'); ta.value = p.caption; ed.append(ta);
+      ed.append(el('div', 'lab', 'Your name'));
+      const who = el('input'); who.autocomplete = 'name'; who.placeholder = 'So Svetlana knows who sent it'; try { who.value = localStorage.getItem('ps-by') || ''; } catch(e){} ed.append(who);
+      const go = btn('Send the new words', 'dark', async () => {
+        const by = who.value.trim(); if (!by){ who.focus(); who.placeholder = 'Please add your name'; return; }
+        try { localStorage.setItem('ps-by', by); } catch(e){}
+        go.disabled = true; go.textContent = 'Sending…';
+        try {
+          const r = await fetch(SHARE_API, { method:'POST', headers:{ 'Content-Type':'text/plain;charset=utf-8' }, body:JSON.stringify({ action:'edit', id, by, caption:ta.value, note:'Post ' + p.n }) });
+          const x = await r.json(); if (!x.ok) throw new Error(x.error);
+          p.caption = ta.value; p.editedBy = by; ct.textContent = p.caption || '(no caption yet)';
+          idle(); ed.prepend(el('div', 'ok', 'Sent ✓ Svetlana has your new words.'));
+        } catch(e){ go.disabled = false; go.textContent = 'Send the new words'; alert('That did not send. Please try again.'); }
+      });
+      ed.append(go, btn('Cancel', '', idle)); setTimeout(() => ta.focus(), 50);
+    }
+    idle();
+    const nav = el('div', 'nav'); w.append(nav);
+    if (p.n > 1) nav.append(btn('‹ Post ' + (p.n - 1), '', () => post(posts[p.n - 2])));
+    nav.append(p.n < posts.length ? btn('Post ' + (p.n + 1) + ' ›', 'dark', () => post(posts[p.n])) : btn('Back to the grid', 'dark', grid));
+  }
+
+  function bye(){
+    gv.innerHTML = ''; const w = el('div', 'wrap'); gv.append(w); scrollTo(0, 0);
+    const b = el('div', 'bye'); b.append(el('b', '', 'Thank you for looking'), el('p', '', 'Any words you sent are with Svetlana. You can close this page.'), btn('Back to the posts', 'dark', grid)); w.append(b);
+  }
+  grid();
 }
 
 load();
