@@ -204,6 +204,20 @@
     #pGrid .gt canvas{width:100%;height:100%;display:block}
     #pGrid .gt.new{outline:3px solid var(--green);outline-offset:-3px}
     #pGrid .gt.over{outline:3px dashed var(--green);outline-offset:-3px}
+    .ssActs{display:flex;gap:6px;margin-top:8px}
+    .ssAct{font-size:12px;padding:3px 10px;border:1px solid #c9c2b3;border-radius:5px;background:#fff;color:#264232}
+    .ssAct.del{color:#8a3b2a;border-color:#e2c9bf}
+    #cpDlg{width:min(560px,94vw);max-height:88vh;border:0;border-radius:10px;padding:0;background:#faf7f0}
+    #cpDlg::backdrop{background:rgba(0,0,0,.45)}
+    #cpDlg .cpHead{display:flex;align-items:center;padding:12px 14px;position:sticky;top:0;background:#faf7f0;border-bottom:1px solid #e4ddcf}
+    #cpDlg .cpHead button{margin-left:auto;font-size:20px}
+    #cpBody{padding:12px 14px}
+    .cpCover{width:100%;border-radius:6px;display:block}
+    .cpPost{display:flex;gap:12px;padding:10px 0;border-top:1px solid #e4ddcf}
+    .cpThumb{flex:0 0 72px;height:90px;border-radius:4px;background:#e6e1d6 center/cover no-repeat}
+    .cpCap{font-size:13px;color:#555;margin:4px 0;white-space:pre-wrap;max-height:4.2em;overflow:hidden}
+    .cpFiles{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:12px}
+    #pGrid .gt .fold{position:absolute;right:5px;bottom:5px;width:26px;height:26px;border-radius:6px;background:rgba(255,255,255,.9);display:flex;align-items:center;justify-content:center;text-decoration:none;font-size:14px;box-shadow:0 1px 3px rgba(0,0,0,.3)}
     #pGrid .gt .tag{position:absolute;left:6px;top:6px;background:var(--green);color:#fff;font-size:10px;font-weight:600;letter-spacing:.06em;border-radius:3px;padding:1px 6px}
     #pGrid .gt .x{position:absolute;right:4px;top:4px;width:22px;height:22px;min-height:0;padding:0;border-radius:50%;border:0;background:rgba(0,0,0,.6);color:#fff;font-size:13px;justify-content:center}
     #pPostView{position:relative;background:#eee;overflow:hidden}
@@ -248,6 +262,7 @@
     <div class="feedRail right"><div class="fr down"></div><div class="fr up"></div></div>
     <div class="stIn">
       <p class="stKick">Fairfax &amp; Sammons</p><h2>Post Studio</h2>
+      <button data-go="review" style="border:2px solid var(--green)"><b>Review</b><span>For Anne and Richard: scroll the posts, tap ♥, copy the caption</span></button>
       <button data-go="draft" id="draftCard" hidden style="border:2px solid var(--green)"><b>Pick up where you left off</b><span id="draftInfo"></span></button>
       <button data-go="proj"><b>Media</b><span>Add photos or look through everything you have uploaded</span></button>
       <button data-go="grid"><b>Campaigns</b><span>Open a saved grid plan, or start a new one</span></button>
@@ -258,7 +273,7 @@
         <button class="soc" disabled title="Coming soon"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M22 8.2a3 3 0 00-2.1-2.1C18 5.6 12 5.6 12 5.6s-6 0-7.9.5A3 3 0 002 8.2 31 31 0 001.6 12 31 31 0 002 15.8a3 3 0 002.1 2.1c1.9.5 7.9.5 7.9.5s6 0 7.9-.5a3 3 0 002.1-2.1c.4-1.2.4-3.8.4-3.8s0-2.6-.4-3.8zM10 15V9l5.2 3z"/></svg><span>YouTube</span></button>
       </div>
       <button data-go="post"><b>Post editor</b><span>Crop, adjust, add text and the logo</span></button>
-      <div class="stSmall"><button data-go="tour">Show me around</button><a href="https://www.instagram.com/fairfaxandsammons/" target="_blank" rel="noopener">Open our live Instagram ↗</a></div>
+      <div class="stSmall"><button data-go="tour">Show me around</button><a href="https://drive.google.com/drive/folders/1Wc_igFgyJHmMJqIcFBl9EfIQV12PZpDX" target="_blank" rel="noopener">Open the Drive folder ↗</a> <a href="https://www.instagram.com/fairfaxandsammons/" target="_blank" rel="noopener">Open our live Instagram ↗</a></div>
     </div>
   </div>
   <div id="sesScreen" hidden>
@@ -278,6 +293,7 @@
       <select id="sesSel" hidden><option value="">Open…</option></select>
       <button class="small" id="sesNew" hidden>New</button>
       <button class="primary" id="sesSave">Save to Drive</button>
+      <a class="small" href="https://drive.google.com/drive/folders/1Wc_igFgyJHmMJqIcFBl9EfIQV12PZpDX" target="_blank" rel="noopener" title="Open the Post Studio folder in Google Drive" style="display:inline-flex;align-items:center;padding:6px 10px;border:1px solid currentColor;border-radius:6px;text-decoration:none;color:inherit">Open Drive ↗</a>
       <button class="small" id="sesView" title="Make a link that opens this grid like real Instagram: tap a post to see it, swipe, close with the X">Share view</button>
       <button class="small" id="sesLink" hidden>Copy link</button>
       <button class="small" id="pHelp">? Help</button>
@@ -350,10 +366,12 @@
         <div class="step" style="margin-top:22px"><i>2</i> Photos in this post</div>
         <div class="hint" style="margin-top:4px">Drag to change the order. × takes a photo out.</div>
         <div id="pPics"></div>
+        <label for="pTitle">Project title (published name only, never the client)</label><input type="text" id="pTitle" placeholder="e.g. Il Cortile">
         <label for="pCap">Caption</label><textarea id="pCap" rows="5" placeholder="Write the caption"></textarea>
         <div style="display:flex;gap:8px">
           <div style="flex:1"><label for="pDate">Post date</label><input type="date" id="pDate"></div>
         </div>
+        <button class="small" id="pClear" style="margin-top:10px" title="Mark this post as cleared to go out">Mark as cleared</button>
         <label for="pNotes">Notes</label><textarea id="pNotes" rows="2" placeholder="Tags, who approved…"></textarea>
         <div class="step" style="margin-top:18px"><i>3</i> Quick edit <span class="hint" style="font:13px system-ui">(the slide showing on the phone)</span></div>
         <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">
@@ -1250,7 +1268,7 @@
      One post is "active" at a time: the main editor works on it. Click another tile to switch. */
   const plan = { postI:0, dragI:-1, picDrag:-1, view:null };
   const dc = v => Array.isArray(v) ? v.map(dc) : (v && Object.getPrototypeOf(v) === Object.prototype) ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, dc(x)])) : v;
-  const newPost = () => ({ kind:'post', slides:[], groups:{}, fmt:fmtKey, sel:-1, caption:'', date:'', notes:'' });
+  const newPost = () => ({ kind:'post', slides:[], groups:{}, fmt:fmtKey, sel:-1, caption:'', date:'', notes:'', title:'', cleared:false, url:'', likes:[], vg:'' });
   plan.active = newPost(); plan.active.slides = slides; plan.active.groups = groups;
   plan.items = [plan.active];
   /* fixed base grid: the live feed's latest six posts, always under anything added */
@@ -1277,6 +1295,17 @@
       return it.slides[0] ? withFmt(it.fmt, () => slideCanvas(it.slides[0], 0.5), it.groups) : null;
     }
     return it.img.complete && it.img.naturalWidth ? it.img : null;
+  }
+  /* numbers for the posts that have pictures; duplicates of one post share a number and get letters (3A, 3B) */
+  function postLabels(){
+    const posts = plan.items.filter(it => it.kind === 'post' && it.slides.length), size = {}, num = {}, seen = {}, out = new Map(); let n = 0;
+    posts.forEach(p => { if (p.vg) size[p.vg] = (size[p.vg] || 0) + 1; });
+    posts.forEach(p => {
+      if (p.vg && size[p.vg] > 1){ if (!num[p.vg]) num[p.vg] = ++n; seen[p.vg] = (seen[p.vg] || 0) + 1;
+        out.set(p, { n:num[p.vg], l:String.fromCharCode(64 + seen[p.vg]), size:size[p.vg] }); }
+      else out.set(p, { n:++n, l:'', size:1 });
+    });
+    return out;
   }
   async function shareView(){
     storeActive();
@@ -1318,7 +1347,7 @@
   function storeActive(){
     const a = plan.active; if (!a) return;
     a.slides = slides; a.groups = groups; a.fmt = fmtKey; a.sel = sel;
-    a.caption = $('#pCap').value; a.date = $('#pDate').value; a.notes = $('#pNotes').value;
+    a.caption = $('#pCap').value; a.title = $('#pTitle').value; a.date = $('#pDate').value; a.notes = $('#pNotes').value;
   }
   function activate(it){
     if (it === plan.active) return;
@@ -1326,7 +1355,7 @@
     plan.active = it; slides = it.slides; groups = it.groups; fmtKey = it.fmt;
     sel = Math.min(Math.max(it.sel, slides.length ? 0 : -1), slides.length - 1);
     document.querySelectorAll('#formats .pill').forEach(p => p.classList.toggle('on', p.dataset.f === fmtKey));
-    $('#pCap').value = it.caption; $('#pDate').value = it.date || today(); $('#pNotes').value = it.notes;
+    $('#pCap').value = it.caption; $('#pTitle').value = it.title || ''; $('#pClear').textContent = it.cleared ? '✓ Cleared (click to undo)' : 'Mark as cleared'; $('#pDate').value = it.date || today(); $('#pNotes').value = it.notes;
     plan.postI = 0; renderAll(); renderPlanPics(); renderPlanner();
   }
   const today = () => { const t = new Date(); return t.getFullYear() + '-' + pad(t.getMonth() + 1) + '-' + pad(t.getDate()); };
@@ -1360,8 +1389,12 @@
         d.addEventListener('click', () => { if (!tapMoveGrid(i)){ activate(it); setPlanMode(true); } });
         const t = document.createElement('span'); t.className = 'tag';
         if (!on) t.style.background = '#264232';
-        t.textContent = on ? 'EDITING' : (it.date ? new Date(it.date + 'T12:00').toLocaleDateString(undefined, { month:'short', day:'numeric' }) : 'Post');
+        const _L = postLabels().get(it);
+        t.textContent = (_L && _L.l ? _L.n + _L.l + ' · ' : '') + (on ? 'EDITING' : (it.date ? new Date(it.date + 'T12:00').toLocaleDateString(undefined, { month:'short', day:'numeric' }) : 'Post'));
         d.appendChild(t);
+        if (it.cleared){ const k = document.createElement('span'); k.className = 'tag'; k.style.cssText = 'top:auto;bottom:6px;background:#f4efe4;color:#264232'; k.textContent = 'CLEARED'; d.appendChild(k); }
+        if (it.likes && it.likes.length){ const k = document.createElement('span'); k.className = 'tag'; k.style.cssText = 'top:auto;bottom:' + (it.cleared ? 26 : 6) + 'px;background:#fff;color:#8a3b2a'; k.textContent = '♥ ' + it.likes.join(', '); d.appendChild(k); }
+        if (it.url){ const f = document.createElement('a'); f.className = 'fold'; f.href = it.url; f.target = '_blank'; f.rel = 'noopener'; f.title = 'Open this post\'s folder in Drive'; f.textContent = '📁'; f.onclick = e => e.stopPropagation(); d.appendChild(f); }
       }
       if ($('#tapMove').checked){
         [['‹', -1, 'left:4px'], ['›', 1, 'right:4px']].forEach(([t, dir, pos]) => {
@@ -1473,10 +1506,11 @@
     let night = false; try { night = !!localStorage.getItem('ps-night'); } catch(e){}
     setNight(night); $('#igNight').addEventListener('click', () => { night = !night; setNight(night); }); }
   $('#pDupPost').addEventListener('click', () => {
-    storeActive(); const a = plan.active, c = dc({ kind:'post', slides:a.slides, groups:a.groups, fmt:a.fmt, sel:a.sel, caption:a.caption, date:a.date, notes:a.notes });
+    storeActive(); const a = plan.active; if (!a.vg) a.vg = 'v' + Date.now().toString(36);
+    const c = dc({ kind:'post', slides:a.slides, groups:a.groups, fmt:a.fmt, sel:a.sel, caption:a.caption, date:a.date, notes:'', title:a.title || '', cleared:false, url:'', likes:[], vg:a.vg });
     c.slides.forEach(x => { x.id = uid++; });
     plan.items.splice(plan.items.indexOf(a) + 1, 0, c); activate(c); setPlanMode(true);
-    $('#pMsg').textContent = 'Copy made, right after the original. You are now editing the copy.';
+    $('#pMsg').textContent = 'Copy made as another version of the same post (A, B…). You are now editing the copy.';
   });
   $('#pNewPost').addEventListener('click', () => {
     const it = newPost(); it.fmt = fmtKey; it.date = today();
@@ -1712,7 +1746,7 @@
     creepT = setInterval(() => { const k = Math.min(1, (Date.now() - t0) / (secs * 1000)); barPct = from + (to - from) * (1 - Math.pow(1 - k, 2)); $('#pbarFill').style.width = Math.round(barPct * 100) + '%'; }, 300); }
   /* Drive saving: Save to Drive by hand, and automatically about a minute after any change */
   plan.ver = 0; let saving = null, autoT = 0;
-  function autoSoon(){ clearTimeout(autoT); autoT = setTimeout(() => saveToDrive(true), 60000); }
+  function autoSoon(){ clearTimeout(autoT); if (plan.review) return; autoT = setTimeout(() => saveToDrive(true), 60000); }
   $('#sesSave').addEventListener('click', () => saveToDrive(false));
   async function saveToDrive(auto){
     if (saving){ if (auto) return autoSoon(); await saving; }
@@ -1749,14 +1783,34 @@
         refs[key] = assetRef.get(key);
       }
       const session = { v:1, saved:new Date().toISOString(), account:$('#pAcctIn').value, assets:refs,
-        posts: posts.map(p => ({ fmt:p.fmt, caption:p.caption, date:p.date, notes:p.notes, sel:p.sel, slides:p.slides, groups:p.groups, active: p === plan.active })) };
+        posts: posts.map(p => ({ fmt:p.fmt, caption:p.caption, title:p.title || '', cleared:!!p.cleared, url:p.url || '', likes:p.likes || [], vg:p.vg || '', date:p.date, notes:p.notes, sel:p.sel, slides:p.slides, groups:p.groups, active: p === plan.active })) };
       say2(auto ? 'Auto-saving to Drive…' : 'Saving the plan and a grid picture…');
       bar(Math.max(barPct, 0.6), auto ? 'Auto-saving to Drive…' : 'Saving the plan and grid picture to Drive…'); creep(0.95, 30);
-      const d = await apiPost(auto ? { action:'saveSession', name, session } : { action:'saveSession', name, session, grid:gridImage() });
+      const d = await apiPost(auto ? { action:'saveSession', name, session } : { action:'saveSession', name, session, grid:gridImage(), cover:coverImage(1080), coverSmall:coverImage(360) });
       if (!auto){
-        $('#pMsg').innerHTML = 'Saved <b></b> to Drive (' + posts.length + ' posts and a grid screenshot). <a target="_blank" rel="noopener">Open folder</a>';
+        const real = posts.filter(p => p.slides.length);
+        for (let i = 0; i < real.length; i++){
+          const p = real[i], L = postLabels().get(p), num = 'Post ' + String(L.n).padStart(2, '0') + L.l;
+          bar(0.6 + 0.38 * i / real.length, 'Saving ' + num + ' (' + (i + 1) + ' of ' + real.length + '): JPEGs and PDF…'); creep(0.6 + 0.38 * (i + 1) / real.length, 20);
+          const cvs = withFmt(p.fmt, () => { const F = FORMATS[p.fmt] || FORMATS.portrait;
+            return p.slides.map(sl => { const c = document.createElement('canvas'); c.width = F.w; c.height = F.h; paint(c.getContext('2d'), sl, F.w, F.h, false); return c; }); }, p.groups);
+          const pdf = await new Promise(async r => { const fr = new FileReader(); fr.onload = () => r(fr.result); fr.readAsDataURL(await makePdf(cvs)); });
+          const files = cvs.map((c, k) => ({ name:'slide-' + String(k + 1).padStart(2, '0') + '.jpg', data:c.toDataURL('image/jpeg', 0.92) }));
+          files.push({ name:'post.pdf', data:pdf });
+          const text = 'Project: ' + (p.title || '') + '\nPost date: ' + (p.date || '') + (p.cleared ? '\nCLEARED' : '') + '\n\n' + (p.caption || '') + (p.notes ? '\n\nNotes: ' + p.notes : '');
+          const folder = num + (p.title ? ' - ' + p.title : '');
+          let b;
+          try { b = await apiPost({ action:'bundle', campaign:d.name, folder, files, text }); }
+          catch(e){ if (/Unknown action/.test(e.message)){ plan.noBundle = true; break; } throw e; }
+          p.url = b.url;
+        }
+        renderPlanGrid();
+      }
+      if (!auto){
+        $('#pMsg').innerHTML = 'Saved <b></b> to Drive: each post in its own folder (JPEGs, PDF, caption), plus the campaign cover. <a target="_blank" rel="noopener">Open folder</a>';
         $('#pMsg b').textContent = d.name; $('#pMsg a').href = d.url;
       }
+      if (!auto && plan.noBundle) $('#pMsg').textContent = 'Saved the campaign to Drive. The post folders (JPEGs, PDF, caption) will start working once the Google script is updated.';
       plan.link = sessionLink(d.name); $('#sesLink').hidden = false;
       $('#sesName').value = d.name;
       if (plan.ver === ver){ markClean(); clearDraft(); } else { plan.saved = new Date(); sesStatus(); autoSoon(); }
@@ -1784,7 +1838,7 @@
       bar(0.05, 'Opening ' + name + '…');
       for (const k of keys){ $('#pMsg').textContent = 'Loading photo ' + (++i) + ' of ' + keys.length + '…'; bar(i / (keys.length + 1), 'Loading photo ' + i + ' of ' + keys.length + '…'); map[k] = await loadDrivePhoto(s.assets[k].project, s.assets[k].file); }
       const items = (s.posts || []).map(p => {
-        const it = newPost(); Object.assign(it, { fmt:p.fmt, caption:p.caption || '', date:p.date || '', notes:p.notes || '', sel:p.sel });
+        const it = newPost(); Object.assign(it, { fmt:p.fmt, title:p.title || '', cleared:!!p.cleared, url:p.url || '', likes:p.likes || [], vg:p.vg || '', caption:p.caption || '', date:p.date || '', notes:p.notes || '', sel:p.sel });
         it.slides = p.slides.map(x => Object.assign({}, x, { src:map[x.src] }));
         it.groups = {}; Object.keys(p.groups || {}).forEach(g => { it.groups[g] = Object.assign({}, p.groups[g], { src:map[p.groups[g].src] }); });
         it.wasActive = p.active; return it;
@@ -1812,6 +1866,31 @@
   const _ra = renderAll;
   renderAll = function(){ _ra(); if (!$('#planner').hidden || plan.items.some(it => it.slides && it.slides.length)){ plan.dirty = true; plan.ver++; draftSoon(); autoSoon(); } };
   let sesList = [];
+  async function previewCampaign(name){
+    let dlg = $('#cpDlg');
+    if (!dlg){ dlg = document.createElement('dialog'); dlg.id = 'cpDlg'; document.body.append(dlg);
+      dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); }); }
+    dlg.innerHTML = '<div class="cpHead"><b></b><button class="small" id="cpX" aria-label="Close">×</button></div><div id="cpBody"><p class="hint">Loading…</p></div>';
+    dlg.querySelector('b').textContent = name.replace(/^\d{4}-\d{2}-\d{2} /, '');
+    dlg.querySelector('#cpX').onclick = () => dlg.close();
+    dlg.showModal(); bar(0.2, 'Opening the preview…'); creep(0.9, 15);
+    try {
+      const d = await apiGet({ action:'preview', name }), body = dlg.querySelector('#cpBody'); body.innerHTML = '';
+      if (d.cover){ const im = new Image(); im.src = d.cover; im.className = 'cpCover'; body.append(im); }
+      const top = document.createElement('p'); top.innerHTML = '<a target="_blank" rel="noopener">Open the campaign folder in Drive ↗</a>'; top.querySelector('a').href = d.url; body.append(top);
+      if (!d.posts.length){ const h = document.createElement('p'); h.className = 'hint'; h.textContent = 'No post folders yet. Open the campaign and press Save to Drive to make them.'; body.append(h); }
+      d.posts.forEach(p => {
+        const r = document.createElement('div'); r.className = 'cpPost';
+        const im = document.createElement('div'); im.className = 'cpThumb'; if (p.thumb) im.style.backgroundImage = 'url("' + p.thumb + '")';
+        const t = document.createElement('div'); const h = document.createElement('a'); h.href = p.url; h.target = '_blank'; h.rel = 'noopener'; h.textContent = p.name + ' ↗';
+        const cap = document.createElement('div'); cap.className = 'cpCap'; cap.textContent = p.caption.replace(/^Project:.*\n?|^Post date:.*\n?/gm, '').trim() || 'No caption';
+        const fl = document.createElement('div'); fl.className = 'cpFiles';
+        p.files.forEach(f => { const a = document.createElement('a'); a.href = f.url; a.target = '_blank'; a.rel = 'noopener'; a.textContent = f.name; fl.append(a); });
+        t.append(h, cap, fl); r.append(im, t); body.append(r);
+      });
+      bar(1, 'Preview ready ✓', 'done');
+    } catch(e){ dlg.querySelector('#cpBody').textContent = 'Could not open the preview. ' + e.message; bar(1, 'Preview failed: ' + e.message, 'bad'); }
+  }
   async function showSessions(){
     $('#sesScreen').hidden = false; $('#ssMsg').textContent = 'Loading your campaigns…';
     try { sesList = (await apiGet({ action:'sessions' })).sessions; $('#ssMsg').textContent = sesList.length ? '' : 'No saved campaigns yet. Start a new one.'; }
@@ -1822,7 +1901,17 @@
       const b = document.createElement('b'), sp = document.createElement('span');
       b.textContent = x.name.replace(/^\d{4}-\d{2}-\d{2} /, '');
       sp.textContent = 'Started ' + (x.name.match(/^\d{4}-\d{2}-\d{2}/) || [''])[0] + (x.updated ? ' · last saved ' + new Date(x.updated).toLocaleString([], { month:'short', day:'numeric', hour:'numeric', minute:'2-digit' }) : '');
+      if (x.cover){ const im = new Image(); im.src = x.cover; im.alt = ''; im.style.cssText = 'width:100%;border-radius:6px;display:block;margin-bottom:8px'; c.append(im); }
       c.append(b, sp);
+      const acts = document.createElement('span'); acts.className = 'ssActs';
+      const pvB = document.createElement('span'); pvB.className = 'ssAct'; pvB.textContent = 'Preview'; pvB.title = 'Quick look at the cover and every post folder';
+      const dlB = document.createElement('span'); dlB.className = 'ssAct del'; dlB.textContent = 'Delete'; dlB.title = 'Move this campaign to the Google Drive Bin (you can restore it for 30 days)';
+      pvB.onclick = e => { e.stopPropagation(); previewCampaign(x.name); };
+      dlB.onclick = async e => { e.stopPropagation();
+        if (!confirm('Move "' + x.name + '" to the Google Drive Bin?\n\nThis takes the whole campaign folder: the plan, its cover and every post folder. You can restore it from the Drive Bin for 30 days.')) return;
+        try { bar(0.2, 'Moving ' + x.name + ' to the Bin…'); creep(0.9, 10); await apiPost({ action:'trashCampaign', name:x.name }); c.remove(); bar(1, x.name + ' moved to the Drive Bin ✓', 'done'); }
+        catch(err){ bar(1, 'Could not delete: ' + err.message, 'bad'); } };
+      acts.append(pvB, dlB); c.append(acts);
       c.onclick = async () => {
         if (plan.dirty && plan.items.some(it => it.kind === 'post' && it.slides.length) && !confirm('Open "' + x.name + '"? What is on the grid now has unsaved changes.')) return;
         $('#sesScreen').hidden = true; if ($('#planner').hidden){ plan.mode = 'grid'; $('#openPlan').click(); } else setPlanMode(false);
@@ -1854,7 +1943,7 @@
   const kv = async (mode, fn) => { const db = await idb; return new Promise((ok, no) => { const t = db.transaction('kv', mode), st = t.objectStore('kv'); const r = fn(st); t.oncomplete = () => ok(r && r.result); t.onerror = () => no(t.error); }); };
   const kept = new Set();
   let draftT = 0, restoring = false;
-  function draftSoon(){ if (restoring) return; clearTimeout(draftT); draftT = setTimeout(saveDraft, 1500); }
+  function draftSoon(){ if (restoring || plan.review) return; clearTimeout(draftT); draftT = setTimeout(saveDraft, 1500); }
   async function saveDraft(){
     try {
       storeActive();
@@ -1869,7 +1958,7 @@
         await kv('readwrite', st => st.put({ blob, label:a.label, ref:assetRef.get(key) || null }, 'img:' + key)); kept.add(key);
       }
       const d = { at:Date.now(), name:$('#sesName').value.trim(), account:$('#pAcctIn').value, uid,
-        posts: posts.map(p => ({ fmt:p.fmt, caption:p.caption, date:p.date, notes:p.notes, sel:p.sel, slides:p.slides, groups:p.groups, active:p === plan.active })) };
+        posts: posts.map(p => ({ fmt:p.fmt, caption:p.caption, title:p.title || '', cleared:!!p.cleared, url:p.url || '', likes:p.likes || [], vg:p.vg || '', date:p.date, notes:p.notes, sel:p.sel, slides:p.slides, groups:p.groups, active:p === plan.active })) };
       await kv('readwrite', st => st.put(JSON.parse(JSON.stringify(d)), 'plan'));
       $('#sesStatus').title = 'Backed up in this browser at ' + new Date().toLocaleTimeString([], { hour:'numeric', minute:'2-digit' }) + '. Save to Drive to keep it for good.';
     } catch(e){ console.warn('backup failed', e); }
@@ -1887,7 +1976,7 @@
         if (v.ref){ assetRef.set(key, v.ref); refKey.set(v.ref.project + '/' + v.ref.file, key); }
       }
       uid = Math.max(uid, d.uid || 0) + 1;
-      const items = d.posts.map(p => { const it = newPost(); Object.assign(it, { fmt:p.fmt, caption:p.caption || '', date:p.date || '', notes:p.notes || '', sel:p.sel, slides:p.slides, groups:p.groups || {} }); it.wasActive = p.active; return it; });
+      const items = d.posts.map(p => { const it = newPost(); Object.assign(it, { fmt:p.fmt, title:p.title || '', cleared:!!p.cleared, url:p.url || '', likes:p.likes || [], vg:p.vg || '', caption:p.caption || '', date:p.date || '', notes:p.notes || '', sel:p.sel, slides:p.slides, groups:p.groups || {} }); it.wasActive = p.active; return it; });
       plan.items = items; plan.active = null; if (d.account) $('#pAcctIn').value = d.account;
       $('#sesName').value = d.name || ''; plan.saved = null;
       plan.mode = 'grid'; $('#openPlan').click();
@@ -1925,6 +2014,7 @@
     const b = e.target.closest('button[data-go]'); if (!b) return;
     const go = b.dataset.go; showStart(false);
     if (go === 'tour' || go === 'draft') return;
+    if (go === 'review'){ rvOpen(''); return; }
     plan.mode = 'grid'; $('#openPlan').click();
     if (go === 'post'){ $('#pNewPost').click(); return; }
     if (go === 'grid'){ showSessions(); return; }
@@ -1932,6 +2022,255 @@
     if (go === 'proj') openPicker();
     if (go === 'up') setTimeout(() => $('#prUpload').click(), 300);
   });
+
+  /* ---------- Review: the simple phone viewer for Anne and Richard (?view) ---------- */
+  const RV = { name:'', all:[], posts:[], el:null };
+  const rvCode = n => { let h = 2166136261; for (const ch of n){ h ^= ch.codePointAt(0); h = Math.imul(h, 16777619); } return (h >>> 0).toString(36); };   // the link never carries the campaign's name
+  const rvLink = n => (/^(localhost|127\.)/.test(location.hostname) ? location.origin + location.pathname : 'https://svetlanawunnenberg.github.io/worth-avenue/instagram/') + '?view=' + rvCode(n);
+  const rvSlug = t => String(t || '').toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+  const rvEl = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+  function rvBuild(){
+    if (RV.el) return RV.el;
+    const st = document.createElement('style');
+    st.textContent = `
+#rv{position:fixed;inset:0;z-index:200;background:#f4efe4;color:#1d1d1b;overflow-y:auto;-webkit-overflow-scrolling:touch;font:18px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+#rv *{box-sizing:border-box}
+#rv .rvIn{max-width:560px;margin:0 auto;padding:0 14px 60px}
+#rv .rvTop{position:sticky;top:0;z-index:3;background:#f4efe4;display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid #ddd5c4}
+#rv .rvTop small{display:block;white-space:nowrap;font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:#6b6558}
+#rv .rvTop b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:46vw;font:600 22px/1.1 "EB Garamond",Georgia,serif}
+#rv button{font:600 18px system-ui,-apple-system,"Segoe UI",sans-serif;min-height:56px;border-radius:14px;border:1.5px solid #264232;background:#fff;color:#264232;padding:10px 16px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+#rv button.go{background:#264232;color:#fff}
+#rv button.on{background:#8a3b2a;border-color:#8a3b2a;color:#fff}
+#rv button.rvRound{width:56px;padding:0;font-size:28px;flex:0 0 56px}
+#rv .rvChip{margin-left:auto;min-height:44px;font-size:14px;white-space:nowrap;border-radius:22px;padding:6px 14px}
+#rv h2{font:600 30px/1.15 "EB Garamond",Georgia,serif;margin:22px 0 6px}
+#rv .rvHint{color:#6b6558;margin:0 0 16px}
+#rv .rvCard{display:block;width:100%;text-align:left;padding:12px;margin:0 0 14px;flex-direction:column;align-items:stretch}
+#rv .rvCard img{width:100%;border-radius:8px;display:block;margin-bottom:10px}
+#rv .rvCard b{font:600 24px "EB Garamond",Georgia,serif;display:block}
+#rv .rvCard span{font-weight:400;font-size:15px;color:#6b6558}
+#rv .rvTabs{display:flex;gap:10px;margin:14px 0}
+#rv .rvTabs button{flex:1}
+#rv .rvPost{background:#fff;border:1px solid #ddd5c4;border-radius:16px;margin:0 0 26px;overflow:hidden;scroll-margin-top:90px}
+#rv .rvPH{display:flex;align-items:baseline;gap:10px;padding:14px 16px 10px}
+#rv .rvPH b{font:600 26px "EB Garamond",Georgia,serif}
+#rv .rvPH span{color:#6b6558;font-size:15px}
+#rv .rvTrack{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+#rv .rvTrack::-webkit-scrollbar{display:none}
+#rv .rvTrack img{flex:0 0 100%;width:100%;scroll-snap-align:start;display:block}
+#rv .rvDots{text-align:center;padding:8px 0 0;min-height:22px;color:#6b6558;font-size:14px}
+#rv .rvDots i{display:inline-block;width:8px;height:8px;border-radius:50%;background:#d6cfbf;margin:0 3px}
+#rv .rvDots i.on{background:#264232}
+#rv .rvBody{padding:6px 16px 16px}
+#rv .rvLikes{color:#8a3b2a;font-weight:600;min-height:8px;margin:4px 0}
+#rv .rvLab{font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:#6b6558;margin:14px 0 6px}
+#rv .rvCap{background:#f7f4ec;border:1px dashed #b9b09c;border-radius:10px;padding:12px 14px;white-space:pre-wrap;font:16px/1.5 ui-monospace,Menlo,Consolas,monospace;word-break:break-word}
+#rv .rvNotes{white-space:pre-wrap;font-size:16px;color:#3c3a35;background:#fbf3e9;border-radius:10px;padding:10px 14px}
+#rv .rvRow{display:flex;gap:10px;margin-top:12px}
+#rv .rvRow button{flex:1;white-space:nowrap;padding:10px 6px}
+#rv .rvGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;background:#fff;border-radius:12px;overflow:hidden}
+#rv .rvGrid div{position:relative;aspect-ratio:3/4;background:#e6e1d6 center/cover no-repeat}
+#rv .rvGrid div.tap{cursor:pointer}
+#rv .rvGrid div span{position:absolute;left:6px;top:6px;background:#264232;color:#fff;border-radius:12px;font-size:13px;font-weight:700;padding:2px 9px}
+#rv .rvGrid div em{position:absolute;right:6px;bottom:6px;color:#fff;font-style:normal;font-size:20px;text-shadow:0 1px 4px rgba(0,0,0,.7)}
+#rv .rvLive{opacity:.55}
+#rv .rvSheet{position:fixed;inset:0;z-index:5;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center}
+#rv .rvSheet>div{background:#f4efe4;width:min(560px,100vw);max-height:88vh;overflow-y:auto;border-radius:20px 20px 0 0;padding:18px 16px 26px}
+#rv .rvSheet h3{font:600 26px "EB Garamond",Georgia,serif;margin:0 0 12px}
+#rv .rvSheet button{width:100%;margin-bottom:10px;justify-content:flex-start;text-align:left}
+#rv .rvSheet button small{font-weight:400;color:#6b6558;margin-left:auto;font-size:14px}
+#rv .rvSheet textarea{width:100%;min-height:130px;font:18px/1.4 system-ui,sans-serif;border:1.5px solid #264232;border-radius:12px;padding:12px;margin-bottom:10px}
+#rv .rvToast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#264232;color:#fff;border-radius:26px;padding:12px 22px;z-index:6;font-weight:600;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+#rv .rvPick{background:#264232;color:#fff;border-radius:14px;padding:12px 16px;margin:0 0 12px}
+#rv .rvPick b{display:block;font:600 22px "EB Garamond",Georgia,serif}
+#rv .rvPick span{font-size:15px;opacity:.9}
+#rv .rvSoon{margin-top:26px;border:1px dashed #b9b09c;border-radius:14px;padding:14px 16px;color:#6b6558}
+#rv .rvSoon b{color:#264232}`;
+    document.head.append(st);
+    const rv = rvEl('div'); rv.id = 'rv'; rv.hidden = true;
+    rv.innerHTML = '<div class="rvIn"><div class="rvTop"><button class="rvRound" id="rvBack" aria-label="Back">‹</button><div><small>Fairfax &amp; Sammons</small><b id="rvTitle">Review</b></div><button class="rvChip" id="rvWho"></button></div><div id="rvMain"></div></div>';
+    document.body.append(rv); RV.el = rv;
+    rv.querySelector('#rvBack').onclick = () => { if (RV.name){ RV.name = ''; rvList(); } else rvClose(); };
+    rv.querySelector('#rvWho').onclick = () => rvAskWho();
+    return rv;
+  }
+  const rvMain = () => RV.el.querySelector('#rvMain');
+  function rvToast(t){ const e = rvEl('div', 'rvToast', t); RV.el.append(e); setTimeout(() => e.remove(), 2200); }
+  function rvSheet(title, fill){
+    const sh = rvEl('div', 'rvSheet'), box = rvEl('div'); sh.append(box); box.append(rvEl('h3', '', title));
+    const close = () => sh.remove(); sh.onclick = e => { if (e.target === sh) close(); };
+    fill(box, close); const x = rvEl('button', '', 'Close'); x.onclick = close; box.append(x); RV.el.append(sh); return close;
+  }
+  function rvWhoShow(){ const w = $('#who').value.trim(); RV.el.querySelector('#rvWho').textContent = w ? 'I am ' + w : 'Who are you?'; }
+  function rvAskWho(){
+    return new Promise(done => {
+      rvSheet('Who is looking?', (box, close) => {
+        ['Anne', 'Richard', 'Svetlana'].forEach(n => { const b = rvEl('button', 'go', n); b.onclick = () => set(n); box.append(b); });
+        const o = rvEl('button', '', 'Someone else'); o.onclick = () => { const n = (prompt('Your first name:') || '').trim(); if (n) set(n); }; box.append(o);
+        function set(n){ $('#who').value = n; try { localStorage.setItem('ps-who', n); } catch(e){} rvWhoShow(); close(); done(n); }
+      });
+    });
+  }
+  async function rvWho(){ return $('#who').value.trim() || await rvAskWho(); }
+  function rvClose(){ plan.review = false; RV.el.hidden = true; showStart(true); }
+  async function rvOpen(code){
+    plan.review = true; rvBuild().hidden = false; showStart(false);
+    try { if (!$('#who').value) $('#who').value = localStorage.getItem('ps-who') || ''; } catch(e){}
+    rvWhoShow(); await rvList(code);
+  }
+  async function rvList(code){
+    RV.name = ''; RV.el.querySelector('#rvTitle').textContent = 'Review'; RV.el.scrollTop = 0;
+    const m = rvMain(); m.innerHTML = ''; m.append(rvEl('h2', '', 'Pick a campaign'), rvEl('p', 'rvHint', 'Loading…'));
+    let list = [];
+    try { list = (await apiGet({ action:'sessions' })).sessions; } catch(e){ m.lastChild.textContent = 'Could not load. Check your connection and try again. ' + e.message; return; }
+    if (code){ const hit = list.find(x => rvCode(x.name) === code); if (hit) return rvCampaign(hit.name); }
+    m.lastChild.textContent = list.length ? 'Tap one to open it.' : 'Nothing to review yet.';
+    list.forEach(x => {
+      const c = rvEl('button', 'rvCard');
+      if (x.cover){ const im = new Image(); im.src = x.cover; im.alt = ''; c.append(im); }
+      c.append(rvEl('b', '', x.name.replace(/^\d{4}-\d{2}-\d{2} /, '')), rvEl('span', '', 'Tap to open'));
+      c.onclick = () => rvCampaign(x.name); m.append(c);
+    });
+    const soon = rvEl('div', 'rvSoon'); soon.innerHTML = '<b>Coming soon:</b> Reel maker'; m.append(soon);
+  }
+  const rvL = it => RV.lab.get(it) || { n:0, l:'', size:1 };
+  const rvTag = it => { const L = rvL(it); return 'Post ' + L.n + (L.l ? ' · Version ' + L.l : ''); };
+  const rvFile = it => { const L = rvL(it); return (rvSlug(it.title) || 'post') + '-' + L.n + L.l.toLowerCase(); };
+  function rvCanvases(it){
+    if (!it._rv) it._rv = withFmt(it.fmt, () => { const F = FORMATS[it.fmt] || FORMATS.portrait;
+      return it.slides.map(sl => { const c = document.createElement('canvas'); c.width = F.w; c.height = F.h; paint(c.getContext('2d'), sl, F.w, F.h, false); return c; }); }, it.groups);
+    return it._rv;
+  }
+  async function rvCampaign(name){
+    const m = rvMain(); m.innerHTML = ''; m.append(rvEl('h2', '', name.replace(/^\d{4}-\d{2}-\d{2} /, '')), rvEl('p', 'rvHint', 'Opening. The pictures take a moment…'));
+    RV.el.querySelector('#rvTitle').textContent = name.replace(/^\d{4}-\d{2}-\d{2} /, '');
+    $('#sesName').value = ''; await openSession(name);
+    if ($('#sesName').value !== name){ m.lastChild.textContent = 'This campaign could not be opened. Go back and try again.'; return; }
+    storeActive(); RV.name = name; RV.all = plan.items.filter(it => it.kind === 'post'); RV.posts = RV.all.filter(it => it.slides.length); RV.lab = postLabels();
+    rvShow('options');
+  }
+  function rvShow(tab, jump){
+    const m = rvMain(); m.innerHTML = '';
+    const tabs = rvEl('div', 'rvTabs');
+    [['options', 'Posts'], ['grid', 'Grid']].forEach(([k, t]) => { const b = rvEl('button', k === tab ? 'go' : '', t); b.onclick = () => rvShow(k); tabs.append(b); });
+    m.append(tabs);
+    if (tab === 'grid'){
+      m.append(rvEl('p', 'rvHint', 'This is how the page will look. Tap a numbered picture to look closer. Where a post has versions, the grid shows the one with the most hearts.'));
+      const g = rvEl('div', 'rvGrid');
+      const done = new Set();
+      RV.posts.forEach(first => { const L = rvL(first); if (done.has(L.n)) return; done.add(L.n);
+        const set = RV.posts.filter(x => rvL(x).n === L.n), it = set.reduce((a, b) => (b.likes || []).length > (a.likes || []).length ? b : a, set[0]);
+        const d = rvEl('div', 'tap'); d.style.backgroundImage = 'url("' + rvCanvases(it)[0].toDataURL('image/jpeg', .7) + '")';
+        d.append(rvEl('span', '', L.n + (set.length > 1 ? rvL(it).l + ' of ' + set.length : ''))); if (set.some(x => x.likes && x.likes.length)) d.append(rvEl('em', '', '♥'));
+        d.onclick = () => rvShow('options', RV.posts.indexOf(it)); g.append(d); });
+      BASE.slice(0, 12).forEach(b => { const d = rvEl('div', 'rvLive'); d.style.backgroundImage = 'url("' + b.img.src + '")'; g.append(d); });
+      m.append(g, rvEl('p', 'rvHint', 'The faded pictures are already on Instagram.'));
+    } else {
+      m.append(rvEl('p', 'rvHint', 'Scroll down to see each post. Swipe a picture sideways for more.'));
+      const told = new Set();
+      RV.posts.forEach((it, i) => { const L = rvL(it);
+        if (L.l && !told.has(L.n)){ told.add(L.n); const h = rvEl('div', 'rvPick'); h.append(rvEl('b', '', 'Post ' + L.n + ' has ' + L.size + ' versions'), rvEl('span', '', 'Tap ♡ on the one you like best.')); m.append(h); }
+        m.append(rvPost(it, i)); });
+      if (!RV.posts.length) m.append(rvEl('p', 'rvHint', 'No posts in this campaign yet.'));
+    }
+    const row = rvEl('div', 'rvRow'); row.style.flexDirection = 'column';
+    const all = rvEl('button', '', '⬇ Save everything'); all.onclick = rvSaveAll;
+    const ln = rvEl('button', '', '🔗 Copy the link to this page'); ln.onclick = async () => { const u = rvLink(RV.name); try { await navigator.clipboard.writeText(u); rvToast('Link copied'); } catch(e){ prompt('Copy this link:', u); } };
+    row.append(all, ln); m.append(row);
+    if (jump != null) setTimeout(() => { const t = m.querySelectorAll('.rvPost')[jump]; if (t) t.scrollIntoView({ behavior:'smooth' }); }, 60); else RV.el.scrollTop = 0;
+  }
+  function rvPost(it, i){
+    const card = rvEl('div', 'rvPost'), cvs = rvCanvases(it);
+    const head = rvEl('div', 'rvPH'); head.append(rvEl('b', '', rvTag(it)), rvEl('span', '', [it.title, it.cleared ? 'Cleared' : ''].filter(Boolean).join(' · '))); card.append(head);
+    const tr = rvEl('div', 'rvTrack'), dots = rvEl('div', 'rvDots');
+    cvs.forEach((c, k) => { const im = new Image(); im.src = c.toDataURL('image/jpeg', .85); im.alt = 'Picture ' + (k + 1); im.style.aspectRatio = c.width + '/' + c.height; tr.append(im); dots.append(rvEl('i')); });
+    const cur = () => Math.round(tr.scrollLeft / Math.max(1, tr.clientWidth));
+    const mark = () => [...dots.children].forEach((d, k) => d.classList.toggle('on', k === cur()));
+    tr.addEventListener('scroll', mark, { passive:true }); mark(); if (cvs.length < 2) dots.textContent = '';
+    card.append(tr, dots);
+    const body = rvEl('div', 'rvBody'), likes = rvEl('div', 'rvLikes');
+    const love = rvEl('button', '', ''), note = rvEl('button', '', '✎ Note'), save = rvEl('button', '', '⬇ Save'), copy = rvEl('button', 'go', 'Copy caption');
+    const notes = rvEl('div', 'rvNotes');
+    const fresh = () => { const w = $('#who').value.trim(), mine = (it.likes || []).includes(w);
+      likes.textContent = it.likes && it.likes.length ? '♥ ' + it.likes.join(', ') : '';
+      love.textContent = rvL(it).l ? (mine ? '♥ Picked ' : '♡ Pick ') + rvL(it).l : (mine ? '♥ Loved' : '♡ Love'); love.classList.toggle('on', mine);
+      notes.textContent = it.notes || ''; notes.hidden = !it.notes; };
+    love.onclick = async () => { const w = await rvWho(); rvFeedback(it, p => { p.likes = p.likes || []; const k = p.likes.indexOf(w); if (k < 0) p.likes.push(w); else p.likes.splice(k, 1); }, fresh); };
+    note.onclick = async () => { const w = await rvWho();
+      rvSheet('Note on ' + rvTag(it), (box, close) => { const ta = rvEl('textarea'); ta.placeholder = 'Type what you would change…'; const go = rvEl('button', 'go', 'Send note');
+        go.onclick = () => { const t = ta.value.trim(); if (!t) return ta.focus(); close();
+          const line = w + ' (' + new Date().toLocaleDateString(undefined, { month:'short', day:'numeric' }) + '): ' + t;
+          rvFeedback(it, p => { p.notes = (p.notes ? p.notes + '\n' : '') + line; }, fresh); };
+        box.append(ta, go); setTimeout(() => ta.focus(), 50); }); };
+    save.onclick = () => rvSavePost(it, i, cur());
+    copy.onclick = async () => { try { await navigator.clipboard.writeText(it.caption || ''); } catch(e){ const r = document.createRange(); r.selectNodeContents(cap); const s = getSelection(); s.removeAllRanges(); s.addRange(r); document.execCommand('copy'); }
+      copy.textContent = 'Copied ✓ Now paste it in Instagram'; setTimeout(() => copy.textContent = 'Copy caption', 2600); };
+    const row = rvEl('div', 'rvRow'); row.append(love, note, save);
+    const cap = rvEl('div', 'rvCap', it.caption || 'No caption yet.');
+    body.append(likes, row, rvEl('div', 'rvLab', 'Caption, ready to paste'), cap);
+    if (it.caption){ const r2 = rvEl('div', 'rvRow'); r2.append(copy); body.append(r2); }
+    body.append(rvEl('div', 'rvLab', 'Notes'), notes);
+    const lab = body.lastChild.previousSibling; const sync = () => { lab.hidden = !it.notes; };
+    const ed = rvEl('button', '', 'Change this in the editor'); ed.style.cssText = 'width:100%;margin-top:12px;border-style:dashed;font-weight:500';
+    ed.onclick = () => { plan.review = false; RV.el.hidden = true; if ($('#planner').hidden){ plan.mode = 'grid'; $('#openPlan').click(); } activate(it); setPlanMode(true); };
+    body.append(ed); card.append(body);
+    const f0 = fresh; fresh0(); function fresh0(){ f0(); sync(); }
+    card._fresh = fresh0;
+    return card;
+  }
+  /* a ♥ or a note: read the newest copy from Drive, change just that post, save it back */
+  async function rvFeedback(it, change, redraw){
+    const before = { likes:(it.likes || []).slice(), notes:it.notes };
+    change(it); redraw(); RV.el.querySelectorAll('.rvPost').forEach(c => c._fresh && c._fresh());
+    bar(0.15, 'Saving…'); creep(0.9, 20);
+    try {
+      const s = (await apiGet({ action:'session', name:RV.name })).session, idx = RV.all.indexOf(it);
+      if ((s.posts || []).length !== RV.all.length) throw new Error('this campaign was just changed. Go back and open it again');
+      const p = s.posts[idx]; change(p); it.likes = p.likes || []; it.notes = p.notes || '';
+      await apiPost({ action:'saveSession', name:RV.name, session:s });
+      bar(1, 'Saved ✓', 'done');
+    } catch(e){ it.likes = before.likes; it.notes = before.notes; bar(1, 'That did not save: ' + e.message, 'bad'); }
+    RV.el.querySelectorAll('.rvPost').forEach(c => c._fresh && c._fresh());
+  }
+  const rvBlob = (c, type, q) => new Promise(r => c.toBlob(r, type, q));
+  const rvName = (it, i, k, ext) => 'fairfax-sammons-' + rvFile(it) + '-' + String(k + 1).padStart(2, '0') + '.' + ext;   // published title only, never the campaign name
+  async function rvGive(files, zipName){
+    const fs = files.map(f => new File([f.blob], f.name, { type:f.blob.type }));
+    if (matchMedia('(pointer:coarse)').matches && navigator.canShare && navigator.canShare({ files:fs })){
+      try { await navigator.share({ files:fs }); return; } catch(e){ if (e.name === 'AbortError') return; } }
+    if (files.length === 1) return saveBlob(files[0].blob, files[0].name);
+    const z = []; for (const f of files) z.push({ name:f.name, data:new Uint8Array(await f.blob.arrayBuffer()) });
+    saveBlob(makeZip(z), zipName);
+  }
+  function rvSavePost(it, i, k){
+    const cvs = rvCanvases(it), base = 'fairfax-sammons-' + rvFile(it);
+    rvSheet('Save ' + rvTag(it), (box, close) => {
+      const add = (label, hint, fn) => { const b = rvEl('button', '', label); b.append(rvEl('small', '', hint));
+        b.onclick = async () => { b.disabled = true; bar(0.3, 'Getting it ready…'); try { await fn(); bar(1, 'Ready ✓', 'done'); } catch(e){ bar(1, 'Could not save: ' + e.message, 'bad'); } close(); }; box.append(b); };
+      add('This picture', 'JPEG', async () => rvGive([{ name:rvName(it, i, k, 'jpg'), blob:await rvBlob(cvs[k], 'image/jpeg', .92) }]));
+      if (cvs.length > 1) add('All ' + cvs.length + ' pictures', 'JPEG', async () => { const f = []; for (let n = 0; n < cvs.length; n++) f.push({ name:rvName(it, i, n, 'jpg'), blob:await rvBlob(cvs[n], 'image/jpeg', .92) }); await rvGive(f, base + '.zip'); });
+      add('This picture, best quality', 'PNG', async () => rvGive([{ name:rvName(it, i, k, 'png'), blob:await rvBlob(cvs[k], 'image/png') }]));
+      add('The whole post as one file', 'PDF', async () => rvGive([{ name:base + '.pdf', blob:await makePdf(cvs) }]));
+      add('Pictures and caption together', 'ZIP', async () => { const z = [];
+        for (let n = 0; n < cvs.length; n++) z.push({ name:rvName(it, i, n, 'jpg'), data:new Uint8Array(await (await rvBlob(cvs[n], 'image/jpeg', .92)).arrayBuffer()) });
+        z.push({ name:'caption.txt', data:new TextEncoder().encode(it.caption || '') }); saveBlob(makeZip(z), base + '.zip'); });
+    });
+  }
+  function rvSaveAll(){
+    rvSheet('Save everything', (box, close) => {
+      const add = (label, hint, fn) => { const b = rvEl('button', '', label); b.append(rvEl('small', '', hint));
+        b.onclick = async () => { b.disabled = true; bar(0.3, 'Getting it ready…'); creep(0.9, 15); try { await fn(); bar(1, 'Ready ✓', 'done'); } catch(e){ bar(1, 'Could not save: ' + e.message, 'bad'); } close(); }; box.append(b); };
+      add('Every post, pictures and captions', 'ZIP', async () => { const z = []; let caps = '';
+        for (let i = 0; i < RV.posts.length; i++){ const it = RV.posts[i], cvs = rvCanvases(it);
+          for (let n = 0; n < cvs.length; n++) z.push({ name:'post-' + rvL(it).n + rvL(it).l.toLowerCase() + '/' + rvName(it, i, n, 'jpg'), data:new Uint8Array(await (await rvBlob(cvs[n], 'image/jpeg', .92)).arrayBuffer()) });
+          caps += rvTag(it).toUpperCase() + (it.title ? ' · ' + it.title : '') + '\n' + (it.caption || '') + '\n\n'; }
+        z.push({ name:'captions.txt', data:new TextEncoder().encode(caps) }); saveBlob(makeZip(z), 'fairfax-sammons-posts.zip'); });
+      add('Every post in one booklet', 'PDF', async () => rvGive([{ name:'fairfax-sammons-posts.pdf', blob:await makePdf(RV.posts.flatMap(rvCanvases)) }]));
+      add('All the captions', 'TXT', async () => saveBlob(new Blob([RV.posts.map(it => rvTag(it).toUpperCase() + (it.title ? ' · ' + it.title : '') + '\n' + (it.caption || '')).join('\n\n')], { type:'text/plain' }), 'fairfax-sammons-captions.txt'));
+    });
+  }
+  { const q = new URLSearchParams(location.search); if (q.has('view')) setTimeout(() => rvOpen(q.get('view') || ''), 200); }
   if (new URLSearchParams(location.search).get('session')) showStart(false);
   $('#pMove').addEventListener('click', () => {
     const on = !$('#tapMove').checked; $('#tapMove').checked = on;
@@ -1962,6 +2301,14 @@
       if (it.kind === 'new'){ g.strokeStyle = '#0095f6'; g.lineWidth = 8; g.strokeRect(x + 4, y + 4, tw - 8, th - 8); }
     });
     return c.toDataURL('image/jpeg', 0.88);
+  }
+  function coverImage(W){
+    const gap = Math.round(W / 270), tw = (W - gap * 2) / 3, th = tw * 4 / 3, all = gridAll().slice(0, 6);
+    const c = document.createElement('canvas'); c.width = W; c.height = Math.round(th * 2 + gap);
+    const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height);
+    all.forEach((it, i) => { const x = (i % 3) * (tw + gap), y = Math.floor(i / 3) * (th + gap), src = tileSource(it);
+      g.fillStyle = '#e6e6e6'; g.fillRect(x, y, tw, th); if (src) drawCover(g, src, x, y, tw, th); });
+    return c.toDataURL('image/jpeg', W > 500 ? 0.88 : 0.75);
   }
   function wrap(g, text, maxW){
     const out = [];
@@ -2038,6 +2385,8 @@
   $('#logoSize').addEventListener('input', e => setMark('logoSize', +e.target.value));
   $('#txtSize').addEventListener('input', e => setMark('txtSize', +e.target.value));
   $('#sesView').addEventListener('click', shareView);
+  $('#pTitle').addEventListener('input', () => { storeActive(); renderPlanner(); });
+  $('#pClear').addEventListener('click', () => { const a = plan.active; if (!a) return; a.cleared = !a.cleared; $('#pClear').textContent = a.cleared ? '✓ Cleared (click to undo)' : 'Mark as cleared'; renderPlanner(); });
   $('#txt').addEventListener('input', e => setMark('txt', e.target.value));
   $('#bSig').addEventListener('click', () => { const q = sig(); if (!q) return; if (!q.on && !q.a && !q.b){ q.a = 'N. OCEAN BLVD.'; q.b = 'PALM BEACH · FL'; } q.on = !q.on; renderAll(); });
   $('#sigA').addEventListener('input', e => setSig('a', e.target.value));
