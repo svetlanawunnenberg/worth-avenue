@@ -294,6 +294,7 @@
       <select id="sesSel" hidden><option value="">Open…</option></select>
       <button class="small" id="sesNew" hidden>New</button>
       <button class="primary" id="sesSave">Save to Drive</button>
+      <button class="small" id="sesSend" title="Saves, then copies a phone link. Whoever opens it sees the posts, can tap ♥, change the words and leave a note. It all comes back into this campaign.">Send for review</button>
       <a class="small" href="https://drive.google.com/drive/folders/1Wc_igFgyJHmMJqIcFBl9EfIQV12PZpDX" target="_blank" rel="noopener" title="Open the Post Studio folder in Google Drive" style="display:inline-flex;align-items:center;padding:6px 10px;border:1px solid currentColor;border-radius:6px;text-decoration:none;color:inherit">Open Drive ↗</a>
       <button class="small" id="sesView" title="Make a link that opens this grid like real Instagram: tap a post to see it, swipe, close with the X">Share view</button>
       <button class="small" id="sesLink" hidden>Copy link</button>
@@ -1784,6 +1785,16 @@
     try {
       const posts = plan.items.filter(it => it.kind === 'post'), used = new Set();
       const lost = pruneLost(posts); if (lost){ renderAll(); renderPlanGrid(); }
+      posts.forEach(p => { if (!p.pid) p.pid = 'p' + Math.random().toString(36).slice(2, 10); });
+      if (plan.saved){ try {
+        const r = (await apiGet({ action:'session', name })).session, byId = {}; (r.posts || []).forEach(x => { if (x.pid) byId[x.pid] = x; });
+        let got = 0;
+        posts.forEach(p => { const x = byId[p.pid]; if (!x) return;
+          if (JSON.stringify(x.likes || []) !== JSON.stringify(p.likes || [])){ p.likes = x.likes || []; got++; }
+          if (p.base && p.caption === p.base.caption && (x.caption || '') !== p.caption){ p.caption = x.caption || ''; got++; }
+          if (p.base && p.notes === p.base.notes && (x.notes || '') !== p.notes){ p.notes = x.notes || ''; got++; } });
+        if (got){ const a = plan.active; if (a){ $('#pCap').value = a.caption; $('#pNotes').value = a.notes; } renderPlanGrid(); }
+      } catch(e){} }
       posts.forEach(p => { p.slides.forEach(s => used.add(s.src)); Object.values(p.groups).forEach(g => used.add(g.src)); });
       const refs = {}; let n = 0;
       for (const key of used){
@@ -1798,7 +1809,7 @@
         refs[key] = assetRef.get(key);
       }
       const session = { v:1, saved:new Date().toISOString(), account:$('#pAcctIn').value, assets:refs,
-        posts: posts.map(p => ({ fmt:p.fmt, caption:p.caption, title:p.title || '', cleared:!!p.cleared, url:p.url || '', likes:p.likes || [], vg:p.vg || '', date:p.date, notes:p.notes, sel:p.sel, slides:p.slides, groups:p.groups, active: p === plan.active })) };
+        posts: posts.map(p => ({ fmt:p.fmt, caption:p.caption, title:p.title || '', cleared:!!p.cleared, url:p.url || '', likes:p.likes || [], vg:p.vg || '', pid:p.pid || '', date:p.date, notes:p.notes, sel:p.sel, slides:p.slides, groups:p.groups, active: p === plan.active })) };
       say2(auto ? 'Auto-saving to Drive…' : 'Saving the plan and a grid picture…');
       bar(Math.max(barPct, 0.6), auto ? 'Auto-saving to Drive…' : 'Saving the plan and grid picture to Drive…'); creep(0.95, 30);
       const d = await apiPost(auto ? { action:'saveSession', name, session } : { action:'saveSession', name, session, grid:gridImage(), cover:coverImage(1080), coverSmall:coverImage(360) });
@@ -1826,6 +1837,7 @@
         $('#pMsg b').textContent = d.name; $('#pMsg a').href = d.url;
       }
       if (!auto && plan.noBundle) $('#pMsg').textContent = 'Saved the campaign to Drive. The post folders (JPEGs, PDF, caption) will start working once the Google script is updated.';
+      posts.forEach(p => { p.base = { caption:p.caption, notes:p.notes }; });
       plan.link = sessionLink(d.name); $('#sesLink').hidden = false;
       $('#sesName').value = d.name;
       if (plan.ver === ver){ markClean(); clearDraft(); } else { plan.saved = new Date(); sesStatus(); autoSoon(); }
@@ -1853,13 +1865,14 @@
       bar(0.05, 'Opening ' + name + '…');
       for (const k of keys){ $('#pMsg').textContent = 'Loading photo ' + (++i) + ' of ' + keys.length + '…'; bar(i / (keys.length + 1), 'Loading photo ' + i + ' of ' + keys.length + '…'); map[k] = await loadDrivePhoto(s.assets[k].project, s.assets[k].file); }
       const items = (s.posts || []).map(p => {
-        const it = newPost(); Object.assign(it, { fmt:p.fmt, title:p.title || '', cleared:!!p.cleared, url:p.url || '', likes:p.likes || [], vg:p.vg || '', caption:p.caption || '', date:p.date || '', notes:p.notes || '', sel:p.sel });
+        const it = newPost(); Object.assign(it, { fmt:p.fmt, title:p.title || '', cleared:!!p.cleared, url:p.url || '', likes:p.likes || [], vg:p.vg || '', pid:p.pid || '', caption:p.caption || '', date:p.date || '', notes:p.notes || '', sel:p.sel });
         it.slides = p.slides.map(x => Object.assign({}, x, { src:map[x.src] }));
         it.groups = {}; Object.keys(p.groups || {}).forEach(g => { it.groups[g] = Object.assign({}, p.groups[g], { src:map[p.groups[g].src] }); });
         it.wasActive = p.active; return it;
       });
       items.forEach(it => it.slides.forEach(x => { if (x.id >= uid) uid = x.id + 1; }));
       if (!items.length) items.push(newPost());
+      items.forEach(it => { it.base = { caption:it.caption, notes:it.notes }; });
       plan.items = items; plan.active = null; if (s.account) $('#pAcctIn').value = s.account;
       $('#sesName').value = name; plan.link = sessionLink(name); $('#sesLink').hidden = false;
       activate(items.find(x => x.wasActive) || items[0]);
@@ -1975,7 +1988,7 @@
         await kv('readwrite', st => st.put({ blob, label:a.label, ref:assetRef.get(key) || null }, 'img:' + key)); kept.add(key);
       }
       const d = { at:Date.now(), name:$('#sesName').value.trim(), account:$('#pAcctIn').value, uid,
-        posts: posts.map(p => ({ fmt:p.fmt, caption:p.caption, title:p.title || '', cleared:!!p.cleared, url:p.url || '', likes:p.likes || [], vg:p.vg || '', date:p.date, notes:p.notes, sel:p.sel, slides:p.slides, groups:p.groups, active:p === plan.active })) };
+        posts: posts.map(p => ({ fmt:p.fmt, caption:p.caption, title:p.title || '', cleared:!!p.cleared, url:p.url || '', likes:p.likes || [], vg:p.vg || '', pid:p.pid || '', date:p.date, notes:p.notes, sel:p.sel, slides:p.slides, groups:p.groups, active:p === plan.active })) };
       await kv('readwrite', st => st.put(JSON.parse(JSON.stringify(d)), 'plan'));
       $('#sesStatus').title = 'Backed up in this browser at ' + new Date().toLocaleTimeString([], { hour:'numeric', minute:'2-digit' }) + '. Save to Drive to keep it for good.';
     } catch(e){ console.warn('backup failed', e); }
@@ -1993,7 +2006,7 @@
         if (v.ref){ assetRef.set(key, v.ref); refKey.set(v.ref.project + '/' + v.ref.file, key); }
       }
       uid = Math.max(uid, d.uid || 0) + 1;
-      const items = d.posts.map(p => { const it = newPost(); Object.assign(it, { fmt:p.fmt, title:p.title || '', cleared:!!p.cleared, url:p.url || '', likes:p.likes || [], vg:p.vg || '', caption:p.caption || '', date:p.date || '', notes:p.notes || '', sel:p.sel, slides:p.slides, groups:p.groups || {} }); it.wasActive = p.active; return it; });
+      const items = d.posts.map(p => { const it = newPost(); Object.assign(it, { fmt:p.fmt, title:p.title || '', cleared:!!p.cleared, url:p.url || '', likes:p.likes || [], vg:p.vg || '', pid:p.pid || '', caption:p.caption || '', date:p.date || '', notes:p.notes || '', sel:p.sel, slides:p.slides, groups:p.groups || {} }); it.wasActive = p.active; return it; });
       const gone = pruneLost(items);
       plan.items = items; plan.active = null; if (d.account) $('#pAcctIn').value = d.account;
       $('#sesName').value = d.name || ''; plan.saved = null;
@@ -2087,6 +2100,7 @@
 #rv .rvNotes{white-space:pre-wrap;font-size:16px;color:#3c3a35;background:#fbf3e9;border-radius:10px;padding:10px 14px}
 #rv .rvRow{display:flex;gap:10px;margin-top:12px}
 #rv .rvRow button{flex:1;white-space:nowrap;padding:10px 6px}
+#rv .rvRow button[hidden]{display:none}
 #rv .rvGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;background:#fff;border-radius:12px;overflow:hidden}
 #rv .rvGrid div{position:relative;height:0;padding-top:133.333%;background:#e6e1d6 center/cover no-repeat}
 #rv .rvGrid div.tap{cursor:pointer}
@@ -2213,7 +2227,7 @@
     const fresh = () => { const w = $('#who').value.trim(), mine = (it.likes || []).includes(w);
       likes.textContent = it.likes && it.likes.length ? '♥ ' + it.likes.join(', ') : '';
       love.textContent = rvL(it).l ? (mine ? '♥ Picked ' : '♡ Pick ') + rvL(it).l : (mine ? '♥ Loved' : '♡ Love'); love.classList.toggle('on', mine);
-      notes.textContent = it.notes || ''; notes.hidden = !it.notes; };
+      notes.textContent = it.notes || ''; notes.hidden = !it.notes; cap.textContent = it.caption || 'No caption yet.'; copy.hidden = !it.caption; };
     love.onclick = async () => { const w = await rvWho(); rvFeedback(it, p => { p.likes = p.likes || []; const k = p.likes.indexOf(w); if (k < 0) p.likes.push(w); else p.likes.splice(k, 1); }, fresh); };
     note.onclick = async () => { const w = await rvWho();
       rvSheet('Note on ' + rvTag(it), (box, close) => { const ta = rvEl('textarea'); ta.placeholder = 'Type what you would change…'; const go = rvEl('button', 'go', 'Send note');
@@ -2227,7 +2241,14 @@
     const row = rvEl('div', 'rvRow'); row.append(love, note, save);
     const cap = rvEl('div', 'rvCap', it.caption || 'No caption yet.');
     body.append(likes, row, rvEl('div', 'rvLab', 'Caption, ready to paste'), cap);
-    if (it.caption){ const r2 = rvEl('div', 'rvRow'); r2.append(copy); body.append(r2); }
+    const edit = rvEl('button', '', '✎ Change the words');
+    edit.onclick = async () => { const w = await rvWho();
+      rvSheet('Change the words', (box, close) => { const ta = rvEl('textarea'); ta.value = it.caption || ''; ta.style.minHeight = '220px'; const go = rvEl('button', 'go', 'Save the words');
+        go.onclick = () => { const t = ta.value; close(); if (t === (it.caption || '')) return;
+          const line = w + ' changed the words (' + new Date().toLocaleDateString(undefined, { month:'short', day:'numeric' }) + ')';
+          rvFeedback(it, p => { p.caption = t; p.notes = (p.notes ? p.notes + '\n' : '') + line; }, fresh); };
+        box.append(ta, go); setTimeout(() => ta.focus(), 50); }); };
+    { const r2 = rvEl('div', 'rvRow'); r2.append(copy, edit); body.append(r2); }
     body.append(rvEl('div', 'rvLab', 'Notes'), notes);
     const lab = body.lastChild.previousSibling; const sync = () => { lab.hidden = !it.notes; };
     const ed = rvEl('button', '', 'Change this in the editor'); ed.style.cssText = 'width:100%;margin-top:12px;border-style:dashed;font-weight:500';
@@ -2239,16 +2260,16 @@
   }
   /* a ♥ or a note: read the newest copy from Drive, change just that post, save it back */
   async function rvFeedback(it, change, redraw){
-    const before = { likes:(it.likes || []).slice(), notes:it.notes };
+    const before = { likes:(it.likes || []).slice(), notes:it.notes, caption:it.caption };
     change(it); redraw(); RV.el.querySelectorAll('.rvPost').forEach(c => c._fresh && c._fresh());
     bar(0.15, 'Saving…'); creep(0.9, 20);
     try {
       const s = (await apiGet({ action:'session', name:RV.name })).session, idx = RV.all.indexOf(it);
       if ((s.posts || []).length !== RV.all.length) throw new Error('this campaign was just changed. Go back and open it again');
-      const p = s.posts[idx]; change(p); it.likes = p.likes || []; it.notes = p.notes || '';
+      const p = (it.pid && s.posts.find(x => x.pid === it.pid)) || s.posts[idx]; change(p); it.likes = p.likes || []; it.notes = p.notes || ''; it.caption = p.caption || '';
       await apiPost({ action:'saveSession', name:RV.name, session:s });
       bar(1, 'Saved ✓', 'done');
-    } catch(e){ it.likes = before.likes; it.notes = before.notes; bar(1, 'That did not save: ' + e.message, 'bad'); }
+    } catch(e){ it.likes = before.likes; it.notes = before.notes; it.caption = before.caption; bar(1, 'That did not save: ' + e.message, 'bad'); }
     RV.el.querySelectorAll('.rvPost').forEach(c => c._fresh && c._fresh());
   }
   const rvBlob = (c, type, q) => new Promise(r => c.toBlob(r, type, q));
@@ -2433,6 +2454,30 @@
   $('#logoSize').addEventListener('input', e => setMark('logoSize', +e.target.value));
   $('#txtSize').addEventListener('input', e => setMark('txtSize', +e.target.value));
   $('#sesView').addEventListener('click', shareView);
+  function sendSheet(u, title){
+    let d = $('#sendDlg');
+    if (!d){ d = document.createElement('dialog'); d.id = 'sendDlg'; document.body.append(d); d.addEventListener('click', e => { if (e.target === d) d.close(); }); }
+    const msg = 'Here are the Instagram posts for you to look at. Tap the heart on the ones you like, and change the words if you want: ' + u;
+    d.innerHTML = '<b class="sdT">Ready to send</b><p class="sdP">Anyone who opens this link sees the posts, can tap ♥, change the words and leave a note. It all comes back into this campaign.</p>' +
+      '<input class="sdL" readonly><div class="sdB"></div>';
+    d.querySelector('.sdL').value = u;
+    const box = d.querySelector('.sdB'), add = (t, cls, fn) => { const b = document.createElement('button'); b.textContent = t; if (cls) b.className = cls; b.onclick = fn; box.append(b); return b; };
+    add('👀 Open it the way they will see it', 'primary', () => window.open(u, '_blank'));
+    const cp = add('📋 Copy the link', '', async () => { try { await navigator.clipboard.writeText(u); cp.textContent = '✓ Copied'; } catch(e){ d.querySelector('.sdL').select(); document.execCommand('copy'); cp.textContent = '✓ Copied'; } setTimeout(() => cp.textContent = '📋 Copy the link', 2000); });
+    add('💬 Put it in a text message', '', () => { location.href = 'sms:?&body=' + encodeURIComponent(msg); });
+    add('✉️ Put it in an email', '', () => { location.href = 'mailto:?subject=' + encodeURIComponent('Instagram posts to look at: ' + title) + '&body=' + encodeURIComponent(msg); });
+    add('Close', 'sdX', () => d.close());
+    d.showModal();
+    $('#pMsg').textContent = 'Review link copied. You can open it again any time from ⋯ More, Send for review.';
+    bar(1, 'Saved and link copied ✓', 'done');
+  }
+  $('#sesSend').addEventListener('click', async () => {
+    if (!plan.items.some(it => it.kind === 'post' && it.slides.length)){ alert('Add a post first.'); return; }
+    await saveToDrive(false);
+    const n = $('#sesName').value.trim(); if (!n || !plan.saved || plan.dirty) return;
+    const u = rvLink(n); try { await navigator.clipboard.writeText(u); } catch(e){}
+    sendSheet(u, n.replace(/^\d{4}-\d{2}-\d{2} /, ''));
+  });
   $('#pTitle').addEventListener('input', () => { storeActive(); renderPlanner(); });
   $('#pClear').addEventListener('click', () => { const a = plan.active; if (!a) return; a.cleared = !a.cleared; $('#pClear').textContent = a.cleared ? '✓ Cleared (click to undo)' : 'Mark as cleared'; renderPlanner(); });
   $('#txt').addEventListener('input', e => setMark('txt', e.target.value));
@@ -2676,6 +2721,14 @@ header .actions{position:relative}
 #hMoreMenu{position:absolute;right:0;top:100%;margin-top:6px;z-index:50;background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px;display:flex;flex-direction:column;gap:6px;min-width:210px;box-shadow:0 10px 30px rgba(0,0,0,.16)}
 #hMoreMenu[hidden]{display:none}
 #hMoreMenu>*{width:100%;justify-content:flex-start;min-height:44px;box-sizing:border-box}
+#sendDlg{width:min(440px,94vw);border:0;border-radius:16px;padding:20px;background:#faf7f0;font:16px system-ui,sans-serif}
+#sendDlg::backdrop{background:rgba(0,0,0,.45)}
+#sendDlg .sdT{font:600 24px "EB Garamond",Georgia,serif;display:block;margin-bottom:6px}
+#sendDlg .sdP{color:#555;margin:0 0 12px;line-height:1.4}
+#sendDlg .sdL{width:100%;box-sizing:border-box;padding:10px;border:1px solid var(--line);border-radius:8px;font:14px ui-monospace,Consolas,monospace;margin-bottom:12px}
+#sendDlg .sdB{display:flex;flex-direction:column;gap:8px}
+#sendDlg .sdB button{min-height:52px;font-size:16px;justify-content:flex-start;padding:0 16px}
+#sendDlg .sdB .sdX{justify-content:center;background:none;border:0;color:#666}
 #pbar{position:fixed;left:50%;top:12px;transform:translateX(-50%);z-index:300;width:min(460px,92vw);height:34px;background:#fff;border:1px solid var(--line);border-radius:6px;overflow:hidden;box-shadow:0 4px 18px rgba(0,0,0,.12)}
 #pbar[hidden]{display:none}
 #pbarFill{position:absolute;left:0;top:0;bottom:0;width:0;background:#dfe7e0;transition:width .4s ease}
