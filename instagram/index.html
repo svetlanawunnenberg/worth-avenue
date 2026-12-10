@@ -1754,6 +1754,17 @@
     let run; saving = new Promise(r => run = r);
     try { await saveNow(auto); } finally { saving = null; run(); }
   }
+  /* slides whose photo is no longer in this window (a browser backup that lost its pictures) are taken out, so they can never block a save */
+  function pruneLost(posts){
+    let n = 0;
+    posts.forEach(p => {
+      const keep = p.slides.filter(x => assets.has(x.src));
+      if (keep.length !== p.slides.length){ n += p.slides.length - keep.length; p.slides.length = 0; keep.forEach(x => p.slides.push(x)); p.sel = Math.min(p.sel, p.slides.length - 1); }
+      Object.keys(p.groups || {}).forEach(g => { if (!assets.has(p.groups[g].src)) delete p.groups[g]; });
+    });
+    if (n){ sel = Math.min(sel, slides.length - 1); }
+    return n;
+  }
   async function saveNow(auto){
     let name = $('#sesName').value.trim();
     if (!name){ name = auto ? 'Untitled campaign' : (prompt('Name this campaign (for example: Gin Lane week):') || '').trim(); if (!name) return; }
@@ -1769,6 +1780,7 @@
     bar(0.03, (auto ? 'Auto-saving ' : 'Saving ') + 'to Drive…');
     try {
       const posts = plan.items.filter(it => it.kind === 'post'), used = new Set();
+      const lost = pruneLost(posts); if (lost){ renderAll(); renderPlanGrid(); }
       posts.forEach(p => { p.slides.forEach(s => used.add(s.src)); Object.values(p.groups).forEach(g => used.add(g.src)); });
       const refs = {}; let n = 0;
       for (const key of used){
@@ -1814,7 +1826,7 @@
       plan.link = sessionLink(d.name); $('#sesLink').hidden = false;
       $('#sesName').value = d.name;
       if (plan.ver === ver){ markClean(); clearDraft(); } else { plan.saved = new Date(); sesStatus(); autoSoon(); }
-      bar(1, (auto ? 'Auto-saved ' : 'Saved ') + d.name + ' to Drive ✓', 'done');
+      bar(1, (auto ? 'Auto-saved ' : 'Saved ') + d.name + ' to Drive ✓' + (lost ? ' (' + lost + ' picture' + (lost === 1 ? '' : 's') + ' had gone missing and were left out: add them again)' : ''), lost ? 'bad' : 'done');
       if (auto) $('#sesStatus').textContent = d.name + ' · auto-saved to Drive ' + new Date().toLocaleTimeString([], { hour:'numeric', minute:'2-digit' });
       loadSessionList();
     } catch(e){
@@ -1889,7 +1901,8 @@
         t.append(h, cap, fl); r.append(im, t); body.append(r);
       });
       bar(1, 'Preview ready ✓', 'done');
-    } catch(e){ dlg.querySelector('#cpBody').textContent = 'Could not open the preview. ' + e.message; bar(1, 'Preview failed: ' + e.message, 'bad'); }
+    } catch(e){ const old = /Bad link|Unknown action/.test(e.message), t = old ? 'Preview needs the Google script update first. Until then, use Open Drive to look in the folder.' : 'Could not open the preview. ' + e.message;
+      dlg.querySelector('#cpBody').textContent = t; bar(1, t, 'bad'); }
   }
   async function showSessions(){
     $('#sesScreen').hidden = false; $('#ssMsg').textContent = 'Loading your campaigns…';
@@ -1910,7 +1923,7 @@
       dlB.onclick = async e => { e.stopPropagation();
         if (!confirm('Move "' + x.name + '" to the Google Drive Bin?\n\nThis takes the whole campaign folder: the plan, its cover and every post folder. You can restore it from the Drive Bin for 30 days.')) return;
         try { bar(0.2, 'Moving ' + x.name + ' to the Bin…'); creep(0.9, 10); await apiPost({ action:'trashCampaign', name:x.name }); c.remove(); bar(1, x.name + ' moved to the Drive Bin ✓', 'done'); }
-        catch(err){ bar(1, 'Could not delete: ' + err.message, 'bad'); } };
+        catch(err){ bar(1, /Bad link|Unknown action/.test(err.message) ? 'Delete needs the Google script update first.' : 'Could not delete: ' + err.message, 'bad'); } };
       acts.append(pvB, dlB); c.append(acts);
       c.onclick = async () => {
         if (plan.dirty && plan.items.some(it => it.kind === 'post' && it.slides.length) && !confirm('Open "' + x.name + '"? What is on the grid now has unsaved changes.')) return;
@@ -1951,7 +1964,8 @@
       if (!posts.some(p => p.slides.length)) return;
       const used = new Set(); posts.forEach(p => { p.slides.forEach(x => used.add(x.src)); Object.values(p.groups).forEach(g => used.add(g.src)); });
       for (const key of used){
-        if (kept.has(key) || !assets.has(key)) continue;
+        if (!assets.has(key)) continue;
+        if (kept.has(key) && await kv('readonly', st => st.count('img:' + key))) continue;
         const a = assets.get(key), c = document.createElement('canvas'), k = Math.min(1, 2400 / Math.max(a.w, a.h));
         c.width = Math.round(a.w * k); c.height = Math.round(a.h * k); c.getContext('2d').drawImage(a.big, 0, 0, c.width, c.height);
         const blob = await new Promise(r => c.toBlob(r, 'image/jpeg', 0.9));
@@ -1977,11 +1991,12 @@
       }
       uid = Math.max(uid, d.uid || 0) + 1;
       const items = d.posts.map(p => { const it = newPost(); Object.assign(it, { fmt:p.fmt, title:p.title || '', cleared:!!p.cleared, url:p.url || '', likes:p.likes || [], vg:p.vg || '', caption:p.caption || '', date:p.date || '', notes:p.notes || '', sel:p.sel, slides:p.slides, groups:p.groups || {} }); it.wasActive = p.active; return it; });
+      const gone = pruneLost(items);
       plan.items = items; plan.active = null; if (d.account) $('#pAcctIn').value = d.account;
       $('#sesName').value = d.name || ''; plan.saved = null;
       plan.mode = 'grid'; $('#openPlan').click();
       activate(items.find(x => x.wasActive) || items[0]);
-      $('#pMsg').textContent = 'Your unsaved work is back. Press Save to Drive to keep it for good.';
+      $('#pMsg').textContent = 'Your unsaved work is back. Press Save to Drive to keep it for good.' + (gone ? ' ' + gone + ' picture' + (gone === 1 ? '' : 's') + ' could not be brought back; add them again from the project.' : '');
     } finally { restoring = false; }
   }
   $('#draftCard').addEventListener('click', () => restoreDraft().catch(e => alert('Could not bring it back. ' + e.message)));
