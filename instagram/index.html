@@ -2309,6 +2309,15 @@
     [['crop', 'Crop'], ['light', 'Light'], ['text', 'Text'], ['layout', 'Layout']].forEach(([k, t]) => { const b = document.createElement('button'); b.className = 'small'; b.dataset.t = k; b.textContent = t; b.onclick = () => show(k); tabs.append(b); });
     box.prepend(tabs); box.append(acts); show('crop');
   }
+  { const act = document.querySelector('header .actions'), more = document.createElement('button'), menu = document.createElement('div');
+    more.id = 'hMore'; more.textContent = '⋯ More'; more.title = 'Projects, send out, help, start screen'; menu.id = 'hMoreMenu'; menu.hidden = true;
+    act.append(more, menu);
+    ['#openProj', '#sendOut', '#helpBtn', '#goHome'].forEach(q => menu.append($(q)));
+    $('#helpBtn').textContent = 'Help'; $('#goHome').textContent = 'Start screen';
+    more.onclick = e => { e.stopPropagation(); menu.hidden = !menu.hidden; };
+    menu.addEventListener('click', () => { menu.hidden = true; });
+    document.addEventListener('click', e => { if (!menu.contains(e.target)) menu.hidden = true; });
+  }
   { const q = new URLSearchParams(location.search); if (q.has('view')) setTimeout(() => rvOpen(q.get('view') || ''), 200); }
   if (new URLSearchParams(location.search).get('session')) showStart(false);
   $('#pMove').addEventListener('click', () => {
@@ -2663,6 +2672,10 @@
 .ctTabs button{flex:1;min-height:44px}
 .ctTabs button.on{background:var(--green);color:#fff;border-color:var(--green)}
 .ctAlways{justify-content:flex-end;border-top:1px solid var(--line);padding-top:8px}
+header .actions{position:relative}
+#hMoreMenu{position:absolute;right:0;top:100%;margin-top:6px;z-index:50;background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px;display:flex;flex-direction:column;gap:6px;min-width:210px;box-shadow:0 10px 30px rgba(0,0,0,.16)}
+#hMoreMenu[hidden]{display:none}
+#hMoreMenu>*{width:100%;justify-content:flex-start;min-height:44px;box-sizing:border-box}
 #pbar{position:fixed;left:50%;top:12px;transform:translateX(-50%);z-index:300;width:min(460px,92vw);height:34px;background:#fff;border:1px solid var(--line);border-radius:6px;overflow:hidden;box-shadow:0 4px 18px rgba(0,0,0,.12)}
 #pbar[hidden]{display:none}
 #pbarFill{position:absolute;left:0;top:0;bottom:0;width:0;background:#dfe7e0;transition:width .4s ease}
