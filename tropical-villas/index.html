@@ -193,13 +193,25 @@ async function loadMaster() {
     if (kept && kept.updated === info.updated && kept.name === info.name) { open(kept.buf, kept.name); return; }
     $("empty").firstChild.textContent = "Downloading the book…";
     $("emptySub").textContent = `${Math.round(info.size / 1048576)} MB. Only the first time, or after the master changes.`;
-    const r = await post({ action: "master" });
-    if (!r.ok) throw r.error;
-    const bin = atob(r.data), bytes = new Uint8Array(bin.length);
-    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-    await cachePut({ name: r.name, updated: info.updated, buf: bytes.buffer });
+    // 8 pieces at the same time, much faster than one big download
+    const N = 8; let done = 0;
+    const show = () => $("emptySub").textContent = `${Math.round(info.size / 1048576)} MB · ${Math.round(done / N * 100)}%. Only the first time, or after the master changes.`;
+    show();
+    const parts = await Promise.all(Array.from({ length: N }, async (_, i) => {
+      for (let tries = 0; ; tries++) {
+        try {
+          const r = await post({ action: "chunk", i, n: N });
+          if (!r.ok) throw r.error;
+          const buf = await (await fetch("data:application/octet-stream;base64," + r.data)).arrayBuffer();
+          done++; show(); return new Uint8Array(buf);
+        } catch (e) { if (tries >= 2) throw e; }
+      }
+    }));
+    const bytes = new Uint8Array(parts.reduce((t, p) => t + p.length, 0));
+    let at = 0; for (const p of parts) { bytes.set(p, at); at += p.length; }
+    await cachePut({ name: info.name, updated: info.updated, buf: bytes.buffer });
     $("emptySub").textContent = "";
-    open(bytes.buffer, r.name);
+    open(bytes.buffer, info.name);
   } catch (err) {
     $("empty").firstChild.textContent = "Couldn’t open the book from Drive";
     $("emptySub").textContent = String(err); $("localBtn").hidden = false;
