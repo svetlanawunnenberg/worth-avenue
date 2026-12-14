@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tropical Villas</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500&family=Italiana&display=swap" rel="stylesheet">
+<style>
+  :root { --linen:#dfd7c8; --navy:#1d2f5c; --ink:#2a2a2a; --paper:#fbf9f4; }
+  * { box-sizing:border-box; }
+  html,body { margin:0; background:var(--linen); color:var(--navy); font-family:"Cormorant Garamond", Georgia, serif; }
+  body.intro { overflow:hidden; }
+  button, label.btn { font:inherit; font-size:15px; color:var(--navy); background:transparent;
+    border:1px solid rgba(29,47,92,.35); border-radius:2px; padding:5px 11px; cursor:pointer; }
+  button:hover, label.btn:hover { background:rgba(29,47,92,.07); }
+  button.on, button.primary { background:var(--navy); color:var(--linen); }
+  button:disabled { opacity:.4; cursor:default; }
+  input[type=file] { display:none; }
+
+  /* ---------- title ---------- */
+  #intro { position:fixed; inset:0; background:var(--linen); display:flex; align-items:center; justify-content:center;
+    flex-direction:column; cursor:pointer; transition:opacity .8s, transform .8s; z-index:50; }
+  #intro img { width:min(80vw,900px); display:block; mix-blend-mode:darken; }
+  #intro p { margin-top:2rem; letter-spacing:.3em; font-size:14px; text-transform:uppercase; opacity:.7; }
+  #intro.open { opacity:0; transform:scale(1.12); pointer-events:none; }
+
+  /* ---------- editor (top) ---------- */
+  #editor { padding:0 2in 28px; background:#ece6da; border-bottom:1px solid rgba(29,47,92,.15); }
+  header { display:flex; align-items:center; gap:10px; padding:16px 0 12px; flex-wrap:wrap; }
+  header .name { font-family:"Italiana", serif; font-size:24px; margin-right:auto; cursor:pointer; }
+  #status { font-size:14px; opacity:.7; width:100%; text-align:right; min-height:1em; }
+  #canvasWrap { position:relative; background:var(--paper); box-shadow:0 6px 20px -8px rgba(40,30,10,.35); }
+  #canvasWrap canvas { display:block; width:100%; }
+  #canvasWrap.noting { cursor:copy; }
+  .sticky { position:absolute; width:180px; background:#f6e9a8; color:var(--ink); font:14px/1.35 Georgia, serif;
+    box-shadow:0 3px 8px rgba(0,0,0,.22); }
+  .sticky .bar { height:16px; background:#ecd97f; cursor:move; display:flex; justify-content:flex-end; padding:0 5px; font-size:13px; }
+  .sticky .bar span { cursor:pointer; }
+  .sticky textarea { width:100%; min-height:64px; border:none; background:transparent; resize:vertical; font:inherit; padding:6px 8px; outline:none; }
+  #pageTools { display:flex; gap:8px; align-items:center; margin:14px 0 10px; flex-wrap:wrap; }
+  #pageTools .label { margin-right:auto; font-size:16px; }
+  #strip { display:flex; gap:8px; overflow-x:auto; padding:6px 2px 10px; }
+  .thumb { flex:none; cursor:pointer; border:2px solid transparent; position:relative; background:var(--paper); }
+  .thumb.cur { border-color:var(--navy); }
+  .thumb.drop { border-left:4px solid #c0392b; }
+  .thumb canvas { display:block; height:56px; }
+  .thumb i { position:absolute; bottom:1px; right:3px; font-size:11px; font-style:normal; background:rgba(255,255,255,.8); padding:0 3px; }
+  .thumb b { position:absolute; top:1px; left:3px; width:8px; height:8px; background:#e6c84a; border-radius:50%; }
+
+  #photos { position:absolute; top:60px; right:2in; width:330px; background:#f7f3ea; padding:18px 20px; z-index:20;
+    box-shadow:0 20px 40px -10px rgba(40,30,10,.35); }
+  #photos h2 { font-family:"Italiana", serif; font-weight:400; margin:0 0 4px; font-size:24px; }
+  #photos p { margin:0 0 12px; opacity:.75; }
+  .drop { display:block; border:1px dashed rgba(29,47,92,.5); padding:24px 12px; text-align:center; cursor:pointer; }
+  .drop.over { background:rgba(29,47,92,.07); }
+  #queue { list-style:none; padding:0; margin:10px 0; max-height:200px; overflow:auto; font-size:14px; }
+  #queue li { display:flex; align-items:center; gap:8px; padding:3px 0; }
+  #queue img { width:40px; height:40px; object-fit:cover; }
+  #queue span:nth-child(2) { flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+
+  /* ---------- desk viewer (below) ---------- */
+  #desk { position:relative; padding:60px 20px 50px; display:flex; flex-direction:column; align-items:center; }
+  #desk::before { content:""; position:absolute; inset:0; pointer-events:none;
+    background:radial-gradient(ellipse at 50% 45%, rgba(255,255,255,.35), transparent 65%),
+               repeating-linear-gradient(90deg, rgba(0,0,0,.012) 0 2px, transparent 2px 5px); }
+  #stage { position:relative; perspective:2800px; }
+  #book { position:relative; display:flex; box-shadow:0 34px 60px -24px rgba(40,30,10,.5), 0 4px 12px rgba(40,30,10,.15); }
+  #book canvas.pg { display:block; background:var(--paper); }
+  #book .gutter { position:absolute; top:0; bottom:0; left:50%; width:60px; margin-left:-30px; pointer-events:none;
+    background:linear-gradient(90deg, transparent, rgba(0,0,0,.10) 45%, rgba(0,0,0,.16) 50%, rgba(0,0,0,.10) 55%, transparent); z-index:4; }
+  .leaf { position:absolute; top:0; transform-style:preserve-3d; transition:transform .9s cubic-bezier(.45,.05,.3,1); z-index:5; }
+  .leaf canvas { position:absolute; inset:0; backface-visibility:hidden; background:var(--paper); }
+  .leaf canvas.back { transform:rotateY(180deg); }
+  #deskNav { margin-top:22px; display:flex; gap:26px; align-items:center; font-size:15px; letter-spacing:.15em; position:relative; }
+  #deskNav button { border:none; font-size:30px; line-height:1; opacity:.55; padding:0 6px; }
+  #deskNav button:hover { opacity:1; background:none; }
+  #gate { padding:60px 0 80px; text-align:center; font-size:20px; }
+  #gate input { font:inherit; font-size:18px; padding:6px 10px; width:240px; border:1px solid rgba(29,47,92,.35); background:#fff; }
+  #gateMsg { font-size:15px; margin-top:10px; min-height:1em; color:#8b2a1f; }
+  #empty { padding:80px 0; text-align:center; font-size:22px; }
+  #empty small { display:block; font-size:15px; opacity:.6; margin-top:8px; }
+</style>
+</head>
+<body class="intro">
+
+<div id="intro"><img src="title.png" alt="Tropical Villas"><p>Open</p></div>
+
+<section id="editor">
+  <header>
+    <span class="name" id="home">Tropical Villas</span>
+    <label class="btn" id="localBtn" hidden>Open PDF from computer<input type="file" id="pdfIn" accept="application/pdf"></label>
+    <button id="tNote">Sticky note</button>
+    <button id="tPhotos">Photos <span id="photoCount"></span></button>
+    <button id="toDrive" class="primary">ADD TO DRIVE</button>
+    <div id="status"></div>
+  </header>
+  <div id="photos" hidden>
+    <h2>Add photos</h2>
+    <p>They go to Drive with the next ADD TO DRIVE.</p>
+    <label class="drop" id="drop">Drop photos here, or click to choose<input type="file" id="photoIn" accept="image/*" multiple></label>
+    <ul id="queue"></ul>
+    <button id="closePhotos">Close</button>
+  </div>
+  <div id="empty">Opening the book…<small id="emptySub"></small></div>
+  <form id="gate" hidden>
+    <p>Enter the passcode to open the book</p>
+    <input id="code" type="password" autocomplete="current-password">
+    <button class="primary">Open</button>
+    <div id="gateMsg"></div>
+  </form>
+  <div id="work" hidden>
+    <div id="canvasWrap"><canvas id="big"></canvas></div>
+    <div id="pageTools">
+      <span class="label" id="curLabel"></span>
+      <button id="mvL" title="Move this spread earlier">◀ Move</button>
+      <button id="mvR" title="Move this spread later">Move ▶</button>
+      <button id="dup">Duplicate</button>
+      <button id="blank">Add blank</button>
+      <button id="del">Remove</button>
+      <button id="reset" title="Back to the master order, notes cleared">Start over</button>
+    </div>
+    <div id="strip"></div>
+  </div>
+</section>
+
+<section id="desk" hidden>
+  <div id="stage"><div id="book"></div></div>
+  <div id="deskNav"><button id="prev">‹</button><span id="pageNo"></span><button id="next">›</button></div>
+</section>
+
+<script type="module">
+import * as pdfjs from "https://cdn.jsdelivr.net/npm/pdfjs-dist@4.4.168/build/pdf.min.mjs";
+pdfjs.GlobalWorkerOptions.workerSrc = "https://cdn.jsdelivr.net/npm/pdfjs-dist@4.4.168/build/pdf.worker.min.mjs";
+
+/* Drive helper (drive-helper.gs). Paste the Web app URL here, see SETUP.md. */
+const HELPER_URL = "";
+
+const $ = id => document.getElementById(id);
+let pdf = null, masterBuf = null, masterName = "", aspect = 2;   // aspect = width/height of a spread
+let cur = 0, view = 0, noting = false, busy = false;
+
+/* ---------- saved state: page order + sticky notes (this browser) ---------- */
+const store = (() => { try { localStorage.setItem("t", 1); return localStorage; } catch { const m = {}; return { getItem: k => m[k] ?? null, setItem: (k, v) => m[k] = v }; } })();
+let S = null;   // { key, items:[{src:number|null, notes:[{x,y,t}]}], copyId }
+const save = () => store.setItem("tv-edit", JSON.stringify(S));
+const fresh = () => ({ key: masterName + ":" + pdf.numPages, copyId: S?.copyId || null,
+  items: Array.from({ length: pdf.numPages }, (_, i) => ({ src: i, notes: [] })) });
+
+/* ---------- intro ---------- */
+$("intro").onclick = () => { $("intro").classList.add("open"); document.body.classList.remove("intro"); };
+$("home").onclick = () => { $("intro").classList.remove("open"); document.body.classList.add("intro"); scrollTo(0, 0); };
+
+/* ---------- load the master ---------- */
+const ss = (() => { try { sessionStorage.getItem("x"); return sessionStorage; } catch { return { getItem: () => null, setItem() {}, removeItem() {} }; } })();
+let code = ss.getItem("tv-code") || "";   // forgotten when the tab closes
+const post = async body => (await fetch(HELPER_URL, { method: "POST",
+  headers: { "Content-Type": "text/plain" }, body: JSON.stringify({ ...body, code }) })).json();
+const toB64 = buf => new Promise(res => { const r = new FileReader();
+  r.onload = () => res(r.result.split(",")[1]); r.readAsDataURL(new Blob([buf])); });
+const status = t => $("status").textContent = t;
+
+async function loadMaster() {
+  if (!HELPER_URL) {
+    $("empty").firstChild.textContent = "Not connected to Drive yet";
+    $("emptySub").textContent = "Use “Open PDF from computer” for now.";
+    $("localBtn").hidden = false; return;
+  }
+  if (!code) { $("empty").hidden = true; $("gate").hidden = false; $("code").focus(); return; }
+  $("empty").hidden = false; $("gate").hidden = true;
+  try {
+    const r = await post({ action: "master" });
+    if (r.error === "passcode") {
+      code = ""; ss.removeItem("tv-code");
+      $("empty").hidden = true; $("gate").hidden = false; $("gateMsg").textContent = "That passcode didn’t work."; return;
+    }
+    if (!r.ok) throw r.error;
+    const bin = atob(r.data), bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    open(bytes.buffer, r.name);
+  } catch (err) {
+    $("empty").firstChild.textContent = "Couldn’t open the book from Drive";
+    $("emptySub").textContent = String(err); $("localBtn").hidden = false;
+  }
+}
+$("gate").onsubmit = e => { e.preventDefault(); code = $("code").value.trim(); if (!code) return;
+  ss.setItem("tv-code", code); $("gateMsg").textContent = ""; loadMaster(); };
+$("pdfIn").onchange = async e => { const f = e.target.files[0]; if (f) open(await f.arrayBuffer(), f.name); e.target.value = ""; };
+
+async function open(buf, name) {
+  masterBuf = buf.slice(0); masterName = name;
+  pdf = await pdfjs.getDocument({ data: buf.slice(0) }).promise;
+  // spread shape: the most common landscape page shape in the book
+  for (let i = 1; i <= Math.min(pdf.numPages, 4); i++) {
+    const v = (await pdf.getPage(i)).getViewport({ scale: 1 });
+    if (v.width > v.height) { aspect = v.width / v.height; break; }
+  }
+  S = JSON.parse(store.getItem("tv-edit") || "null");
+  if (!S || S.key !== name + ":" + pdf.numPages) { S = fresh(); save(); }
+  $("empty").hidden = true; $("work").hidden = false; $("desk").hidden = false;
+  cur = view = 0; thumbs.clear(); drawAll();
+}
+
+/* ---------- rendering (small cache of large renders, all thumbnails kept) ---------- */
+const big = new Map(), thumbs = new Map();
+async function renderSrc(src, width) {
+  const c = document.createElement("canvas");
+  if (src === null) { c.width = width; c.height = Math.round(width / aspect);
+    const x = c.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height); return c; }
+  const pg = await pdf.getPage(src + 1), v0 = pg.getViewport({ scale: 1 });
+  const vp = pg.getViewport({ scale: width / v0.width });
+  c.width = Math.round(vp.width); c.height = Math.round(vp.height);
+  await pg.render({ canvasContext: c.getContext("2d"), viewport: vp }).promise;
+  return c;
+}
+function hi(src) {
+  const k = String(src);
+  if (!big.has(k)) { big.set(k, renderSrc(src, 1800)); if (big.size > 10) big.delete(big.keys().next().value); }
+  return big.get(k);
+}
+function lo(src) { const k = String(src); if (!thumbs.has(k)) thumbs.set(k, renderSrc(src, 180)); return thumbs.get(k); }
+
+function drawAll() { drawEditor(); drawStrip(); drawDesk(); }
+
+/* ---------- editor ---------- */
+async function drawEditor() {
+  const it = S.items[cur], src = await hi(it.src), c = $("big");
+  c.width = src.width; c.height = src.height; c.getContext("2d").drawImage(src, 0, 0);
+  const wrap = $("canvasWrap");
+  wrap.querySelectorAll(".sticky").forEach(n => n.remove());
+  it.notes.forEach((n, i) => wrap.append(sticky(it, n, i)));
+  $("curLabel").textContent = `Spread ${cur + 1} of ${S.items.length}` + (it.src === null ? " · blank" : it.src !== cur ? ` · master page ${it.src + 1}` : "");
+  $("mvL").disabled = cur === 0; $("mvR").disabled = cur === S.items.length - 1;
+}
+
+function sticky(it, n, i) {
+  const el = document.createElement("div"); el.className = "sticky";
+  el.style.left = n.x * 100 + "%"; el.style.top = n.y * 100 + "%";
+  const bar = document.createElement("div"); bar.className = "bar";
+  const x = document.createElement("span"); x.textContent = "×"; x.title = "Remove note";
+  x.onclick = () => { it.notes.splice(i, 1); save(); drawEditor(); drawStrip(); };
+  bar.append(x);
+  const ta = document.createElement("textarea"); ta.value = n.t; ta.placeholder = "Note…";
+  ta.oninput = () => { n.t = ta.value; save(); };
+  bar.onpointerdown = e => {
+    if (e.target === x) return;
+    const wrap = $("canvasWrap").getBoundingClientRect(), sx = e.clientX, sy = e.clientY, ox = n.x, oy = n.y;
+    bar.setPointerCapture(e.pointerId);
+    bar.onpointermove = m => { n.x = Math.max(0, Math.min(.95, ox + (m.clientX - sx) / wrap.width));
+      n.y = Math.max(0, Math.min(.95, oy + (m.clientY - sy) / wrap.height));
+      el.style.left = n.x * 100 + "%"; el.style.top = n.y * 100 + "%"; };
+    bar.onpointerup = () => { bar.onpointermove = null; save(); };
+  };
+  el.append(bar, ta); return el;
+}
+
+$("tNote").onclick = () => { noting = !noting; $("tNote").classList.toggle("on", noting); $("canvasWrap").classList.toggle("noting", noting); };
+$("canvasWrap").onclick = e => {
+  if (!noting || e.target.id !== "big") return;
+  const b = $("big").getBoundingClientRect();
+  S.items[cur].notes.push({ x: (e.clientX - b.left) / b.width, y: (e.clientY - b.top) / b.height, t: "" });
+  save(); $("tNote").click(); drawEditor().then(() => [...document.querySelectorAll(".sticky textarea")].pop()?.focus()); drawStrip();
+};
+
+/* ---------- page tools ---------- */
+const edit = fn => { fn(); save(); view = Math.min(view, S.items.length - 1); drawAll(); };
+$("mvL").onclick = () => edit(() => { const a = S.items; [a[cur - 1], a[cur]] = [a[cur], a[cur - 1]]; cur--; });
+$("mvR").onclick = () => edit(() => { const a = S.items; [a[cur + 1], a[cur]] = [a[cur], a[cur + 1]]; cur++; });
+$("dup").onclick = () => edit(() => { S.items.splice(cur + 1, 0, JSON.parse(JSON.stringify(S.items[cur]))); cur++; });
+$("blank").onclick = () => edit(() => { S.items.splice(cur + 1, 0, { src: null, notes: [] }); cur++; });
+$("del").onclick = () => { if (S.items.length > 1 && confirm("Remove this spread from the working copy? The master in Drive is not touched."))
+  edit(() => { S.items.splice(cur, 1); cur = Math.min(cur, S.items.length - 1); }); };
+$("reset").onclick = () => { if (confirm("Go back to the master page order and clear every sticky note?")) edit(() => { S = fresh(); cur = 0; }); };
+
+/* ---------- page strip: click to edit, drag to reorder ---------- */
+let dragFrom = null;
+async function drawStrip() {
+  const strip = $("strip"), boxes = [];
+  for (let i = 0; i < S.items.length; i++) {
+    const it = S.items[i], d = document.createElement("div"); d.className = "thumb" + (i === cur ? " cur" : "");
+    d.draggable = true; const c = document.createElement("canvas"); c.height = 56; c.width = Math.round(56 * aspect);
+    const num = document.createElement("i"); num.textContent = i + 1; d.append(c, num);
+    if (it.notes.some(n => n.t.trim())) d.append(document.createElement("b"));
+    lo(it.src).then(s => { c.width = Math.round(56 * s.width / s.height); c.getContext("2d").drawImage(s, 0, 0, c.width, c.height); });
+    d.onclick = () => { cur = i; drawEditor(); drawStrip(); };
+    d.ondragstart = () => dragFrom = i;
+    d.ondragover = e => { e.preventDefault(); d.classList.add("drop"); };
+    d.ondragleave = () => d.classList.remove("drop");
+    d.ondrop = e => { e.preventDefault(); if (dragFrom === null || dragFrom === i) return;
+      edit(() => { const [m] = S.items.splice(dragFrom, 1); S.items.splice(i, 0, m); cur = i; }); dragFrom = null; };
+    boxes.push(d);
+  }
+  strip.replaceChildren(...boxes);
+  strip.children[cur]?.scrollIntoView({ block: "nearest", inline: "nearest" });
+}
+
+/* ---------- desk viewer: one spread at a time, quiet, no notes ---------- */
+let bw = 0, bh = 0;
+function sizeBook() { bw = Math.min(innerWidth - 120, 1150); bh = Math.round(bw / aspect); }
+// draw one half (0 = left, 1 = right) of a spread into a canvas; single portrait pages sit on the right
+function half(ctx, s, side) {
+  const w = ctx.canvas.width, h = ctx.canvas.height;
+  ctx.fillStyle = "#fbf9f4"; ctx.fillRect(0, 0, w, h);
+  if (s.width < s.height) { if (side === 1) ctx.drawImage(s, 0, 0, w, h); return; }
+  ctx.drawImage(s, side * s.width / 2, 0, s.width / 2, s.height, 0, 0, w, h);
+}
+function pageCanvas(cls) { const c = document.createElement("canvas"), d = devicePixelRatio || 1;
+  c.width = bw / 2 * d; c.height = bh * d; c.style.width = bw / 2 + "px"; c.style.height = bh + "px"; c.className = cls; return c; }
+
+async function drawDesk() {
+  sizeBook();
+  const s = await hi(S.items[view].src), L = pageCanvas("pg"), R = pageCanvas("pg"), g = document.createElement("div");
+  half(L.getContext("2d"), s, 0); half(R.getContext("2d"), s, 1); g.className = "gutter";
+  $("book").replaceChildren(L, R, g);
+  $("pageNo").textContent = `${view + 1}  /  ${S.items.length}`;
+}
+async function flip(dir) {
+  const to = view + dir; if (busy || to < 0 || to >= S.items.length) return;
+  busy = true;
+  const [a, b] = await Promise.all([hi(S.items[view].src), hi(S.items[to].src)]);
+  const book = $("book"), leaf = document.createElement("div"); leaf.className = "leaf";
+  Object.assign(leaf.style, { width: bw / 2 + "px", height: bh + "px", left: (dir > 0 ? bw / 2 : 0) + "px",
+    transformOrigin: dir > 0 ? "left center" : "right center" });
+  const front = pageCanvas(""), back = pageCanvas("back");
+  half(front.getContext("2d"), a, dir > 0 ? 1 : 0); half(back.getContext("2d"), b, dir > 0 ? 0 : 1);
+  leaf.append(front, back);
+  half(book.children[dir > 0 ? 1 : 0].getContext("2d"), b, dir > 0 ? 1 : 0);   // page revealed underneath
+  book.append(leaf);
+  requestAnimationFrame(() => requestAnimationFrame(() => leaf.style.transform = `rotateY(${dir > 0 ? -180 : 180}deg)`));
+  await new Promise(r => setTimeout(r, 920));
+  view = to; await drawDesk(); busy = false;
+}
+$("next").onclick = () => flip(1);
+$("prev").onclick = () => flip(-1);
+addEventListener("keydown", e => { if (!pdf || e.target.tagName === "TEXTAREA") return;
+  if (e.key === "ArrowRight") flip(1); if (e.key === "ArrowLeft") flip(-1); });
+addEventListener("resize", () => pdf && drawDesk());
+
+/* ---------- photos (sent with the next ADD TO DRIVE) ---------- */
+let photos = [];
+$("tPhotos").onclick = () => $("photos").hidden = !$("photos").hidden;
+$("closePhotos").onclick = () => $("photos").hidden = true;
+const drop = $("drop");
+drop.ondragover = e => { e.preventDefault(); drop.classList.add("over"); };
+drop.ondragleave = () => drop.classList.remove("over");
+drop.ondrop = e => { e.preventDefault(); drop.classList.remove("over"); addPhotos(e.dataTransfer.files); };
+$("photoIn").onchange = e => { addPhotos(e.target.files); e.target.value = ""; };
+function addPhotos(files) { for (const f of files) if (f.type.startsWith("image/")) photos.push(f); listPhotos(); }
+function listPhotos() {
+  $("queue").replaceChildren(...photos.map((f, i) => {
+    const li = document.createElement("li"), img = document.createElement("img"), nm = document.createElement("span"), x = document.createElement("span");
+    img.src = URL.createObjectURL(f); nm.textContent = f.name; x.textContent = "×"; x.style.cursor = "pointer";
+    x.onclick = () => { photos.splice(i, 1); listPhotos(); }; li.append(img, nm, x); return li;
+  }));
+  $("photoCount").textContent = photos.length ? "(" + photos.length + ")" : "";
+}
+
+/* ---------- ADD TO DRIVE: build the edited PDF, sticky notes as real PDF comments ---------- */
+async function buildPdf() {
+  const { PDFDocument, PDFName, PDFHexString } = await import("https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/+esm");
+  const src = await PDFDocument.load(masterBuf), out = await PDFDocument.create();
+  const used = [...new Set(S.items.filter(i => i.src !== null).map(i => i.src))];
+  const copied = await out.copyPages(src, used), bySrc = new Map(used.map((s, i) => [s, copied[i]]));
+  const firstSpread = src.getPages().find(p => p.getWidth() > p.getHeight()) || src.getPage(0);
+  const seen = new Set();
+  for (const it of S.items) {
+    let page;
+    if (it.src === null) page = out.addPage([firstSpread.getWidth(), firstSpread.getHeight()]);
+    else if (!seen.has(it.src)) { page = out.addPage(bySrc.get(it.src)); seen.add(it.src); }
+    else page = out.addPage((await out.copyPages(src, [it.src]))[0]);   // duplicated spread
+    const { width, height } = page.getSize();
+    for (const n of it.notes) {
+      if (!n.t.trim()) continue;
+      const x = n.x * width, y = height - n.y * height;
+      const annot = out.context.obj({ Type: "Annot", Subtype: "Text", Name: "Comment", Open: false,
+        Rect: [x, y - 24, x + 24, y], C: [0.96, 0.87, 0.45], T: PDFHexString.fromText("Tropical Villas review"),
+        Contents: PDFHexString.fromText(n.t) });
+      page.node.addAnnot(out.context.register(annot));
+    }
+  }
+  return out.save();
+}
+
+$("toDrive").onclick = async () => {
+  if (!pdf) return;
+  if (!HELPER_URL) { status("Not connected to Drive yet. See SETUP.md."); return; }
+  $("toDrive").disabled = true;
+  try {
+    status("Building the PDF…");
+    const bytes = await buildPdf();
+    status(S.copyId ? "Updating the working copy in Drive…" : "Making the working copy in Drive…");
+    const r = await post({ action: "saveCopy", copyId: S.copyId, data: await toB64(bytes) });
+    if (!r.ok) throw r.error;
+    S.copyId = r.id; save();
+    for (const [i, p] of photos.entries()) {
+      status(`Sending photo ${i + 1} of ${photos.length}…`);
+      const pr = await post({ action: "photo", filename: p.name, type: p.type, data: await toB64(await p.arrayBuffer()) });
+      if (!pr.ok) throw "Photo " + p.name + ": " + pr.error;
+    }
+    photos = []; listPhotos();
+    $("status").innerHTML = `Saved to Drive ${new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}. <a href="${r.url}" target="_blank">Open the working copy</a>`;
+  } catch (err) { status("Didn’t save: " + err); }
+  $("toDrive").disabled = false;
+};
+
+loadMaster();
+</script>
+</body>
+</html>
