@@ -150,7 +150,7 @@
     <h2>Place image</h2>
     <div class="row">
       <span>Where</span>
-      <button data-side="L">Left page</button><button data-side="R">Right page</button><button data-side="S">Full spread</button>
+      <button data-side="L">Left page</button><button data-side="R">Right page</button><button data-side="S">Full spread</button><button data-side="F" title="Drag a box on the page, e.g. over a photo. Your image is clipped to it.">Draw a frame</button>
     </div>
     <div class="row">
       <span>How</span>
@@ -299,13 +299,13 @@ function lo(src) { const k = String(src);
 /* ---------- placed images: kept on this computer, drawn over the page ---------- */
 const imgs = new Map(), comp = new Map();
 const getImg = key => { if (!imgs.has(key)) imgs.set(key, idb("readonly", s => s.get("img:" + key)).then(b => b ? createImageBitmap(b) : null)); return imgs.get(key); };
-const rectFor = (side, w, h) => side === "L" ? [0, 0, w / 2, h] : side === "R" ? [w / 2, 0, w / 2, h] : [0, 0, w, h];
+const rectFor = (side, w, h, f) => side === "F" ? [f.x * w, f.y * h, f.w * w, f.h * h] : side === "L" ? [0, 0, w / 2, h] : side === "R" ? [w / 2, 0, w / 2, h] : [0, 0, w, h];
 const itemKey = it => it.src + "|" + (it.layers || []).map(l => l.side + l.key).join(",");
 async function withLayers(base, it) {
   if (!it.layers?.length) return base;
   const c = document.createElement("canvas"); c.width = base.width; c.height = base.height;
   const x = c.getContext("2d"); x.drawImage(base, 0, 0);
-  for (const l of it.layers) { const im = await getImg(l.key); if (im) x.drawImage(im, ...rectFor(l.side, c.width, c.height)); }
+  for (const l of it.layers) { const im = await getImg(l.key); if (im) x.drawImage(im, ...rectFor(l.side, c.width, c.height, l.f)); }
   return c;
 }
 function hiItem(it) {
@@ -327,7 +327,7 @@ async function drawEditor() {
   $("curLabel").textContent = `Spread ${cur + 1} of ${S.items.length}` + (it.src === null ? " · blank" : it.src !== cur ? ` · master page ${it.src + 1}` : "");
   $("layerChips").replaceChildren(...(it.layers || []).map((l, i) => {
     const s = document.createElement("span"), x = document.createElement("span");
-    s.className = "layerChip"; s.textContent = "Image · " + { L: "left page", R: "right page", S: "full spread" }[l.side];
+    s.className = "layerChip"; s.textContent = "Image · " + { L: "left page", R: "right page", S: "full spread", F: "in a frame" }[l.side];
     x.textContent = "×"; x.title = "Remove this image";
     x.onclick = () => edit(() => it.layers.splice(i, 1));
     s.append(x); return s;
@@ -449,7 +449,7 @@ addEventListener("resize", () => pdf && drawDesk());
 
 /* ---------- place image: choose page, full bleed or fit, drag + zoom to crop ---------- */
 const P = { bmp: null, side: "R", fit: "cover", zoom: 1, ox: 0, oy: 0 };
-const PT_W = 1440;   // a spread is 1440 pt wide in this book; images are kept at about 3x that (print-friendly)
+const PT_W = 1440;   // a spread is 1440 pt wide in this book; placed images are kept at 300 dpi (print quality)
 async function openPlacer(file) {
   if (!pdf || !file?.type?.startsWith("image/")) return;
   P.bmp = await createImageBitmap(file); P.zoom = 1; P.ox = P.oy = 0; $("zoom").value = 1;
@@ -460,7 +460,7 @@ function setOpt() {
   document.querySelectorAll("#placer [data-side]").forEach(b => b.classList.toggle("on", b.dataset.side === P.side));
   document.querySelectorAll("#placer [data-fit]").forEach(b => b.classList.toggle("on", b.dataset.fit === P.fit));
 }
-const targetAspect = () => P.side === "S" ? aspect : aspect / 2;
+const targetAspect = () => P.side === "F" ? P.f.w * aspect / P.f.h : P.side === "S" ? aspect : aspect / 2;
 // draws the picture into a canvas of the target's shape, using the current crop
 function paintCrop(c) {
   const x = c.getContext("2d"), cw = c.width, ch = c.height, b = P.bmp;
@@ -471,7 +471,36 @@ function paintCrop(c) {
   x.drawImage(b, (cw - w) / 2 + P.ox * cw, (ch - h) / 2 + P.oy * ch, w, h);
 }
 function drawCrop() { const c = $("crop"); c.width = 1000; c.height = Math.round(1000 / targetAspect()); paintCrop(c); }
-document.querySelectorAll("#placer [data-side]").forEach(b => b.onclick = () => { P.side = b.dataset.side; P.ox = P.oy = 0; setOpt(); drawCrop(); });
+document.querySelectorAll("#placer [data-side]").forEach(b => b.onclick = () => {
+  if (b.dataset.side === "F") { startFrame(); return; }
+  P.side = b.dataset.side; P.ox = P.oy = 0; setOpt(); drawCrop(); });
+// Draw a frame: the placer steps aside, you drag a box on the spread, then it comes back shaped to that box
+function startFrame() {
+  $("placer").hidden = true;
+  const wrap = $("canvasWrap"), box = document.createElement("div");
+  box.style.cssText = "position:absolute;border:2px dashed #c0392b;background:rgba(192,57,43,.08);pointer-events:none;z-index:5";
+  wrap.classList.add("noting"); wrap.scrollIntoView({ behavior: "smooth", block: "center" });
+  status("Drag a box on the page where the photo should go.");
+  const down = e => {
+    if (e.target.id !== "big") return;
+    e.preventDefault();
+    const r = $("big").getBoundingClientRect(), x0 = (e.clientX - r.left) / r.width, y0 = (e.clientY - r.top) / r.height;
+    wrap.append(box); let f = { x: x0, y: y0, w: 0, h: 0 };
+    const move = m => {
+      const x1 = Math.min(1, Math.max(0, (m.clientX - r.left) / r.width)), y1 = Math.min(1, Math.max(0, (m.clientY - r.top) / r.height));
+      f = { x: Math.min(x0, x1), y: Math.min(y0, y1), w: Math.abs(x1 - x0), h: Math.abs(y1 - y0) };
+      Object.assign(box.style, { left: f.x * 100 + "%", top: f.y * 100 + "%", width: f.w * 100 + "%", height: f.h * 100 + "%" });
+    };
+    const up = () => {
+      removeEventListener("pointermove", move); removeEventListener("pointerup", up);
+      wrap.removeEventListener("pointerdown", down, true); wrap.classList.remove("noting"); box.remove();
+      if (f.w < .02 || f.h < .02) { status("Frame too small. Click Draw a frame to try again."); $("placer").hidden = false; return; }
+      P.f = f; P.side = "F"; P.ox = P.oy = 0; status(""); $("placer").hidden = false; setOpt(); drawCrop();
+    };
+    addEventListener("pointermove", move); addEventListener("pointerup", up);
+  };
+  wrap.addEventListener("pointerdown", down, true);
+}
 document.querySelectorAll("#placer [data-fit]").forEach(b => b.onclick = () => { P.fit = b.dataset.fit; P.ox = P.oy = 0; setOpt(); drawCrop(); });
 $("zoom").oninput = e => { P.zoom = +e.target.value; drawCrop(); };
 $("crop").onpointerdown = e => {
@@ -484,15 +513,16 @@ $("placeCancel").onclick = () => { $("placer").hidden = true; P.bmp = null; };
 $("placeGo").onclick = async () => {
   $("placeGo").disabled = true;
   const out = document.createElement("canvas");
-  out.width = Math.round(PT_W * (P.side === "S" ? 1 : .5) * 3); out.height = Math.round(out.width / targetAspect());
+  out.width = Math.min(8000, Math.round(PT_W * (P.side === "F" ? P.f.w : P.side === "S" ? 1 : .5) * 300 / 72)); out.height = Math.round(out.width / targetAspect());
   paintCrop(out);
   const blob = await new Promise(r => out.toBlob(r, "image/jpeg", .92));
   const key = Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
   await idb("readwrite", s => s.put(blob, "img:" + key));
   edit(() => {
     const it = S.items[cur];
-    it.layers = (it.layers || []).filter(l => P.side === "S" ? false : l.side !== P.side && l.side !== "S");
-    it.layers.push({ side: P.side, key });
+    if (P.side !== "F") it.layers = (it.layers || []).filter(l => l.side === "F" || (P.side !== "S" && l.side !== P.side && l.side !== "S"));
+    it.layers = it.layers || [];
+    it.layers.push(P.side === "F" ? { side: "F", key, f: { ...P.f } } : { side: P.side, key });
   });
   flash("Image placed. It shows below in the book too.");
   $("placer").hidden = true; P.bmp = null; $("placeGo").disabled = false;
@@ -541,8 +571,8 @@ async function buildPdf() {
         embedded.set(l.key, blob ? await out.embedJpg(await blob.arrayBuffer()) : null);
       }
       const img = embedded.get(l.key); if (!img) continue;
-      const [x, , w, h] = rectFor(l.side, width, height);
-      page.drawImage(img, { x, y: 0, width: w, height: h });
+      const [x, top, w, h] = rectFor(l.side, width, height, l.f);
+      page.drawImage(img, { x, y: height - top - h, width: w, height: h });
     }
     for (const nt of it.notes) {
       if (!nt.t.trim()) continue;
