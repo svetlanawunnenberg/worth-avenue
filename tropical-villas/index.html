@@ -83,7 +83,19 @@
     background:radial-gradient(ellipse at 50% 45%, rgba(255,255,255,.35), transparent 65%),
                repeating-linear-gradient(90deg, rgba(0,0,0,.012) 0 2px, transparent 2px 5px); }
   #stage { position:relative; perspective:2800px; }
-  #book { position:relative; display:flex; box-shadow:0 34px 60px -24px rgba(40,30,10,.5), 0 4px 12px rgba(40,30,10,.15); }
+  #stage { transform:rotateX(9deg); transform-origin:50% 100%; }
+  #book { position:relative; display:flex; filter:drop-shadow(0 26px 22px rgba(40,30,10,.32)) drop-shadow(0 3px 4px rgba(40,30,10,.2)); }
+  #book::before, #book::after { content:""; position:absolute; bottom:-5px; width:50%; height:8px; z-index:-1;
+    background:repeating-linear-gradient(180deg, #f3efe5 0 1px, #d9d1c1 1px 2px); }
+  #book::before { left:-4px; border-radius:0 0 0 6px; transform:skewX(8deg); }
+  #book::after { right:-4px; border-radius:0 0 6px 0; transform:skewX(-8deg); }
+  #book .curve { position:absolute; top:0; bottom:0; width:50%; pointer-events:none; z-index:3; }
+  #book .curve.L { left:0; border-radius:3px 0 0 3px;
+    background:linear-gradient(90deg, rgba(0,0,0,.10), rgba(255,255,255,.12) 6%, transparent 30%, transparent 72%, rgba(0,0,0,.06) 86%, rgba(0,0,0,.22)),
+               linear-gradient(180deg, rgba(255,255,255,.08), transparent 12%, transparent 88%, rgba(0,0,0,.06)); }
+  #book .curve.R { right:0; border-radius:0 3px 3px 0;
+    background:linear-gradient(270deg, rgba(0,0,0,.10), rgba(255,255,255,.12) 6%, transparent 30%, transparent 72%, rgba(0,0,0,.06) 86%, rgba(0,0,0,.22)),
+               linear-gradient(180deg, rgba(255,255,255,.08), transparent 12%, transparent 88%, rgba(0,0,0,.06)); }
   #book canvas.pg { display:block; background:var(--paper); }
   #book .gutter { position:absolute; top:0; bottom:0; left:50%; width:60px; margin-left:-30px; pointer-events:none;
     background:linear-gradient(90deg, transparent, rgba(0,0,0,.10) 45%, rgba(0,0,0,.16) 50%, rgba(0,0,0,.10) 55%, transparent); z-index:4; }
@@ -345,9 +357,27 @@ function sticky(it, n, i) {
   const bar = document.createElement("div"); bar.className = "bar";
   const x = document.createElement("span"); x.textContent = "×"; x.title = "Remove note";
   x.onclick = () => { it.notes.splice(i, 1); save(); drawEditor(); drawStrip(); };
-  bar.append(x);
-  const ta = document.createElement("textarea"); ta.value = n.t; ta.placeholder = "Note…";
+  const cam = document.createElement("span"); cam.textContent = "+ photo"; cam.title = "Add a photo to this note (or paste one in)";
+  cam.style.marginRight = "auto";
+  const pick = document.createElement("input"); pick.type = "file"; pick.accept = "image/*"; pick.hidden = true;
+  const attach = async f => {
+    if (!f?.type?.startsWith("image/")) return;
+    const key = "n" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+    await idb("readwrite", st => st.put(f, "orig:" + key));
+    n.img = key; n.imgType = f.type; n.imgName = f.name || "pasted.png"; n.sent = false; save(); drawEditor();
+  };
+  cam.onclick = () => pick.click(); pick.onchange = () => attach(pick.files[0]);
+  bar.append(cam, pick, x);
+  const ta = document.createElement("textarea"); ta.value = n.t; ta.placeholder = "Note… (paste a photo here too)";
   ta.oninput = () => { n.t = ta.value; save(); };
+  ta.onpaste = e => { const f = [...(e.clipboardData?.files || [])].find(f => f.type.startsWith("image/")); if (f) { e.preventDefault(); attach(f); } };
+  if (n.img) {
+    const im = document.createElement("img"); im.style.cssText = "display:block;width:100%;padding:4px 8px 0;box-sizing:border-box";
+    idb("readonly", st => st.get("orig:" + n.img)).then(b => { if (b) im.src = URL.createObjectURL(b); });
+    const rm = document.createElement("div"); rm.textContent = "remove photo"; rm.style.cssText = "font-size:12px;padding:0 8px;cursor:pointer;opacity:.6";
+    rm.onclick = () => { delete n.img; save(); drawEditor(); };
+    el.append(bar, im, rm, ta); return el;
+  }
   bar.onpointerdown = e => {
     if (e.target === x) return;
     const wrap = $("canvasWrap").getBoundingClientRect(), sx = e.clientX, sy = e.clientY, ox = n.x, oy = n.y;
@@ -407,7 +437,7 @@ async function drawStrip() {
 
 /* ---------- desk viewer: one spread at a time, quiet, no notes ---------- */
 let bw = 0, bh = 0;
-function sizeBook() { bw = Math.min(innerWidth - 120, 1150); bh = Math.round(bw / aspect); }
+function sizeBook() { bw = Math.min(innerWidth - 240, 860); bh = Math.round(bw / aspect); }
 // draw one half (0 = left, 1 = right) of a spread into a canvas; single portrait pages sit on the right
 function half(ctx, s, side) {
   const w = ctx.canvas.width, h = ctx.canvas.height;
@@ -422,7 +452,8 @@ async function drawDesk() {
   sizeBook();
   const s = await hiItem(S.items[view]), L = pageCanvas("pg"), R = pageCanvas("pg"), g = document.createElement("div");
   half(L.getContext("2d"), s, 0); half(R.getContext("2d"), s, 1); g.className = "gutter";
-  $("book").replaceChildren(L, R, g);
+  const cL = document.createElement("div"), cR = document.createElement("div"); cL.className = "curve L"; cR.className = "curve R";
+  $("book").replaceChildren(L, R, g, cL, cR);
   $("pageNo").textContent = `${view + 1}  /  ${S.items.length}`;
 }
 async function flip(dir) {
@@ -452,7 +483,7 @@ const P = { bmp: null, side: "R", fit: "cover", zoom: 1, ox: 0, oy: 0 };
 const PT_W = 1440;   // a spread is 1440 pt wide in this book; placed images are kept at 300 dpi (print quality)
 async function openPlacer(file) {
   if (!pdf || !file?.type?.startsWith("image/")) return;
-  P.bmp = await createImageBitmap(file); P.zoom = 1; P.ox = P.oy = 0; $("zoom").value = 1;
+  P.file = file; P.bmp = await createImageBitmap(file); P.zoom = 1; P.ox = P.oy = 0; $("zoom").value = 1;
   $("placeInfo").textContent = `${P.bmp.width} × ${P.bmp.height} px`;
   $("placer").hidden = false; setOpt(); drawCrop();
 }
@@ -518,6 +549,7 @@ $("placeGo").onclick = async () => {
   const blob = await new Promise(r => out.toBlob(r, "image/jpeg", .92));
   const key = Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
   await idb("readwrite", s => s.put(blob, "img:" + key));
+  await idb("readwrite", s => s.put(P.file, "orig:" + key));
   edit(() => {
     const it = S.items[cur];
     if (P.side !== "F") it.layers = (it.layers || []).filter(l => l.side === "F" || (P.side !== "S" && l.side !== P.side && l.side !== "S"));
@@ -575,11 +607,11 @@ async function buildPdf() {
       page.drawImage(img, { x, y: height - top - h, width: w, height: h });
     }
     for (const nt of it.notes) {
-      if (!nt.t.trim()) continue;
+      if (!nt.t.trim() && !nt.img) continue;
       const x = nt.x * width, y = height - nt.y * height;
       const annot = out.context.obj({ Type: "Annot", Subtype: "Text", Name: "Comment", Open: false,
         Rect: [x, y - 24, x + 24, y], C: [0.96, 0.87, 0.45], T: PDFHexString.fromText("Tropical Villas review"),
-        Contents: PDFHexString.fromText(nt.t) });
+        Contents: PDFHexString.fromText(nt.t + (nt.img ? `\n[Photo in Drive › Photos: Spread ${n + 1} note photo]` : "")) });
       page.node.addAnnot(out.context.register(annot));
     }
   }
@@ -616,6 +648,19 @@ async function saveTo(mode) {
     status("Building the PDF…");
     const r = await upload(await buildPdf(), mode);
     if (mode === "update") { S.copyId = r.id; save(); }
+    const SIDE = { L: "left page", R: "right page", S: "full spread", F: "frame" }, out = [];
+    S.items.forEach((it, n) => {
+      (it.layers || []).forEach(l => { if (!l.sent) out.push({ o: l, key: l.key, name: `Spread ${n + 1} ${SIDE[l.side]}` }); });
+      it.notes.forEach(nt => { if (nt.img && !nt.sent) out.push({ o: nt, key: nt.img, name: `Spread ${n + 1} note photo` }); });
+    });
+    for (const [i, x] of out.entries()) {
+      status(`Saving placed photo ${i + 1} of ${out.length}…`);
+      const b = await idb("readonly", st => st.get("orig:" + x.key)); if (!b) { x.o.sent = true; continue; }
+      const ext = ({ "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp", "image/tiff": "tif", "image/heic": "heic" })[b.type] || "jpg";
+      const pr = await post({ action: "photo", filename: x.name + "." + ext, type: b.type || "image/jpeg", data: await toB64(await b.arrayBuffer()) });
+      if (!pr.ok) throw x.name + ": " + pr.error;
+      x.o.sent = true; save();
+    }
     for (const [i, p] of photos.entries()) {
       status(`Sending photo ${i + 1} of ${photos.length}…`);
       const pr = await post({ action: "photo", filename: p.name, type: p.type, data: await toB64(await p.arrayBuffer()) });
