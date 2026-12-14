@@ -60,6 +60,23 @@
   #queue img { width:40px; height:40px; object-fit:cover; }
   #queue span:nth-child(2) { flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 
+  /* ---------- place image ---------- */
+  #placer { position:fixed; inset:0; background:rgba(30,30,30,.45); z-index:60; display:flex; align-items:center; justify-content:center; }
+  #placer[hidden] { display:none; }
+  #placer .box { background:#f7f3ea; padding:20px 24px; width:min(1100px, 94vw); box-shadow:0 30px 60px rgba(0,0,0,.35); }
+  #placer h2 { font-family:"Italiana", serif; font-weight:400; margin:0 0 10px; font-size:26px; }
+  #placer .row { display:flex; gap:8px; align-items:center; margin:8px 0; flex-wrap:wrap; }
+  #placer .row > span { min-width:46px; font-size:15px; opacity:.7; }
+  #placer .row.end { justify-content:flex-end; }
+  #placeInfo { margin-right:auto; font-size:14px; opacity:.7; }
+  #placer button.on { background:var(--navy); color:var(--linen); }
+  #cropWrap { background:#ddd5c6; display:flex; justify-content:center; padding:10px; }
+  #crop { max-width:100%; max-height:56vh; cursor:grab; box-shadow:0 4px 14px rgba(0,0,0,.25); touch-action:none; }
+  .hint { font-size:14px; opacity:.6; margin:6px 0 0; }
+  .layerChip { font-size:14px; border:1px solid rgba(29,47,92,.3); padding:2px 8px; border-radius:2px; }
+  .layerChip span { cursor:pointer; margin-left:6px; }
+  #canvasWrap.flash { outline:3px solid #c9a227; transition:outline-color 1s; }
+
   /* ---------- desk viewer (below) ---------- */
   #desk { position:relative; padding:60px 20px 50px; display:flex; flex-direction:column; align-items:center; }
   #desk::before { content:""; position:absolute; inset:0; pointer-events:none;
@@ -93,12 +110,14 @@
     <label class="btn" id="localBtn" hidden>Open PDF from computer<input type="file" id="pdfIn" accept="application/pdf"></label>
     <button id="tNote">Sticky note</button>
     <button id="tPhotos">Photos <span id="photoCount"></span></button>
-    <button id="toDrive" class="primary">ADD TO DRIVE</button>
+    <label class="btn" title="Or paste a screenshot anywhere (Ctrl+V)">Place image<input type="file" id="imgIn" accept="image/*"></label>
+    <button id="saveNew" class="primary" title="A new dated PDF in Drive › Saved copies">Save new copy</button>
+    <button id="toDrive" class="primary" title="Overwrites the one working copy. Never the original.">Update working copy</button>
     <div id="status"></div>
   </header>
   <div id="photos" hidden>
     <h2>Add photos</h2>
-    <p>They go to Drive with the next ADD TO DRIVE.</p>
+    <p>They go to Drive with the next save.</p>
     <label class="drop" id="drop">Drop photos here, or click to choose<input type="file" id="photoIn" accept="image/*" multiple></label>
     <ul id="queue"></ul>
     <button id="closePhotos">Close</button>
@@ -114,6 +133,7 @@
     <div id="canvasWrap"><canvas id="big"></canvas></div>
     <div id="pageTools">
       <span class="label" id="curLabel"></span>
+      <span id="layerChips"></span>
       <button id="mvL" title="Move this spread earlier">◀ Move</button>
       <button id="mvR" title="Move this spread later">Move ▶</button>
       <button id="dup">Duplicate</button>
@@ -124,6 +144,24 @@
     <div id="strip"></div>
   </div>
 </section>
+
+<div id="placer" hidden>
+  <div class="box">
+    <h2>Place image</h2>
+    <div class="row">
+      <span>Where</span>
+      <button data-side="L">Left page</button><button data-side="R">Right page</button><button data-side="S">Full spread</button>
+    </div>
+    <div class="row">
+      <span>How</span>
+      <button data-fit="cover">Full bleed</button><button data-fit="contain">Fit inside</button>
+      <span>Zoom</span><input type="range" id="zoom" min="1" max="4" step="0.01" value="1">
+    </div>
+    <div id="cropWrap"><canvas id="crop"></canvas></div>
+    <p class="hint">Drag the picture to choose the crop. Shown at its final shape.</p>
+    <div class="row end"><span id="placeInfo"></span><button id="placeCancel">Cancel</button><button id="placeGo" class="primary">Place</button></div>
+  </div>
+</div>
 
 <section id="desk" hidden>
   <div id="stage"><div id="book"></div></div>
@@ -252,19 +290,53 @@ function hi(src) {
   if (!big.has(k)) { big.set(k, renderSrc(src, 1800)); if (big.size > 10) big.delete(big.keys().next().value); }
   return big.get(k);
 }
-function lo(src) { const k = String(src); if (!thumbs.has(k)) thumbs.set(k, renderSrc(src, 180)); return thumbs.get(k); }
+// thumbnails render one at a time, and only when scrolled into view
+let tq = Promise.resolve();
+function lo(src) { const k = String(src);
+  if (!thumbs.has(k)) { const p = tq.then(() => renderSrc(src, 180)); tq = p.catch(() => {}); thumbs.set(k, p); }
+  return thumbs.get(k); }
+
+/* ---------- placed images: kept on this computer, drawn over the page ---------- */
+const imgs = new Map(), comp = new Map();
+const getImg = key => { if (!imgs.has(key)) imgs.set(key, idb("readonly", s => s.get("img:" + key)).then(b => b ? createImageBitmap(b) : null)); return imgs.get(key); };
+const rectFor = (side, w, h) => side === "L" ? [0, 0, w / 2, h] : side === "R" ? [w / 2, 0, w / 2, h] : [0, 0, w, h];
+const itemKey = it => it.src + "|" + (it.layers || []).map(l => l.side + l.key).join(",");
+async function withLayers(base, it) {
+  if (!it.layers?.length) return base;
+  const c = document.createElement("canvas"); c.width = base.width; c.height = base.height;
+  const x = c.getContext("2d"); x.drawImage(base, 0, 0);
+  for (const l of it.layers) { const im = await getImg(l.key); if (im) x.drawImage(im, ...rectFor(l.side, c.width, c.height)); }
+  return c;
+}
+function hiItem(it) {
+  const k = itemKey(it);
+  if (!comp.has(k)) { comp.set(k, hi(it.src).then(b => withLayers(b, it))); if (comp.size > 12) comp.delete(comp.keys().next().value); }
+  return comp.get(k);
+}
+const loItem = it => lo(it.src).then(b => withLayers(b, it));
 
 function drawAll() { drawEditor(); drawStrip(); drawDesk(); }
 
 /* ---------- editor ---------- */
 async function drawEditor() {
-  const it = S.items[cur], src = await hi(it.src), c = $("big");
+  const it = S.items[cur], src = await hiItem(it), c = $("big");
   c.width = src.width; c.height = src.height; c.getContext("2d").drawImage(src, 0, 0);
   const wrap = $("canvasWrap");
   wrap.querySelectorAll(".sticky").forEach(n => n.remove());
   it.notes.forEach((n, i) => wrap.append(sticky(it, n, i)));
   $("curLabel").textContent = `Spread ${cur + 1} of ${S.items.length}` + (it.src === null ? " · blank" : it.src !== cur ? ` · master page ${it.src + 1}` : "");
+  $("layerChips").replaceChildren(...(it.layers || []).map((l, i) => {
+    const s = document.createElement("span"), x = document.createElement("span");
+    s.className = "layerChip"; s.textContent = "Image · " + { L: "left page", R: "right page", S: "full spread" }[l.side];
+    x.textContent = "×"; x.title = "Remove this image";
+    x.onclick = () => edit(() => it.layers.splice(i, 1));
+    s.append(x); return s;
+  }));
   $("mvL").disabled = cur === 0; $("mvR").disabled = cur === S.items.length - 1;
+}
+function flash(msg) {
+  const w = $("canvasWrap"); w.classList.add("flash"); setTimeout(() => w.classList.remove("flash"), 900);
+  if (msg) status(msg);
 }
 
 function sticky(it, n, i) {
@@ -297,26 +369,30 @@ $("canvasWrap").onclick = e => {
 };
 
 /* ---------- page tools ---------- */
-const edit = fn => { fn(); save(); view = Math.min(view, S.items.length - 1); drawAll(); };
-$("mvL").onclick = () => edit(() => { const a = S.items; [a[cur - 1], a[cur]] = [a[cur], a[cur - 1]]; cur--; });
-$("mvR").onclick = () => edit(() => { const a = S.items; [a[cur + 1], a[cur]] = [a[cur], a[cur + 1]]; cur++; });
-$("dup").onclick = () => edit(() => { S.items.splice(cur + 1, 0, JSON.parse(JSON.stringify(S.items[cur]))); cur++; });
-$("blank").onclick = () => edit(() => { S.items.splice(cur + 1, 0, { src: null, notes: [] }); cur++; });
+// every change: save, and the desk view below jumps to the spread being edited
+const edit = fn => { fn(); save(); view = cur; drawAll(); };
+$("mvL").onclick = () => { edit(() => { const a = S.items; [a[cur - 1], a[cur]] = [a[cur], a[cur - 1]]; cur--; }); flash(`Moved earlier: now spread ${cur + 1}`); };
+$("mvR").onclick = () => { edit(() => { const a = S.items; [a[cur + 1], a[cur]] = [a[cur], a[cur + 1]]; cur++; }); flash(`Moved later: now spread ${cur + 1}`); };
+$("dup").onclick = () => { edit(() => { S.items.splice(cur + 1, 0, JSON.parse(JSON.stringify(S.items[cur]))); cur++; }); flash(`Duplicated: the copy is spread ${cur + 1}`); };
+$("blank").onclick = () => { edit(() => { S.items.splice(cur + 1, 0, { src: null, notes: [] }); cur++; }); flash(`Blank spread added: spread ${cur + 1}`); };
 $("del").onclick = () => { if (S.items.length > 1 && confirm("Remove this spread from the working copy? The master in Drive is not touched."))
   edit(() => { S.items.splice(cur, 1); cur = Math.min(cur, S.items.length - 1); }); };
 $("reset").onclick = () => { if (confirm("Go back to the master page order and clear every sticky note?")) edit(() => { S = fresh(); cur = 0; }); };
 
 /* ---------- page strip: click to edit, drag to reorder ---------- */
-let dragFrom = null;
+let dragFrom = null, io = null;
 async function drawStrip() {
   const strip = $("strip"), boxes = [];
+  io?.disconnect();
+  io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { io.unobserve(e.target); e.target._draw(); } }),
+    { root: strip, rootMargin: "0px 600px" });
   for (let i = 0; i < S.items.length; i++) {
     const it = S.items[i], d = document.createElement("div"); d.className = "thumb" + (i === cur ? " cur" : "");
     d.draggable = true; const c = document.createElement("canvas"); c.height = 56; c.width = Math.round(56 * aspect);
     const num = document.createElement("i"); num.textContent = i + 1; d.append(c, num);
     if (it.notes.some(n => n.t.trim())) d.append(document.createElement("b"));
-    lo(it.src).then(s => { c.width = Math.round(56 * s.width / s.height); c.getContext("2d").drawImage(s, 0, 0, c.width, c.height); });
-    d.onclick = () => { cur = i; drawEditor(); drawStrip(); };
+    d._draw = () => loItem(it).then(s => { c.width = Math.round(56 * s.width / s.height); c.getContext("2d").drawImage(s, 0, 0, c.width, c.height); });
+    d.onclick = () => { cur = view = i; drawAll(); };
     d.ondragstart = () => dragFrom = i;
     d.ondragover = e => { e.preventDefault(); d.classList.add("drop"); };
     d.ondragleave = () => d.classList.remove("drop");
@@ -325,6 +401,7 @@ async function drawStrip() {
     boxes.push(d);
   }
   strip.replaceChildren(...boxes);
+  boxes.forEach(b => io.observe(b));
   strip.children[cur]?.scrollIntoView({ block: "nearest", inline: "nearest" });
 }
 
@@ -343,7 +420,7 @@ function pageCanvas(cls) { const c = document.createElement("canvas"), d = devic
 
 async function drawDesk() {
   sizeBook();
-  const s = await hi(S.items[view].src), L = pageCanvas("pg"), R = pageCanvas("pg"), g = document.createElement("div");
+  const s = await hiItem(S.items[view]), L = pageCanvas("pg"), R = pageCanvas("pg"), g = document.createElement("div");
   half(L.getContext("2d"), s, 0); half(R.getContext("2d"), s, 1); g.className = "gutter";
   $("book").replaceChildren(L, R, g);
   $("pageNo").textContent = `${view + 1}  /  ${S.items.length}`;
@@ -351,7 +428,7 @@ async function drawDesk() {
 async function flip(dir) {
   const to = view + dir; if (busy || to < 0 || to >= S.items.length) return;
   busy = true;
-  const [a, b] = await Promise.all([hi(S.items[view].src), hi(S.items[to].src)]);
+  const [a, b] = await Promise.all([hiItem(S.items[view]), hiItem(S.items[to])]);
   const book = $("book"), leaf = document.createElement("div"); leaf.className = "leaf";
   Object.assign(leaf.style, { width: bw / 2 + "px", height: bh + "px", left: (dir > 0 ? bw / 2 : 0) + "px",
     transformOrigin: dir > 0 ? "left center" : "right center" });
@@ -370,7 +447,65 @@ addEventListener("keydown", e => { if (!pdf || e.target.tagName === "TEXTAREA") 
   if (e.key === "ArrowRight") flip(1); if (e.key === "ArrowLeft") flip(-1); });
 addEventListener("resize", () => pdf && drawDesk());
 
-/* ---------- photos (sent with the next ADD TO DRIVE) ---------- */
+/* ---------- place image: choose page, full bleed or fit, drag + zoom to crop ---------- */
+const P = { bmp: null, side: "R", fit: "cover", zoom: 1, ox: 0, oy: 0 };
+const PT_W = 1440;   // a spread is 1440 pt wide in this book; images are kept at about 3x that (print-friendly)
+async function openPlacer(file) {
+  if (!pdf || !file?.type?.startsWith("image/")) return;
+  P.bmp = await createImageBitmap(file); P.zoom = 1; P.ox = P.oy = 0; $("zoom").value = 1;
+  $("placeInfo").textContent = `${P.bmp.width} × ${P.bmp.height} px`;
+  $("placer").hidden = false; setOpt(); drawCrop();
+}
+function setOpt() {
+  document.querySelectorAll("#placer [data-side]").forEach(b => b.classList.toggle("on", b.dataset.side === P.side));
+  document.querySelectorAll("#placer [data-fit]").forEach(b => b.classList.toggle("on", b.dataset.fit === P.fit));
+}
+const targetAspect = () => P.side === "S" ? aspect : aspect / 2;
+// draws the picture into a canvas of the target's shape, using the current crop
+function paintCrop(c) {
+  const x = c.getContext("2d"), cw = c.width, ch = c.height, b = P.bmp;
+  x.fillStyle = "#fbf9f4"; x.fillRect(0, 0, cw, ch);
+  const s = (P.fit === "cover" ? Math.max(cw / b.width, ch / b.height) : Math.min(cw / b.width, ch / b.height)) * P.zoom;
+  const w = b.width * s, h = b.height * s;
+  x.imageSmoothingQuality = "high";
+  x.drawImage(b, (cw - w) / 2 + P.ox * cw, (ch - h) / 2 + P.oy * ch, w, h);
+}
+function drawCrop() { const c = $("crop"); c.width = 1000; c.height = Math.round(1000 / targetAspect()); paintCrop(c); }
+document.querySelectorAll("#placer [data-side]").forEach(b => b.onclick = () => { P.side = b.dataset.side; P.ox = P.oy = 0; setOpt(); drawCrop(); });
+document.querySelectorAll("#placer [data-fit]").forEach(b => b.onclick = () => { P.fit = b.dataset.fit; P.ox = P.oy = 0; setOpt(); drawCrop(); });
+$("zoom").oninput = e => { P.zoom = +e.target.value; drawCrop(); };
+$("crop").onpointerdown = e => {
+  const c = $("crop"), r = c.getBoundingClientRect(), sx = e.clientX, sy = e.clientY, ox = P.ox, oy = P.oy;
+  c.setPointerCapture(e.pointerId); c.style.cursor = "grabbing";
+  c.onpointermove = m => { P.ox = ox + (m.clientX - sx) / r.width; P.oy = oy + (m.clientY - sy) / r.height; drawCrop(); };
+  c.onpointerup = () => { c.onpointermove = null; c.style.cursor = "grab"; };
+};
+$("placeCancel").onclick = () => { $("placer").hidden = true; P.bmp = null; };
+$("placeGo").onclick = async () => {
+  $("placeGo").disabled = true;
+  const out = document.createElement("canvas");
+  out.width = Math.round(PT_W * (P.side === "S" ? 1 : .5) * 3); out.height = Math.round(out.width / targetAspect());
+  paintCrop(out);
+  const blob = await new Promise(r => out.toBlob(r, "image/jpeg", .92));
+  const key = Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+  await idb("readwrite", s => s.put(blob, "img:" + key));
+  edit(() => {
+    const it = S.items[cur];
+    it.layers = (it.layers || []).filter(l => P.side === "S" ? false : l.side !== P.side && l.side !== "S");
+    it.layers.push({ side: P.side, key });
+  });
+  flash("Image placed. It shows below in the book too.");
+  $("placer").hidden = true; P.bmp = null; $("placeGo").disabled = false;
+  $("desk").scrollIntoView({ behavior: "smooth" });
+};
+$("imgIn").onchange = e => { openPlacer(e.target.files[0]); e.target.value = ""; };
+addEventListener("paste", e => {
+  if (e.target.tagName === "TEXTAREA" || e.target.tagName === "INPUT") return;
+  const f = [...(e.clipboardData?.files || [])].find(f => f.type.startsWith("image/"));
+  if (f) { e.preventDefault(); openPlacer(f); }
+});
+
+/* ---------- photos (sent with the next save) ---------- */
 let photos = [];
 $("tPhotos").onclick = () => $("photos").hidden = !$("photos").hidden;
 $("closePhotos").onclick = () => $("photos").hidden = true;
@@ -389,53 +524,81 @@ function listPhotos() {
   $("photoCount").textContent = photos.length ? "(" + photos.length + ")" : "";
 }
 
-/* ---------- ADD TO DRIVE: build the edited PDF, sticky notes as real PDF comments ---------- */
+/* ---------- SAVE: build the edited PDF (placed images + sticky notes as real PDF comments) ---------- */
 async function buildPdf() {
-  const { PDFDocument, PDFName, PDFHexString } = await import("https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/+esm");
+  const { PDFDocument, PDFHexString } = await import("https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/+esm");
   const src = await PDFDocument.load(masterBuf), out = await PDFDocument.create();
-  const used = [...new Set(S.items.filter(i => i.src !== null).map(i => i.src))];
-  const copied = await out.copyPages(src, used), bySrc = new Map(used.map((s, i) => [s, copied[i]]));
   const firstSpread = src.getPages().find(p => p.getWidth() > p.getHeight()) || src.getPage(0);
-  const seen = new Set();
-  for (const it of S.items) {
-    let page;
-    if (it.src === null) page = out.addPage([firstSpread.getWidth(), firstSpread.getHeight()]);
-    else if (!seen.has(it.src)) { page = out.addPage(bySrc.get(it.src)); seen.add(it.src); }
-    else page = out.addPage((await out.copyPages(src, [it.src]))[0]);   // duplicated spread
+  const embedded = new Map();
+  for (const [n, it] of S.items.entries()) {
+    if (n % 10 === 0) status(`Building the PDF… ${Math.round(n / S.items.length * 100)}%`);
+    const page = it.src === null ? out.addPage([firstSpread.getWidth(), firstSpread.getHeight()])
+                                 : out.addPage((await out.copyPages(src, [it.src]))[0]);
     const { width, height } = page.getSize();
-    for (const n of it.notes) {
-      if (!n.t.trim()) continue;
-      const x = n.x * width, y = height - n.y * height;
+    for (const l of it.layers || []) {
+      if (!embedded.has(l.key)) {
+        const blob = await idb("readonly", s => s.get("img:" + l.key));
+        embedded.set(l.key, blob ? await out.embedJpg(await blob.arrayBuffer()) : null);
+      }
+      const img = embedded.get(l.key); if (!img) continue;
+      const [x, , w, h] = rectFor(l.side, width, height);
+      page.drawImage(img, { x, y: 0, width: w, height: h });
+    }
+    for (const nt of it.notes) {
+      if (!nt.t.trim()) continue;
+      const x = nt.x * width, y = height - nt.y * height;
       const annot = out.context.obj({ Type: "Annot", Subtype: "Text", Name: "Comment", Open: false,
         Rect: [x, y - 24, x + 24, y], C: [0.96, 0.87, 0.45], T: PDFHexString.fromText("Tropical Villas review"),
-        Contents: PDFHexString.fromText(n.t) });
+        Contents: PDFHexString.fromText(nt.t) });
       page.node.addAnnot(out.context.register(annot));
     }
   }
   return out.save();
 }
 
-$("toDrive").onclick = async () => {
+// send the PDF to Drive in 4 MB pieces (4 at a time), then the helper joins them
+async function upload(bytes, mode) {
+  const CH = 4 * 1024 * 1024, n = Math.ceil(bytes.length / CH), id = Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+  let done = 0, next = 0;
+  const worker = async () => {
+    while (next < n) {
+      const i = next++;
+      for (let t = 0; ; t++) {
+        try { const r = await post({ action: "upPart", uploadId: id, i, data: await toB64(bytes.subarray(i * CH, (i + 1) * CH)) });
+              if (!r.ok) throw r.error; break; }
+        catch (e) { if (t >= 2) throw e; }
+      }
+      status(`Uploading… ${Math.round(++done / n * 100)}%`);
+    }
+  };
+  await Promise.all(Array.from({ length: Math.min(4, n) }, worker));
+  status("Saving in Drive…");
+  const r = await post({ action: "upDone", uploadId: id, n, total: bytes.length, mode, copyId: S.copyId });
+  if (!r.ok) throw r.error;
+  return r;
+}
+
+async function saveTo(mode) {
   if (!pdf) return;
   if (!HELPER_URL) { status("Not connected to Drive yet. See SETUP.md."); return; }
-  $("toDrive").disabled = true;
+  $("toDrive").disabled = $("saveNew").disabled = true;
   try {
     status("Building the PDF…");
-    const bytes = await buildPdf();
-    status(S.copyId ? "Updating the working copy in Drive…" : "Making the working copy in Drive…");
-    const r = await post({ action: "saveCopy", copyId: S.copyId, data: await toB64(bytes) });
-    if (!r.ok) throw r.error;
-    S.copyId = r.id; save();
+    const r = await upload(await buildPdf(), mode);
+    if (mode === "update") { S.copyId = r.id; save(); }
     for (const [i, p] of photos.entries()) {
       status(`Sending photo ${i + 1} of ${photos.length}…`);
       const pr = await post({ action: "photo", filename: p.name, type: p.type, data: await toB64(await p.arrayBuffer()) });
       if (!pr.ok) throw "Photo " + p.name + ": " + pr.error;
     }
     photos = []; listPhotos();
-    $("status").innerHTML = `Saved to Drive ${new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}. <a href="${r.url}" target="_blank">Open the working copy</a>`;
+    const when = new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+    $("status").innerHTML = `${mode === "update" ? "Working copy updated" : "New copy saved"} ${when}. <a href="${r.url}" target="_blank">Open it in Drive</a>`;
   } catch (err) { status("Didn’t save: " + err); }
-  $("toDrive").disabled = false;
-};
+  $("toDrive").disabled = $("saveNew").disabled = false;
+}
+$("saveNew").onclick = () => saveTo("new");
+$("toDrive").onclick = () => saveTo("update");
 
 loadMaster();
 </script>
