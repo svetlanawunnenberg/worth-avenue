@@ -161,6 +161,16 @@ const toB64 = buf => new Promise(res => { const r = new FileReader();
   r.onload = () => res(r.result.split(",")[1]); r.readAsDataURL(new Blob([buf])); });
 const status = t => $("status").textContent = t;
 
+/* ---------- the book is kept on this computer (IndexedDB) so it only downloads once ---------- */
+let folderUrl = "";
+const dbp = new Promise(res => { try { const q = indexedDB.open("tv-book", 2);
+  q.onupgradeneeded = () => { if (!q.result.objectStoreNames.contains("files")) q.result.createObjectStore("files"); };
+  q.onsuccess = () => res(q.result); q.onerror = () => res(null); } catch { res(null); } });
+const idb = async (mode, fn) => { const db = await dbp; if (!db) return null;
+  return new Promise(res => { const q = fn(db.transaction("files", mode).objectStore("files")); q.onsuccess = () => res(q.result); q.onerror = () => res(null); }); };
+const cacheGet = () => idb("readonly", s => s.get("master"));
+const cachePut = v => idb("readwrite", s => s.put(v, "master"));
+
 async function loadMaster() {
   if (!HELPER_URL) {
     $("empty").firstChild.textContent = "Not connected to Drive yet";
@@ -170,14 +180,25 @@ async function loadMaster() {
   if (!code) { $("empty").hidden = true; $("gate").hidden = false; $("code").focus(); return; }
   $("empty").hidden = false; $("gate").hidden = true;
   try {
-    const r = await post({ action: "master" });
-    if (r.error === "passcode") {
+    $("empty").firstChild.textContent = "Checking the book…";
+    const info = await post({ action: "info" });
+    if (info.error === "passcode") {
       code = ""; ss.removeItem("tv-code");
       $("empty").hidden = true; $("gate").hidden = false; $("gateMsg").textContent = "That passcode didn’t work."; return;
     }
+    if (!info.ok) throw info.error;
+    folderUrl = info.folderUrl;
+    // same master as last time? open the copy kept on this computer
+    const kept = await cacheGet();
+    if (kept && kept.updated === info.updated && kept.name === info.name) { open(kept.buf, kept.name); return; }
+    $("empty").firstChild.textContent = "Downloading the book…";
+    $("emptySub").textContent = `${Math.round(info.size / 1048576)} MB. Only the first time, or after the master changes.`;
+    const r = await post({ action: "master" });
     if (!r.ok) throw r.error;
     const bin = atob(r.data), bytes = new Uint8Array(bin.length);
     for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    await cachePut({ name: r.name, updated: info.updated, buf: bytes.buffer });
+    $("emptySub").textContent = "";
     open(bytes.buffer, r.name);
   } catch (err) {
     $("empty").firstChild.textContent = "Couldn’t open the book from Drive";
